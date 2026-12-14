@@ -1,40 +1,40 @@
-# QPass — EULA i uvjeti licenciranja
+# QPass — EULA and Licensing Terms
 
-**Verzija:** 1.2.2  
-**Autor i nositelj autorskih prava:** Reconnect Dev  
-**Godina:** 2026
+**Version:** 1.2.2  
+**Author and copyright holder:** Reconnect Dev  
+**Year:** 2026
 
-## 1. Predmet dokumenta
+## 1. Subject of this document
 
-QPass se distribuira u dva jasno odvojena oblika:
+QPass is distributed in two clearly separated forms:
 
-| Oblik | Dostupnost | Licenca / uvjeti |
+| Form | Availability | License / terms |
 |---|---|---|
-| **Izvorni kod** | Javno dostupan na GitHubu | MIT licenca — vidi [`LICENSE`](./LICENSE) |
-| **Gotovi zapakirani binarni paketi** (Portable `.exe`, NSIS `setup.exe`, MSIX za Store) | Službena trgovina (**Store**) | Jednokratna naknada od **5 €** kao podrška daljnjem razvoju |
+| **Source code** | Publicly available on GitHub | MIT License — see [`LICENSE`](./LICENSE) |
+| **Finished packaged binary builds** (Portable `.exe`, NSIS `setup.exe`, MSIX for Store) | Official store (**Store**) | One-time fee of **€5** as support for further development |
 
-Ovaj dokument ne mijenja niti ne umanjuje MIT licencu izvornog koda.
+This document does not modify or limit the MIT License for the source code.
 
-## 2. Izvorni kod (MIT)
+## 2. Source code (MIT)
 
-Cijeli izvorni kod projekta objavljen je na službenom GitHub repozitoriju pod MIT licencom. MIT licenca dopušta slobodno korištenje, kopiranje, izmjenu, objavu, sublicenciranje i prodaju izvornog koda, uz jedini uvjet zadržavanja obavijesti o autorskim pravima i odricanju jamstva.
+The entire source code of the project is published on the official GitHub repository under the MIT License. The MIT License permits free use, copying, modification, publication, sublicensing and sale of the source code, subject only to retaining the copyright notice and warranty disclaimer.
 
-Tko želi aplikaciju bez plaćanja, može samostalno klonirati repozitorij i kompajlirati QPass iz izvornog koda prema uputama u [`README.md`](./README.md). U repozitoriju se ne objavljuju gotovi binarni buildovi.
+Anyone who wants the application without paying may clone the repository themselves and compile QPass from source according to the instructions in [`README.md`](./README.md). Pre-built binaries are not published in the repository.
 
-## 3. Gotovi binarni paketi (Store, 5 €)
+## 3. Finished binary packages (Store, €5)
 
-Gotova, zapakirana i za distribuciju pripremljena verzija dostupna je u službenoj trgovini po cijeni od **5 €**. Naknada se odnosi na pripremu, pakiranje, potpisivanje, objavu i održavanje gotovog proizvoda te podupire daljnji razvoj projekta.
+The finished, packaged and distribution-ready version is available in the official store for **€5**. The fee covers the preparation, packaging, signing, publication and maintenance of the finished product and supports further development of the project.
 
-Plaćanje gotovog paketa nije uvjet za korištenje izvornog koda, niti stvara dodatna ograničenja nad pravima koja MIT licenca dodjeljuje. Korisnik koji sam kompajlira aplikaciju iz izvornog koda ne duguje naknadu za tu vlastitu izradu.
+Paying for the finished package is not a condition for using the source code, nor does it create additional restrictions on the rights granted by the MIT License. A user who compiles the application themselves from source owes no fee for that own build.
 
-## 4. Odricanje jamstva i odgovornosti
+## 4. Warranty and liability disclaimer
 
-Softver se pruža „kao što jest”, bez jamstva bilo koje vrste, izričitog ili prešutnog, uključujući, ali ne ograničavajući se na jamstva pogodnosti za određenu svrhu i nekršenje prava. Reconnect Dev ne odgovara za izgubljene lozinke, oštećenje podataka ni za štetu nastalu neovlaštenim pristupom uređaju ili korisničkom računu. Korisnik je odgovoran za čuvanje Master lozinke i sigurnosnih kopija sefa.
+The software is provided "as is", without warranty of any kind, express or implied, including, but not limited to, warranties of fitness for a particular purpose and non-infringement. Reconnect Dev is not liable for lost passwords, data damage, or damage caused by unauthorized access to a device or user account. The user is responsible for keeping the Master password and vault backups.
 
-## 5. Komponente trećih strana
+## 5. Third-party components
 
-QPass koristi otvorene kriptografske i programske komponente trećih strana (među ostalima `@noble/post-quantum`, `@noble/ciphers`, `hash-wasm`, `otpauth`, Electron i React). Svaka od tih komponenti zadržava vlastitu licencu, koja se distribuira uz odgovarajući paket.
+QPass uses open-source cryptographic and software components from third parties (among others `@noble/post-quantum`, `@noble/ciphers`, `hash-wasm`, `otpauth`, Electron and React). Each of these components retains its own license, which is distributed with the corresponding package.
 
-## 6. Kontakt
+## 6. Contact
 
-Pitanja o licenciranju i distribuciji mogu se uputiti putem službenog GitHub repozitorija projekta Autora: Reconnect Dev.
+Questions about licensing and distribution may be sent via the official GitHub repository of the Author: Reconnect Dev.

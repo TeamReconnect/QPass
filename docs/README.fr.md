@@ -46,7 +46,7 @@ QPass dispose de **deux canaux de distribution clairement séparés** :
 
 **Important :** le dépôt GitHub **ne contient aucun binaire précompilé**. Toute personne souhaitant utiliser l'application à partir des sources peut la compiler gratuitement en suivant la [section 4](#4-compiler-depuis-le-code-source). Les répertoires `release/` et `build/` sont volontairement exclus du contrôle de version (`.gitignore`).
 
-Le prix du paquet prêt à l'emploi couvre uniquement la préparation, l'empaquetage, la signature, la publication et la maintenance de l'édition Store. Il ne limite pas les droits MIT sur le code source. Les détails figurent dans [`EULA.md`](../EULA.md) et le texte intégral de la licence dans [`LICENSE`](../LICENSE).
+Le prix du paquet prêt à l'emploi couvre uniquement la préparation, l'empaquetage, la signature, la publication et la maintenance de l'édition Store. Il ne limite pas les droits MIT sur le code source. Les détails figurent dans [`EULA_FR.md`](../EULA_FR.md) et le texte intégral de la licence dans [`LICENSE`](../LICENSE).
 
 ---
 
@@ -209,10 +209,10 @@ Pour lancer l'application non empaquetée depuis les sources, utilisez `npm star
 
 | Document | Contenu |
 |---|---|
-| [`HELP.md`](../HELP.md) | Guide pratique de l'utilisateur : premiers pas, conseils 2FA/TOTP, scanner QR et import groupé, Auto-Type, extension de navigateur, sauvegarde et mode Portable |
+| [`HELP_FR.md`](../HELP_FR.md) | Guide pratique de l'utilisateur : premiers pas, conseils 2FA/TOTP, scanner QR et import groupé, Auto-Type, extension de navigateur, sauvegarde et mode Portable |
 | [`SECURITY.md`](../SECURITY.md) | Politique de sécurité (HR / EN / DE / FR / IT) : modèle zero-knowledge, cryptographie, frontières de confiance, durcissement Electron et divulgation responsable des vulnérabilités |
 | [`PRIVACY.md`](../PRIVACY.md) | Politique de confidentialité : aucune télémétrie, aucun serveur QPass, toutes les données du coffre restent sur votre appareil |
-| [`EULA.md`](../EULA.md) | Conditions de licence : code source MIT et paquets Store (5 €) |
+| [`EULA_FR.md`](../EULA_FR.md) | Conditions de licence : code source MIT et paquets Store (5 €) |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Liste complète des dépendances tierces, versions et textes des licences |
 | [`LICENSE`](../LICENSE) | Texte de la licence MIT — Copyright (c) 2026 Reconnect Dev |
 
@@ -222,7 +222,7 @@ Pour lancer l'application non empaquetée depuis les sources, utilisez `npm star
 
 Code source : **MIT**, Copyright (c) 2026 Reconnect Dev — voir [`LICENSE`](../LICENSE).
 
-Paquets binaires prêts à l'emploi : **boutique officielle (Store), 5 €** — voir [`EULA.md`](../EULA.md).
+Paquets binaires prêts à l'emploi : **boutique officielle (Store), 5 €** — voir [`EULA_FR.md`](../EULA_FR.md).
 
 <div align="center">
 

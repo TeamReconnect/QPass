@@ -6,6 +6,9 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import {
   IPC,
+  type AppDoc,
+  type AppDocKind,
+  type AppDocLang,
   type AppInfo,
   type AutoTypeShortcutInfo,
   type BackupDestination,
@@ -53,6 +56,7 @@ export interface QVaultApi {
   windowMinimize(): Promise<void>;
   windowClose(): Promise<void>;
   appInfo(): Promise<IpcResult<AppInfo>>;
+  appDoc(kind: AppDocKind, lang: AppDocLang): Promise<IpcResult<AppDoc>>;
   bridgeInfo(): Promise<IpcResult<BridgeInfo>>;
   onLocked(cb: (reason: string) => void): () => void;
   onUnlocked(cb: () => void): () => void;
@@ -115,6 +119,7 @@ contextBridge.exposeInMainWorld('qvault', {
     return Promise.resolve();
   },
   appInfo: () => invoke<AppInfo>(IPC.appInfo),
+  appDoc: (kind: AppDocKind, lang: AppDocLang) => invoke<AppDoc>(IPC.appDoc, { kind, lang }),
   bridgeInfo: () => invoke<BridgeInfo>(IPC.bridgeInfo),
   onLocked: (cb: (reason: string) => void) => subscribe('vault:locked', cb as (...args: unknown[]) => void),
   onUnlocked: (cb: () => void) => subscribe('vault:unlocked', cb as (...args: unknown[]) => void),

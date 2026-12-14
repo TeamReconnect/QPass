@@ -40,6 +40,7 @@ export const IPC = {
   windowMinimize: 'window:minimize',
   windowClose: 'window:close',
   appInfo: 'app:info',
+  appDoc: 'app:doc',
   bridgeInfo: 'bridge:info',
 } as const;
 
@@ -206,6 +207,25 @@ export interface AppInfo {
   portable: boolean;
   biometricsAvailable: boolean;
   biometricsEnabled: boolean;
+}
+
+/** Dokumentacija (HELP / EULA) koju renderer učitava na aktivnom jeziku. */
+export const APP_DOC_LANGS = ['en', 'hr', 'de', 'fr', 'it'] as const;
+export type AppDocLang = (typeof APP_DOC_LANGS)[number];
+export type AppDocKind = 'help' | 'eula';
+
+export const AppDocArgs = z
+  .object({
+    kind: z.enum(['help', 'eula']),
+    lang: z.enum(APP_DOC_LANGS),
+  })
+  .strict();
+
+export interface AppDoc {
+  kind: AppDocKind;
+  lang: AppDocLang;
+  fileName: string;
+  content: string;
 }
 
 export interface VaultState {

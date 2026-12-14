@@ -10,6 +10,7 @@
  */
 import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
 import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { applyPortableMode, biometricsAllowed } from './portable.js';
 import { VaultSession, VaultLockedError } from './vault/session.js';
@@ -23,6 +24,7 @@ import { passwordToBytes, wipe } from './crypto/memory.js';
 import { enableBiometric, isBiometricAvailable, promptBiometric, readBiometricDek, disableBiometric } from './biometrics.js';
 import { backupSend, configureBackup, getBackupStatus, initBackup, saveBackupSecret } from './sync.js';
 import {
+  AppDocArgs,
   AutoTypeConfigureArgs,
   BackupConfigureArgs,
   BackupSaveSecretArgs,
@@ -30,6 +32,8 @@ import {
   IPC,
   VaultChangePasswordArgs,
   VaultCreateArgs,
+  type AppDocKind,
+  type AppDocLang,
   type AutoTypeShortcutInfo,
   type AutoTypeShortcutStatus,
   type IpcResult,
@@ -48,6 +52,27 @@ import { getBridgeInfo, startBridge, stopBridge } from './bridge.js';
 
 let portable = { enabled: false, dir: null as string | null };
 const vault = new VaultSession();
+
+/**
+ * Whitelist datoteka dokumentacije — jedini način da renderer dobije HELP/EULA.
+ * Engleski je zadani (EULA.md / HELP.md), ostali jezici imaju sufiks.
+ */
+const APP_DOC_FILES: Record<AppDocKind, Record<AppDocLang, string>> = {
+  help: {
+    en: 'HELP.md',
+    hr: 'HELP_HR.md',
+    de: 'HELP_DE.md',
+    fr: 'HELP_FR.md',
+    it: 'HELP_IT.md',
+  },
+  eula: {
+    en: 'EULA.md',
+    hr: 'EULA_HR.md',
+    de: 'EULA_DE.md',
+    fr: 'EULA_FR.md',
+    it: 'EULA_IT.md',
+  },
+};
 let win: BrowserWindow | null = null;
 let clipboardTimer: NodeJS.Timeout | null = null;
 let lastError: string | null = null;
@@ -429,6 +454,15 @@ function registerIpc(): void {
       biometricsAvailable: isBiometricAvailable(),
       biometricsEnabled: vault.isUnlocked && readBiometricDek(app.getPath('userData')) !== null,
     })),
+  );
+
+  ipcMain.handle(IPC.appDoc, (_e, args) =>
+    wrap(async () => {
+      const a = AppDocArgs.parse(args);
+      const fileName = APP_DOC_FILES[a.kind][a.lang];
+      const content = await readFile(join(app.getAppPath(), fileName), 'utf8');
+      return { kind: a.kind, lang: a.lang, fileName, content };
+    }),
   );
 
   // Token mosta je lokalni korisnički podatak (renderer je context-isolated).

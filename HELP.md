@@ -1,84 +1,84 @@
-# QPass — Pomoć i sigurnosni savjeti
+# QPass — Help and Security Tips
 
-**QPass v1.2.2** · Autor: Reconnect Dev
+**QPass v1.2.2** · Author: Reconnect Dev
 
-Dokument [`README.md`](./README.md) sadrži instalaciju i tehničke detalje, [`SECURITY.md`](./SECURITY.md) sigurnosni model i način prijave ranjivosti (hrvatski, engleski, njemački, francuski i talijanski), a [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) popis ovisnosti i licencija trećih strana. Ova datoteka donosi praktične savjete za svakodnevnu upotrebu.
+The [`README.md`](./README.md) document contains installation and technical details, [`SECURITY.md`](./SECURITY.md) the security model and vulnerability disclosure process (Croatian, English, German, French and Italian), and [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) the list of third-party dependencies and licenses. This file provides practical tips for everyday use.
 
 ---
 
-## 1. Prvi koraci
+## 1. First steps
 
-1. Pokrenite QPass i odaberite *Novi sef* te putanju datoteke (npr. `moj-sef.qpass`).
-2. Postavite **Master lozinku** koja ispunjava svih pet pravila: najmanje 12 znakova, malo i veliko slovo, broj i specijalni znak. Lozinku ne možete obnoviti — obavezno je zapamćajte ili sačuvajte na sigurnom mjestu izvan QPassa.
-3. Dodajte zapise (naslov, korisničko ime, lozinka, URL, opcionalni TOTP tajni ključ).
-4. Zaključajte sef ručno ili pričekajte automatsko zaključavanje (zadano 5 minuta neaktivnosti, te pri zaključavanju zaslona / mirovanju sustava).
+1. Launch QPass and choose *New vault* and a file path (e.g. `my-vault.qpass`).
+2. Set a **Master password** that satisfies all five rules: at least 12 characters, a lowercase and an uppercase letter, a digit and a special character. You cannot recover the password — be sure to remember it or store it in a safe place outside QPass.
+3. Add entries (title, username, password, URL, optional TOTP secret key).
+4. Lock the vault manually or wait for automatic locking (default 5 minutes of inactivity, and when the screen locks / the system goes to sleep).
 
-## 2. Sigurnosni savjet: 2FA (TOTP) i gdje držati kodove
+## 2. Security tip: 2FA (TOTP) and where to keep codes
 
-QPass ima **ugrađeni TOTP autentifikator**: kodovi se generiraju iz tajnog ključa pohranjenog u šifriranom sefu, kopiraju se jednim klikom i rade bez interneta. To je idealno za **brz i praktičan svakodnevni rad na računalu** — lozinka i šestoznamenkasti kod dostupni su na jednom mjestu, bez posebne aplikacije na telefonu.
+QPass has a **built-in TOTP authenticator**: codes are generated from a secret key stored in the encrypted vault, copied with a single click and work without an internet connection. This is ideal for **fast and practical everyday work on a computer** — the password and six-digit code are available in one place, without a separate application on your phone.
 
-Ipak, vrijedi razmisliti o odvajanju faktora:
+Nevertheless, it is worth considering separating the factors:
 
-- Za **najkritičnije račune** — primarni e-mail, internetsko bankarstvo, administratorske račune — dio korisnika namjerno drži **2FA kodove odvojeno od lozinki** (npr. u zasebnom autentifikatoru na telefonu, hardverskom sigurnosnom ključu ili drugom uređaju). Time isti kompromitirani sef ili otključano računalo ne daje napadaču oba faktora odjednom.
-- Za **ostale, svakodnevne račune** ugrađeni TOTP u QPassu obično je najpraktičniji izbor i i dalje je znatno sigurniji od korištenja iste lozinke bez drugog faktora.
-- Ako koristite odvojeni autentifikator, u QPassu možete ostaviti samo lozinku, a TOTP polje ostaviti praznim — ili, još bolje, za kritični račun koristiti hardverski ključ (FIDO2/WebAuthn) umjesto TOTP-a, ako usluga to podržava.
-- **Nikada** ne spremajte TOTP tajni ključ u običnu tekstualnu datoteku, e-mail ili bilješku u oblaku izvan šifriranog sefa.
+- For **the most critical accounts** — primary email, online banking, administrator accounts — some users deliberately keep **2FA codes separate from passwords** (e.g. in a dedicated authenticator on a phone, a hardware security key or another device). This way the same compromised vault or unlocked computer does not give an attacker both factors at once.
+- For **other, everyday accounts**, the built-in TOTP in QPass is usually the most practical choice and is still significantly more secure than using the same password without a second factor.
+- If you use a separate authenticator, you can leave only the password in QPass and leave the TOTP field empty — or, even better, use a hardware key (FIDO2/WebAuthn) for the critical account instead of TOTP, if the service supports it.
+- **Never** store a TOTP secret key in a plain text file, email or cloud note outside the encrypted vault.
 
-Praktičan kompromis: držite TOTP u QPassu za račune koje često koristite na računalu, a za primarni e-mail i banku zadržite neovisni drugi faktor. Primarni e-mail je osobito važan jer se preko njega često resetiraju sve ostale lozinke.
+A practical compromise: keep TOTP in QPass for accounts you frequently use on the computer, and keep an independent second factor for your primary email and bank. Primary email is especially important because all other passwords are often reset through it.
 
-> Isti sigurnosni savjet prikazan je i u aplikaciji, u kartici **O aplikaciji** (QPass → O aplikaciji → „Sigurnosni savjet — 2FA (TOTP)”).
+> The same security tip is also shown in the application, under the **About** tab (QPass → About → "Security tip — 2FA (TOTP)").
 
-## 3. Uvoz 2FA računa (QR čitač i skupni uvoz)
+## 3. Importing 2FA accounts (QR scanner and bulk import)
 
-QPass može pročitati TOTP QR kodove izravno sa slike ili iz međuspremnika te odjednom uvesti sve račune iz Google Authenticatora i drugih 2FA aplikacija. Sve se dekodira lokalno u memoriji — slika i tajni ključevi ne napuštaju računalo i ne zapisuju se u logove.
+QPass can read TOTP QR codes directly from an image or from the clipboard and import all accounts from Google Authenticator and other 2FA applications at once. Everything is decoded locally in memory — images and secret keys never leave the computer and are never written to logs.
 
-### Pojedinačni QR kod (u formi zapisa)
+### Single QR code (in the entry form)
 
-1. Otvorite *Novi zapis* ili *Uredi* na postojećem zapisu.
-2. Pokraj polja **TOTP tajna (Base32)** odaberite:
-   - **Učitaj QR sliku** — odaberite `.png`, `.jpg` ili `.webp` datoteku s QR kodom, ili
-   - **Zalijepi QR (Ctrl+V)** — najbrži način: pritisnite `Win+Shift+S`, mišem obuhvatite QR kod na zaslonu (npr. u postavkama usluge), zatim se vratite u QPass i pritisnite `Ctrl+V` (ili kliknite gumb). Snimka ostaje samo u međuspremniku — nije ju potrebno spremati na disk.
-3. Za standardni `otpauth://totp/...` QR kod QPass odmah popuni TOTP tajnu, a ako su polja prazna i naziv servisa te korisničko ime. Provjerite podatke i kliknite **Spremi**.
-4. Ako je učitan grupni Google Authenticator QR (`otpauth-migration://...`), otvara se prozor za skupni uvoz s popisom pronađenih računa.
+1. Open *New entry* or *Edit* on an existing entry.
+2. Next to the **TOTP secret (Base32)** field, choose:
+   - **Load QR image** — select a `.png`, `.jpg` or `.webp` file containing a QR code, or
+   - **Paste QR (Ctrl+V)** — the fastest way: press `Win+Shift+S`, select the QR code on screen with the mouse (e.g. in a service's settings), then return to QPass and press `Ctrl+V` (or click the button). The capture stays only in the clipboard — there is no need to save it to disk.
+3. For a standard `otpauth://totp/...` QR code, QPass immediately fills in the TOTP secret and, if those fields are empty, the service name and username. Verify the data and click **Save**.
+4. If a Google Authenticator group QR (`otpauth-migration://...`) is loaded, a bulk import window opens with a list of the accounts found.
 
-### Prijenos računa iz Google Authenticatora (skupni uvoz)
+### Transferring accounts from Google Authenticator (bulk import)
 
-1. U aplikaciji Google Authenticator na telefonu otvorite izbornik (⋮) → **Prijenos računa** → **Izvoz računa** → odaberite račune → **Dalje** → prikazat će se jedan ili više QR kodova (jedan QR može sadržavati više računa).
-2. U QPassu otvorite *Postavke → Uvezi 2FA račune (Google Authenticator QR / JSON / TXT)*.
-3. Odaberite **Učitaj QR sliku** (spremljena snimka zaslona) ili **Zalijepi QR (Ctrl+V)** (snimka zaslona iz `Win+Shift+S` bez spremanja na disk).
-4. U prozoru **Skupni uvoz 2FA računa** pregledajte popis (servis, korisničko ime, TOTP tajna), kvačicama odaberite račune koje želite uvesti i kliknite **Uvezi odabrano**. QPass za svaki odabrani račun stvara novi zapis s TOTP tajnom.
-5. Ako Google Authenticator prikaže više QR kodova (veći broj računa), ponovite korake 3–4 za svaki QR.
+1. In the Google Authenticator app on your phone, open the menu (⋮) → **Transfer accounts** → **Export accounts** → select accounts → **Next** → one or more QR codes will be displayed (a single QR code can contain multiple accounts).
+2. In QPass, open *Settings → Import 2FA accounts (Google Authenticator QR / JSON / TXT)*.
+3. Choose **Load QR image** (a saved screenshot) or **Paste QR (Ctrl+V)** (a screenshot from `Win+Shift+S` without saving to disk).
+4. In the **Bulk 2FA account import** window, review the list (service, username, TOTP secret), select the accounts you want to import with the checkboxes and click **Import selected**. QPass creates a new entry with the TOTP secret for each selected account.
+5. If Google Authenticator displays multiple QR codes (a larger number of accounts), repeat steps 3–4 for each QR code.
 
-### Ostali podržani izvozi (*Postavke → Uvezi 2FA račune*)
+### Other supported exports (*Settings → Import 2FA accounts*)
 
-- **Aegis Authenticator** — neenkriptirani `.json` izvoz (`db.entries`).
-- **2FAS** — `.2fas` ili `.json` izvoz (`services`).
-- **Tekstualna ili JSON datoteka** s popisom `otpauth://totp/...` URI-jeva (npr. Ente Auth, Bitwarden, KeePassXC) — gumb **Učitaj JSON / TXT datoteku**.
-- **QR slika** iz drugih 2FA aplikacija — gumb **Učitaj QR sliku** ili **Zalijepi QR (Ctrl+V)**.
+- **Aegis Authenticator** — unencrypted `.json` export (`db.entries`).
+- **2FAS** — `.2fas` or `.json` export (`services`).
+- **Text or JSON file** with a list of `otpauth://totp/...` URIs (e.g. Ente Auth, Bitwarden, KeePassXC) — the **Load JSON / TXT file** button.
+- **QR image** from other 2FA applications — the **Load QR image** or **Paste QR (Ctrl+V)** button.
 
-Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i prilikom uvoza se preskaču. Enkriptirani izvozi (npr. Bitwarden s lozinkom) moraju se prethodno dekriptirati u čistu tekstualnu/JSON datoteku.
+Note: HOTP records (counter-based rather than time-based) are not supported and are skipped during import. Encrypted exports (e.g. Bitwarden with a password) must first be decrypted into a plain text/JSON file.
 
-## 4. Lozinke, međuspremnik i Auto-Type
+## 4. Passwords, clipboard and Auto-Type
 
-- Koristite ugrađeni generator lozinki (zadano 24 znaka, sve klase znakova); za svaki račun posebna lozinka.
-- Kopirana lozinka, korisničko ime ili TOTP kod automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 s u Postavkama).
-- Globalni prečac **`Ctrl+Alt+A`** (promjenjiv u Postavkama) tipka korisničko ime → `Tab` → lozinku → `Enter` u aktivnom prozoru. Prije tipkanja provjerite je li fokus na pravom prozoru.
-- Ako se pojavi Quick-Picker s više podudaranja, odaberite točan zapis prije nego što se lozinka upiše.
+- Use the built-in password generator (default 24 characters, all character classes); use a separate password for each account.
+- A copied password, username or TOTP code is automatically cleared from the clipboard after 20 seconds (adjustable from 10–120 s in Settings).
+- The global shortcut **`Ctrl+Alt+A`** (changeable in Settings) types the username → `Tab` → password → `Enter` into the active window. Before typing, make sure the focus is on the right window.
+- If a Quick-Picker with multiple matches appears, select the correct entry before the password is typed.
 
-## 5. Browser ekstenzija (lokalni most)
+## 5. Browser extension (local bridge)
 
-1. Otključajte sef, zatim u *Postavke → Browser ekstenzija* kopirajte **port** i **token**.
-2. U popupu ekstenzije *QPass Bridge* unesite `127.0.0.1`, port i token.
-3. Most sluša samo na `127.0.0.1`, zahtijeva Bearer token i dopušta samo `chrome-extension://` / `moz-extension://` izvore. Token je lokalni korisnički podatak — ne dijelite ga i ne šaljite ga nigdje.
+1. Unlock the vault, then in *Settings → Browser extension* copy the **port** and **token**.
+2. In the *QPass Bridge* extension popup, enter `127.0.0.1`, the port and the token.
+3. The bridge listens only on `127.0.0.1`, requires a Bearer token and allows only `chrome-extension://` / `moz-extension://` origins. The token is a local user secret — do not share it or send it anywhere.
 
-## 6. Backup i Portable mod
+## 6. Backup and Portable mode
 
-- Backup je **ručni**: *Postavke → Ručni Cloud Backup*. Šalje se već šifrirana `.qpass` datoteka; QPass ne posjeduje server i ne vidi vaše podatke.
-- GitHub PAT i WebDAV lozinka čuvaju se zaštićene OS mehanizmom (`safeStorage`); u Portable modu ostaju samo u memoriji sesije.
-- Portable mod: stavite `portable.flag` (ili mapu `vault-data\`) pored izvršne datoteke. Sve se sprema na USB medij, a biometrija je isključena kako se ključ ne bi ostavio na tuđem računalu.
+- Backup is **manual**: *Settings → Manual Cloud Backup*. The already-encrypted `.qpass` file is sent; QPass has no server and does not see your data.
+- The GitHub PAT and WebDAV password are stored protected by the OS mechanism (`safeStorage`); in Portable mode they remain only in session memory.
+- Portable mode: place `portable.flag` (or a `vault-data\` folder) next to the executable. Everything is stored on the USB medium, and biometrics are disabled so that no key is left on someone else's computer.
 
-## 7. Ako nešto ne radi
+## 7. If something does not work
 
-- Provjerite verziju u kartici *O aplikaciji* i odjeljak 7 u `README.md` za samostalno buildanje.
-- Kriva Master lozinka ili izmijenjena datoteka javljaju istu poruku — to je namjerno, kako se ne bi otkrivalo koja je od dvije stvari pogrešna.
-- Sigurnosni problem prijavite privatno prema uputama u [`SECURITY.md`](./SECURITY.md); ne objavljujte javni issue s detaljima ranjivosti.
+- Check the version under the *About* tab and Section 7 of `README.md` for building from source.
+- A wrong Master password or a modified file produce the same message — this is intentional, so that it is not revealed which of the two is wrong.
+- Report a security issue privately according to the instructions in [`SECURITY.md`](./SECURITY.md); do not publish a public issue with vulnerability details.

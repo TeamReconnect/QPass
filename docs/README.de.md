@@ -46,7 +46,7 @@ QPass hat **zwei klar getrennte Vertriebskanäle**:
 
 **Wichtig:** Das GitHub-Repository **enthält keine vorgefertigten Binär-Builds**. Wer die Anwendung aus dem Quellcode nutzen möchte, kann sie gemäß [Abschnitt 4](#4-aus-dem-quellcode-erstellen) kostenlos selbst kompilieren. Die Verzeichnisse `release/` und `build/` sind bewusst von der Versionsverwaltung ausgeschlossen (`.gitignore`).
 
-Der Preis des fertigen Pakets deckt ausschließlich die Vorbereitung, Verpackung, Signierung, Veröffentlichung und Pflege der Store-Version ab. Er schränkt die MIT-Rechte am Quellcode nicht ein. Einzelheiten stehen in [`EULA.md`](../EULA.md), der vollständige Lizenztext in [`LICENSE`](../LICENSE).
+Der Preis des fertigen Pakets deckt ausschließlich die Vorbereitung, Verpackung, Signierung, Veröffentlichung und Pflege der Store-Version ab. Er schränkt die MIT-Rechte am Quellcode nicht ein. Einzelheiten stehen in [`EULA_DE.md`](../EULA_DE.md), der vollständige Lizenztext in [`LICENSE`](../LICENSE).
 
 ---
 
@@ -209,10 +209,10 @@ Um die unverpackte Anwendung aus dem Quellcode zu starten, verwenden Sie `npm st
 
 | Dokument | Inhalt |
 |---|---|
-| [`HELP.md`](../HELP.md) | Praktischer Benutzerleitfaden: erste Schritte, 2FA/TOTP-Tipps, QR-Scanner und Massenimport, Auto-Type, Browser-Erweiterung, Backup und Portable-Modus |
+| [`HELP_DE.md`](../HELP_DE.md) | Praktischer Benutzerleitfaden: erste Schritte, 2FA/TOTP-Tipps, QR-Scanner und Massenimport, Auto-Type, Browser-Erweiterung, Backup und Portable-Modus |
 | [`SECURITY.md`](../SECURITY.md) | Sicherheitsrichtlinie (HR / EN / DE / FR / IT): Zero-Knowledge-Modell, Kryptografie, Vertrauensgrenzen, Electron-Härtung und verantwortungsvolle Meldung von Schwachstellen |
 | [`PRIVACY.md`](../PRIVACY.md) | Datenschutzerklärung: keine Telemetrie, keine QPass-Server, alle Tresordaten bleiben auf Ihrem Gerät |
-| [`EULA.md`](../EULA.md) | Lizenzbedingungen: MIT-Quellcode und Store-Pakete (5 €) |
+| [`EULA_DE.md`](../EULA_DE.md) | Lizenzbedingungen: MIT-Quellcode und Store-Pakete (5 €) |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Vollständige Liste der Abhängigkeiten Dritter, Versionen und Lizenztexte |
 | [`LICENSE`](../LICENSE) | MIT-Lizenztext — Copyright (c) 2026 Reconnect Dev |
 
@@ -222,7 +222,7 @@ Um die unverpackte Anwendung aus dem Quellcode zu starten, verwenden Sie `npm st
 
 Quellcode: **MIT**, Copyright (c) 2026 Reconnect Dev — siehe [`LICENSE`](../LICENSE).
 
-Fertige Binärpakete: **offizieller Store, 5 €** — siehe [`EULA.md`](../EULA.md).
+Fertige Binärpakete: **offizieller Store, 5 €** — siehe [`EULA_DE.md`](../EULA_DE.md).
 
 <div align="center">
 

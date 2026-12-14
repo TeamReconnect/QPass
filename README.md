@@ -216,6 +216,8 @@ To run the unpackaged application from source, use `npm start` (or `npm run dev`
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Complete list of third-party dependencies, versions and license texts |
 | [`LICENSE`](./LICENSE) | MIT License text — Copyright (c) 2026 Reconnect Dev |
 
+**Localized HELP & EULA:** [Hrvatski](./HELP_HR.md) · [Deutsch](./HELP_DE.md) · [Français](./HELP_FR.md) · [Italiano](./HELP_IT.md) — EULA: [HR](./EULA_HR.md) · [DE](./EULA_DE.md) · [FR](./EULA_FR.md) · [IT](./EULA_IT.md)
+
 ---
 
 ## 6. License

@@ -13,8 +13,10 @@ files:
   - package.json
   - LICENSE
   - EULA.md
+  - EULA_*.md
   - README.md
   - HELP.md
+  - HELP_*.md
   - SECURITY.md
   - PRIVACY.md
   - THIRD-PARTY-NOTICES.md

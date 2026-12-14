@@ -46,7 +46,7 @@ QPass ima **dva jasno odvojena kanala distribucije**:
 
 **Važno:** u GitHub repozitoriju **ne nalaze se gotovi binarni buildovi**. Tko želi aplikaciju iz izvornog koda, može je besplatno samostalno kompajlirati prema [odjeljku 4](#4-samostalno-kompajliranje-iz-izvornog-koda). Direktoriji `release/` i `build/` namjerno su isključeni iz verziranja (`.gitignore`).
 
-Cijena gotovog paketa odnosi se isključivo na pripremu, pakiranje, potpisivanje, objavu i održavanje Store izdanja. Ona ne ograničava MIT prava nad izvornim kodom. Detalji su navedeni u [`EULA.md`](../EULA.md), a puni tekst licence u [`LICENSE`](../LICENSE).
+Cijena gotovog paketa odnosi se isključivo na pripremu, pakiranje, potpisivanje, objavu i održavanje Store izdanja. Ona ne ograničava MIT prava nad izvornim kodom. Detalji su navedeni u [`EULA_HR.md`](../EULA_HR.md), a puni tekst licence u [`LICENSE`](../LICENSE).
 
 ---
 
@@ -209,10 +209,10 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 
 | Dokument | Sadržaj |
 |---|---|
-| [`HELP.md`](../HELP.md) | Praktični korisnički vodič: prvi koraci, 2FA/TOTP savjeti, QR čitač i skupni uvoz, Auto-Type, browser ekstenzija, backup i Portable mod |
+| [`HELP_HR.md`](../HELP_HR.md) | Praktični korisnički vodič: prvi koraci, 2FA/TOTP savjeti, QR čitač i skupni uvoz, Auto-Type, browser ekstenzija, backup i Portable mod |
 | [`SECURITY.md`](../SECURITY.md) | Sigurnosna politika (HR / EN / DE / FR / IT): zero-knowledge model, kriptografija, granice povjerenja, Electron hardening i odgovorna prijava ranjivosti |
 | [`PRIVACY.md`](../PRIVACY.md) | Politika privatnosti: bez telemetrije, bez QPass servera, svi podaci sefa ostaju na vašem uređaju |
-| [`EULA.md`](../EULA.md) | Uvjeti licenciranja: MIT izvorni kod i Store paketi (5 €) |
+| [`EULA_HR.md`](../EULA_HR.md) | Uvjeti licenciranja: MIT izvorni kod i Store paketi (5 €) |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Cjelovit popis ovisnosti trećih strana, verzija i tekstova licenci |
 | [`LICENSE`](../LICENSE) | Tekst MIT licence — Copyright (c) 2026 Reconnect Dev |
 
@@ -222,7 +222,7 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 
 Izvorni kod: **MIT**, Copyright (c) 2026 Reconnect Dev — vidi [`LICENSE`](../LICENSE).
 
-Gotovi zapakirani binarni paketi: **službena trgovina (Store), 5 €** — vidi [`EULA.md`](../EULA.md).
+Gotovi zapakirani binarni paketi: **službena trgovina (Store), 5 €** — vidi [`EULA_HR.md`](../EULA_HR.md).
 
 <div align="center">
 
