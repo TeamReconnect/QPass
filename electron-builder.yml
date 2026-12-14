@@ -1,0 +1,80 @@
+# QPass — electron-builder konfiguracija (Portable / NSIS / MSIX)
+# Autor: Reconnect Dev
+appId: com.reconnectdev.qpass
+productName: QPass
+copyright: Copyright © 2026 Reconnect Dev
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - package.json
+  - LICENSE
+  - EULA.md
+  - README.md
+  - HELP.md
+  - SECURITY.md
+  - PRIVACY.md
+  - THIRD-PARTY-NOTICES.md
+
+# Browser ekstenzija se ne pakira u desktop aplikaciju; distribuira se zasebno.
+extraMetadata:
+  main: dist/main/index.js
+
+win:
+  target:
+    - portable   # samostalni .exe za USB (bez instalacije)
+    - nsis       # klasični setup.exe s izborom mape
+    - appx       # MSIX paket za Microsoft Store (vidi `appx:` u nastavku)
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  # Potpisivanje: za MSIX/AppX je OBAVEZNO, za NSIS/portable preporučljivo.
+  # Postavite CSC_LINK (putanja do .pfx) i CSC_KEY_PASSWORD prije builda,
+  # ili ovdje navedite certificateFile / certificatePassword. Certifikat se
+  # nikad ne commits u repozitorij.
+  signtoolOptions:
+    # MSIX/AppX podržava samo SHA-256 potpis.
+    signingHashAlgorithms:
+      - sha256
+    # certificateFile: build/QPass-code-signing.pfx
+    # certificatePassword: <CSC_KEY_PASSWORD>
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: QPass
+
+portable:
+  artifactName: ${productName}-${version}-portable.${ext}
+
+# MSIX: electron-builder koristi `appx` target i Windows 10 SDK (makeappx.exe,
+# signtool.exe). Naziv datoteke završava .msix, a manifest je AppX/MSIX
+# kompatibilan. `publisher` MORA odgovarati subject-u certifikata, a za Store
+# i Partner Center identitetu (identityName + publisher).
+appx:
+  artifactName: ${productName}-${version}-${arch}.msix
+  identityName: com.reconnectdev.qpass
+  publisher: 'CN=Reconnect Dev'
+  publisherDisplayName: Reconnect Dev
+  displayName: QPass
+  languages:
+    - hr-HR
+    - en-US
+  capabilities:
+    - runFullTrust
+    - internetClient
+    - privateNetworkClientServer
+
+mac:
+  target:
+    - dmg
+  category: public.app-category.productivity
+
+linux:
+  target:
+    - AppImage
+  category: Utility

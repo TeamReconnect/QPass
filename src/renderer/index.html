@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Strogi CSP: nema evala, inline skripti, frameworka, plugina ni vanjskih izvora.
+         'unsafe-inline' u style-src nužan je za Reactova inline style svojstva (stilovi ne izvršavaju kod).
+         connect-src dopušta isključivo vlastiti izvor (file:// / app); Vite HMR ws: dopušta se
+         samo u razvojnom načinu kroz plugin u vite.config.ts (apply: 'serve'). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; frame-ancestors 'none'; worker-src 'self'" />
+    <title>QPass</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>

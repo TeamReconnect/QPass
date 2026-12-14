@@ -1,0 +1,53 @@
+# ---- Ovisnosti i build artefakti ----
+node_modules/
+dist/
+dist-electron/
+release/
+release-*/
+out/
+build/
+
+# ---- Binarni paketi i arhive (ne commitaju se u izvorni repozitorij) ----
+*.exe
+*.msi
+*.msix
+*.appx
+*.zip
+*.7z
+*.blockmap
+
+# ---- Datoteke sefa i lokalni podaci ----
+*.qpass
+*.qvault
+*.recdat
+*.bak
+vault-data/
+portable.flag
+
+# ---- Tajne i lokalna konfiguracija ----
+.env*
+*.log
+bridge-token
+browser-extension/*.zip
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+
+# ---- Interni razvojni alati i AI pomoćnici ----
+.workbuddy-ai/
+.kilo/
+.codebuddy/
+AGENTS.md
+
+# ---- OS i IDE ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp

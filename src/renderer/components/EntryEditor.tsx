@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import type { VaultEntryLite } from '../types.js';
+import { parseTotpQrContent, TotpImportError, type TotpAccount } from '../../shared/totp-import.js';
+import { decodeQrFromBlob, decodeQrFromFile, imageFromClipboardData, readQrFromClipboard } from '../lib/qr.js';
+import { useI18n } from '../useI18n.js';
+import { TotpImportModal } from './TotpImportModal.js';
+
+interface Props {
+  entry: VaultEntryLite | null;
+  categories: string[];
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
+  const { t, errorText } = useI18n();
+  const [title, setTitle] = useState(entry?.title ?? '');
+  const [url, setUrl] = useState(entry?.url ?? '');
+  const [username, setUsername] = useState(entry?.username ?? '');
+  const [password, setPassword] = useState('');
+  const [notes, setNotes] = useState(entry?.notes ?? '');
+  const [totpSecret, setTotpSecret] = useState(entry?.totpSecret ?? '');
+  const [category, setCategory] = useState(entry?.category ?? categories[0] ?? 'Općenito');
+  const [favorite, setFavorite] = useState(entry?.favorite ?? false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  // --- TOTP QR uvoz (lokalno dekodiranje u memoriji) ---
+  const [qrBusy, setQrBusy] = useState(false);
+  const [qrMsg, setQrMsg] = useState<string | null>(null);
+  const [qrHint, setQrHint] = useState<string | null>(null);
+  const [qrError, setQrError] = useState<string | null>(null);
+  const [importAccounts, setImportAccounts] = useState<TotpAccount[] | null>(null);
+  const [importSkipped, setImportSkipped] = useState(0);
+  const qrFileRef = useRef<HTMLInputElement | null>(null);
+
+  function applyQrText(text: string): void {
+    const trimmed = text.trim();
+    const parsed = parseTotpQrContent(trimmed);
+    if (trimmed.toLowerCase().startsWith('otpauth-migration://')) {
+      // Grupni Google Authenticator izvoz -> modal za skupni uvoz.
+      setImportAccounts(parsed.accounts);
+      setImportSkipped(parsed.skipped);
+      setQrMsg(null);
+      setQrHint(null);
+      setQrError(null);
+      return;
+    }
+    const account = parsed.accounts[0];
+    if (!account) throw new TotpImportError('NO_ACCOUNTS');
+    setTotpSecret(account.secret);
+    setTitle((prev) => (prev.trim() ? prev : (account.issuer || account.account || account.title || '2FA').slice(0, 256)));
+    setUsername((prev) => (prev.trim() ? prev : account.account.slice(0, 512)));
+    setQrMsg(t('entry.qrFilled'));
+    setQrHint(null);
+    setQrError(null);
+  }
+
+  async function handleImageBlob(blob: Blob): Promise<void> {
+    setQrBusy(true);
+    setQrError(null);
+    setQrMsg(null);
+    setQrHint(null);
+    try {
+      const text = await decodeQrFromBlob(blob);
+      applyQrText(text);
+    } catch (err) {
+      setQrError(errorText(err));
+    } finally {
+      setQrBusy(false);
+    }
+  }
+
+  const pasteHandlerRef = useRef<(blob: Blob) => void>(() => {});
+  pasteHandlerRef.current = (blob: Blob) => {
+    void handleImageBlob(blob);
+  };
+
+  // Ctrl+V bilo gdje u otvorenom editoru (npr. Win+Shift+S snimka QR koda).
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent): void {
+      const blob = imageFromClipboardData(e.clipboardData);
+      if (!blob) return;
+      e.preventDefault();
+      pasteHandlerRef.current(blob);
+    }
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
+
+  async function onQrFileChange(e: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setQrBusy(true);
+    setQrError(null);
+    setQrMsg(null);
+    setQrHint(null);
+    try {
+      const text = await decodeQrFromFile(file);
+      applyQrText(text);
+    } catch (err) {
+      setQrError(errorText(err));
+    } finally {
+      setQrBusy(false);
+    }
+  }
+
+  async function pasteQr(): Promise<void> {
+    setQrBusy(true);
+    setQrError(null);
+    setQrMsg(null);
+    setQrHint(null);
+    try {
+      const text = await readQrFromClipboard();
+      applyQrText(text);
+    } catch (err) {
+      if (err instanceof TotpImportError && (err.code === 'NO_IMAGE_IN_CLIPBOARD' || err.code === 'CLIPBOARD_UNAVAILABLE')) {
+        setQrHint(t('entry.pasteHint'));
+      } else {
+        setQrError(errorText(err));
+      }
+    } finally {
+      setQrBusy(false);
+    }
+  }
+
+  async function generate() {
+    const r = await window.qvault.generatePassword({});
+    if (r.ok) setPassword(r.data.password);
+  }
+
+  async function save() {
+    if (!title.trim()) {
+      setError('Naslov je obavezan.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const payload = {
+      title: title.trim(),
+      url,
+      username,
+      password,
+      notes,
+      totpSecret: totpSecret.trim() || null,
+      category,
+      favorite,
+    };
+    const r = entry
+      ? await window.qvault.entryUpdate(entry.id, payload)
+      : await window.qvault.entryAdd(payload);
+    setBusy(false);
+    if (r.ok) {
+      onSaved();
+      onClose();
+    } else {
+      setError(r.error);
+    }
+  }
+
+  return (
+    <div className="content" style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,12,0.85)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="form" style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
+        <h2 style={{ fontSize: 18 }}>{entry ? 'Uredi zapis' : 'Novi zapis'}</h2>
+        <label>
+          Naslov *
+          <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+        </label>
+        <label>
+          URL
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
+        </label>
+        <label>
+          Korisničko ime
+          <input value={username} onChange={(e) => setUsername(e.target.value)} />
+        </label>
+        <label>
+          Lozinka
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={entry ? '(zadrži postojeću ako je prazno)' : ''} />
+            <button className="btn" onClick={generate} type="button">
+              Generiraj
+            </button>
+          </div>
+        </label>
+        <label>
+          Bilješke
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </label>
+        <div className="row">
+          <label>
+            TOTP tajna (Base32)
+            <input value={totpSecret} onChange={(e) => setTotpSecret(e.target.value)} placeholder="JBSWY3DPEHPK3PXP" />
+            <div className="totp-qr-actions">
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => qrFileRef.current?.click()}
+                disabled={qrBusy}
+              >
+                {t('entry.loadQr')}
+              </button>
+              <button type="button" className="btn small" onClick={() => void pasteQr()} disabled={qrBusy}>
+                {t('entry.pasteQr')}
+              </button>
+              <input
+                ref={qrFileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                style={{ display: 'none' }}
+                onChange={(e) => void onQrFileChange(e)}
+              />
+            </div>
+            {qrBusy && <div className="totp-qr-info">{t('entry.qrReading')}</div>}
+            {qrMsg && <div className="totp-qr-ok">{qrMsg}</div>}
+            {qrHint && <div className="totp-qr-info">{qrHint}</div>}
+            {qrError && <div className="totp-qr-error">{qrError}</div>}
+          </label>
+          <label>
+            Kategorija
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <input type="checkbox" checked={favorite} onChange={(e) => setFavorite(e.target.checked)} style={{ width: 16 }} />
+          Omiljen
+        </label>
+        <div className="error" style={{ color: 'var(--danger)', fontSize: 12, minHeight: 16 }}>
+          {error}
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn primary" onClick={save} disabled={busy}>
+            Spremi
+          </button>
+          <button className="btn" onClick={onClose}>
+            Odustani
+          </button>
+        </div>
+      </div>
+      {importAccounts && (
+        <TotpImportModal
+          accounts={importAccounts}
+          skipped={importSkipped}
+          category={category}
+          onClose={() => setImportAccounts(null)}
+          onImported={onSaved}
+        />
+      )}
+    </div>
+  );
+}

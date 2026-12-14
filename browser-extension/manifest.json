@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "QPass Bridge",
+  "version": "0.1.0",
+  "description": "Povezuje QPass desktop aplikaciju s preglednikom — automatsko popunjavanje lozinki preko lokalnog mosta (127.0.0.1).",
+  "author": "Reconnect Dev",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "QPass",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http://127.0.0.1:*"
+  }
+}

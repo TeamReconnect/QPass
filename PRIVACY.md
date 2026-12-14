@@ -1,0 +1,131 @@
+# QPass — Politika privatnosti / Privacy Policy
+
+**QPass v1.2.2** · Autor: Reconnect Dev · datum revizije: 2026-12-14
+
+Jezici / Languages: [Hrvatski](#hrvatski) · [English](#english)
+
+Povezani dokumenti: [`SECURITY.md`](./SECURITY.md) · [`EULA.md`](./EULA.md) · [`HELP.md`](./HELP.md) · [`LICENSE`](./LICENSE)
+
+---
+
+## Hrvatski
+
+### 1. Sažetak
+
+QPass je **offline-first, zero-knowledge** upravitelj lozinkama. Aplikacija ne posjeduje poslužitelj, ne stvara korisničke račune i ne prikuplja telemetriju, analitiku ni podatke o korištenju. Svi podaci sefa ostaju na vašem uređaju, šifrirani vašom Master lozinkom, osim ako vi izričito ne pokrenete ručni backup na odredište koje sami odaberete.
+
+### 2. Podaci koje QPass obrađuje lokalno
+
+| Podatak | Gdje se nalazi | Svrha |
+|---|---|---|
+| Šifrirani sef (`.qpass`) | Datoteka koju odaberete pri stvaranju sefa | Pohrana lozinki, TOTP tajni i povezanih zapisa |
+| Postavke aplikacije | Mapa `userData` (ili `vault-data` u Portable modu) | Jezik, sigurnosne opcije, ponašanje sučelja |
+| Konfiguracija Auto-Typea | `auto-type.json` u mapi `userData` | Prečac i ponašanje automatskog upisa |
+| Token lokalnog mosta | `userData/bridge-token` (prava `0600`) | Autentifikacija browser ekstenzije prema `127.0.0.1` |
+| Tajne za backup (GitHub PAT, WebDAV lozinka) | Šifrirani spremnik Electron `safeStorage`; u Portable modu samo memorija sesije | Pristup odabranom backup odredištu |
+| DEK i dekriptirani zapisi | Samo radna memorija procesa dok je sef otključan | Rad aplikacije; brišu se pri zaključavanju sefa |
+
+Svi navedeni podaci pohranjuju se isključivo na vašem računalu odnosno na USB mediju u Portable modu.
+
+### 3. Što QPass ne prikuplja
+
+- **Nema telemetrije, analitike ni izvještaja o padovima.**
+- **Nema QPass korisničkih računa, poslužitelja ni oblačne sinkronizacije.**
+- **Ne prikupljaju se** Master lozinka, DEK, dekriptirani zapisi, TOTP tajne, povijest međuspremnika, popis instaliranih aplikacija ni podaci o lokaciji.
+- Aplikacija ne sadrži oglašivačke niti partnerske SDK-ove.
+
+### 4. Mrežna komunikacija
+
+QPass koristi mrežu isključivo u sljedećim slučajevima:
+
+1. **Ručni Cloud Backup** — samo kada korisnik izričito klikne *Pošalji backup*. Šalje se već šifrirana `.qpass` datoteka na odredište koje odabere korisnik: lokalna sinkronizirana mapa (npr. Google Drive ili OneDrive), privatni GitHub repozitorij ili WebDAV poslužitelj. Na tim odredištima vrijede pravila privatnosti odgovarajućeg pružatelja usluge.
+2. **Lokalni most za browser ekstenziju** — sluša isključivo na `127.0.0.1` i prima zahtjeve samo od ekstenzija podrijetla `chrome-extension://` ili `moz-extension://` uz Bearer token. Promet ne napušta računalo.
+
+Nema pozadinske sinkronizacije, automatskog slanja podataka ni provjere ažurnosti putem vanjskih servisa.
+
+### 5. Biometrija i zaštita operativnog sustava
+
+Ako omogućite otključavanje putem Windows Hello odnosno macOS Touch ID, DEK se štiti Electron `safeStorage` mehanizmom (DPAPI na Windowsu, Keychain na macOS-u). Biometrijski uzorci ostaju u operativnom sustavu i QPass im ne pristupa izravno. U Portable modu biometrijsko spremanje ključa je onemogućeno.
+
+### 6. Međuspremnik i lokalne datoteke
+
+Kopirani korisničko ime, lozinka ili TOTP kod automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 sekundi). Sef se automatski zaključava nakon 5 minuta neaktivnosti te pri mirovanju ili zaključavanju zaslona. QPass ne zapisuje sadržaj sefa ni tajne u datoteke dnevnika (logove).
+
+### 7. Vaša prava i brisanje podataka
+
+Budući da Autor ne obrađuje niti pohranjuje vaše osobne podatke na svojim sustavima, sva prava iz Opće uredbe o zaštiti podataka (GDPR) ostvarujete izravno na svom uređaju:
+
+- **Pristup i prijenosnost** — datoteka `.qpass` sadrži vaše podatke i možete je sigurnosno kopirati ili izvesti u svakom trenutku.
+- **Brisanje** — brisanjem datoteke sefa, mape `userData` (odnosno `vault-data`) i eventualnih kopija u oblaku uklanjate sve podatke povezane s QPassom.
+- **Ispravak** — izmjene zapisa i Master lozinke dostupne su izravno u aplikaciji.
+
+### 8. Djeca
+
+QPass nije namijenjen osobama mlađima od 16 godina i svjesno ne prikuplja podatke od djece.
+
+### 9. Izmjene politike privatnosti
+
+Ova politika opisuje stanje u verziji QPass v1.2.2. Buduće izmjene bit će objavljene u službenom GitHub repozitoriju uz odgovarajuću oznaku verzije.
+
+### 10. Kontakt
+
+Pitanja o privatnosti mogu se uputiti putem službenog GitHub repozitorija projekta (Autor: Reconnect Dev).
+
+---
+
+## English
+
+### 1. Summary
+
+QPass is an **offline-first, zero-knowledge** password manager. The application has no server, creates no user accounts and collects no telemetry, analytics or usage data. All vault data stays on your device, encrypted with your Master password, unless you explicitly trigger a manual backup to a destination of your choice.
+
+### 2. Data processed locally
+
+QPass processes only the data required for its operation, stored locally on your device:
+
+- the encrypted vault file (`.qpass`) you choose when creating the vault;
+- application settings in the `userData` folder (or `vault-data` in Portable mode);
+- Auto-Type configuration (`auto-type.json`) and the local bridge token (`userData/bridge-token`, permissions `0600`);
+- backup credentials (GitHub PAT, WebDAV password), stored in the Electron `safeStorage` encrypted store — or in session memory only in Portable mode;
+- the DEK and decrypted records in process memory only while the vault is unlocked; they are wiped on lock.
+
+### 3. What QPass does not collect
+
+No telemetry, analytics or crash reports. No user accounts, servers or cloud synchronization. Master password, DEK, decrypted records, TOTP secrets, clipboard history, installed-application lists and location data are never collected. The application contains no advertising or partner SDKs.
+
+### 4. Network communication
+
+QPass uses the network only for:
+
+1. **Manual Cloud Backup** — only when the user explicitly clicks *Send backup*; the already-encrypted `.qpass` file is sent to a destination chosen by the user (local synced folder such as Google Drive or OneDrive, private GitHub repository or WebDAV server). The privacy policy of the respective provider applies at that destination.
+2. **Local bridge for the browser extension** — listens only on `127.0.0.1` and accepts requests only from `chrome-extension://` or `moz-extension://` origins with a Bearer token. Traffic never leaves the computer.
+
+There is no background synchronization, automatic data transfer or update check against external services.
+
+### 5. Biometrics and operating-system protection
+
+If Windows Hello or macOS Touch ID unlock is enabled, the DEK is protected by Electron `safeStorage` (DPAPI on Windows, Keychain on macOS). Biometric samples remain in the operating system and QPass does not access them directly. In Portable mode, biometric key storage is disabled.
+
+### 6. Clipboard and local files
+
+Copied usernames, passwords and TOTP codes are automatically cleared from the clipboard after 20 seconds (configurable 10–120 seconds). The vault locks automatically after 5 minutes of inactivity and on system sleep or screen lock. QPass never writes vault contents or secrets to log files.
+
+### 7. Your rights and data deletion
+
+Because the author does not process or store your personal data on any of his systems, you exercise all GDPR rights directly on your device: access and portability via the `.qpass` file, erasure by deleting the vault file, the `userData` (or `vault-data`) folder and any cloud backups, and rectification directly in the application.
+
+### 8. Children
+
+QPass is not intended for persons under 16 years of age and does not knowingly collect data from children.
+
+### 9. Changes to this policy
+
+This policy describes QPass v1.2.2. Future changes will be published in the official GitHub repository with the corresponding version tag.
+
+### 10. Contact
+
+Privacy questions can be submitted through the project's official GitHub repository (Author: Reconnect Dev).
+
+---
+
+**QPass — Author: Reconnect Dev**

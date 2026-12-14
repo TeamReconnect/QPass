@@ -1,0 +1,231 @@
+<div align="center">
+
+# 🔐 QPass
+
+**Offline-first post-quantum password manager for Windows**
+
+*Zero-Knowledge · ML-KEM-768 · Argon2id · XChaCha20-Poly1305*
+
+**Version 1.2.2** · **Author: Reconnect Dev** · Copyright © 2026 Reconnect Dev
+
+[![Version](https://img.shields.io/badge/version-v1.2.2-2563EB?style=for-the-badge&logo=git&logoColor=white)](https://github.com/TeamReconnect/QPass/releases)
+[![License](https://img.shields.io/badge/license-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](./LICENSE)
+[![Crypto](https://img.shields.io/badge/crypto-ML--KEM--768%20%2B%20Argon2id%20%2B%20XChaCha20--Poly1305-7C3AED?style=for-the-badge&logo=letsencrypt&logoColor=white)](#2-hybrid-post-quantum-architecture)
+[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20HR%20%7C%20DE%20%7C%20FR%20%7C%20IT-F59E0B?style=for-the-badge&logo=googletranslate&logoColor=white)](#5-documentation-index)
+[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#4-build-from-source)
+
+**🌐 Languages:**
+
+🇬🇧 English | 🇭🇷 [Hrvatski](docs/README.hr.md) | 🇩🇪 [Deutsch](docs/README.de.md) | 🇫🇷 [Français](docs/README.fr.md) | 🇮🇹 [Italiano](docs/README.it.md)
+
+</div>
+
+---
+
+QPass is a desktop application for storing and managing passwords, TOTP codes and related records locally on your device. The vault is encrypted on the user's machine with a hybrid post-quantum stack — ML-KEM-768, memory-hard Argon2id and authenticated XChaCha20-Poly1305 — while the `RECDAT` file header is bound into the AEAD additional authenticated data (AAD).
+
+## Contents
+
+1. [Open-Source & Store Model](#1-open-source--store-model)
+2. [Hybrid Post-Quantum Architecture](#2-hybrid-post-quantum-architecture)
+3. [Key Features](#3-key-features)
+4. [Build from Source](#4-build-from-source)
+5. [Documentation Index](#5-documentation-index)
+6. [License](#6-license)
+
+---
+
+## 1. Open-Source & Store Model
+
+QPass has **two clearly separated distribution channels**:
+
+| Channel | What it contains | Terms |
+|---|---|---|
+| **GitHub repository** | Complete source code, configuration, tests and documentation | MIT License, free of charge |
+| **Official Store** | Ready-made, packaged and distribution-ready application (Portable `.exe`, NSIS `setup.exe`, MSIX) | **€5** one-time, as support for ongoing development |
+
+**Important:** the GitHub repository **contains no pre-built binaries**. Anyone who wants the application from source can compile it free of charge by following [Section 4](#4-build-from-source). The `release/` and `build/` directories are intentionally excluded from version control (`.gitignore`).
+
+The price of the packaged build covers only the preparation, packaging, signing, publication and maintenance of the Store release. It does not limit any MIT rights in the source code. Full details are provided in [`EULA.md`](./EULA.md), and the complete license text in [`LICENSE`](./LICENSE).
+
+---
+
+## 2. Hybrid Post-Quantum Architecture
+
+| Layer | Mechanism | Parameters / Notes |
+|---|---|---|
+| Master password key derivation | **Argon2id** (`hash-wasm`) | Default 128 MiB memory, 3 iterations, parallelism 1. Accepted range: 64–1024 MiB, 2–20 iterations, up to 16 threads. |
+| Post-quantum key protection | **ML-KEM-768** (`@noble/post-quantum`) | Wraps the DEK; the KEM secret key is additionally protected with HKDF using domain separation. |
+| Data encryption | **XChaCha20-Poly1305** (`@noble/ciphers`) | 256-bit key, 192-bit (24-byte) nonce, 16-byte AEAD tag. |
+| File binding | **`RECDAT` AAD** | Magic signature and header format are included in the AAD; any header modification invalidates authentication. |
+| Key wrapping | **HKDF** | Separate labels for the password KEK, ML-KEM secret-key wrap and hybrid KEK. |
+| Disk writes | Atomic write | `tmp → fsync → rename`, with a `.bak` copy; temporary secret buffers are zeroed in `finally` blocks. |
+
+The vault file format is `.qpass`, with read compatibility for legacy `.qvault` and `.recdat` files. Cryptographic constants live in `src/main/crypto/`, and the vault implementation in `src/main/vault/`.
+
+---
+
+## 3. Key Features
+
+### 🔑 Strict Master Password Policy
+
+When creating or rotating the Master password, **all five conditions** are mandatory (enforced both in the UI and in backend validation):
+
+- at least **12 characters** (maximum 512),
+- at least one **lowercase letter** (a–z),
+- at least one **uppercase letter** (A–Z),
+- at least one **digit** (0–9),
+- at least one **special character** from the set `?=*!@#$%^&()-_+[]{}|;:,.<>/~`.
+
+The entropy estimate (`@zxcvbn-ts/core`) is displayed as additional information and cannot replace these rules.
+
+### 🪟 Windows Hello Biometrics
+
+Unlocking is available through **Windows Hello** (and **macOS Touch ID** on macOS), with the DEK protected by Electron `safeStorage` (DPAPI on Windows, Keychain on macOS). Biometrics are **disabled in Portable mode** so that no key is left behind on the host computer.
+
+### 🔌 Portable USB Mode (`portable.flag`)
+
+Portable mode is activated **before the application starts** by creating one of the following entries **next to the executable** (`QPass-…-portable.exe`):
+
+```text
+portable.flag      # empty file
+```
+
+or
+
+```text
+vault-data\        # folder
+```
+
+When Portable mode is active:
+
+- the `userData` folder is redirected to `vault-data` on the USB drive — no vault data or settings remain on the host computer;
+- biometric key storage is disabled;
+- backup secrets (GitHub PAT, WebDAV password) stay **in session memory only** and are never written to disk;
+- Auto-Type settings and the local bridge token are stored in the redirected `vault-data` folder.
+
+Detection runs before `app.whenReady()` in `src/main/portable.ts`.
+
+### ☁️ Manual Cloud Backup
+
+QPass has **no background synchronization**. A transfer runs only when the user explicitly clicks *Send backup*. The file sent is the already-encrypted `.qpass` vault; during transfer, the main process never handles plaintext data or the DEK.
+
+Available destinations:
+
+1. **Local folder** — choose a local folder synced by a service such as **Google Drive** or **OneDrive**. File names follow the pattern `qpass-backup-YYYY-MM-DD-HHmm.qpass`; on collision, a `-2`, `-3`, … suffix is appended.
+2. **Private GitHub repository** — requires the repository owner, name, file path and a **fine-grained PAT** with `Contents: read and write` permission. The token is sent as `Authorization: Bearer …` to the GitHub Contents API; when updating an existing file, its SHA is fetched automatically.
+3. **WebDAV** — requires a URL and, optionally, a username and password for Basic authentication.
+
+Outside Portable mode, secrets are kept in an Electron `safeStorage` encrypted store. In Portable mode they are valid for the current session only. The status of the last transfer and the destination are shown in the UI, and error messages never contain the token or password.
+
+### ⌨️ Global Auto-Type
+
+The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of the offered combinations (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) or enter a custom one. The *Press Enter automatically after password* option is enabled by default. The active window and matching entry are recognized by process name or hostname. Configuration is stored in `auto-type.json` inside the `userData` folder.
+
+### 🧩 Browser Extension
+
+The extension source is located in the [`browser-extension/`](./browser-extension) directory (Manifest V3, Chrome/Edge/Brave). Load it as an *unpacked extension* from that directory.
+
+Connection steps:
+
+1. Start QPass and **unlock the vault** — the local bridge then starts its server.
+2. Open **Settings → Browser Extension** and copy the **port** and **token**.
+3. In the *QPass Bridge* extension popup, enter `127.0.0.1`, the port and the token.
+
+Security model of the bridge (`src/main/bridge.ts`):
+
+- listens exclusively on `127.0.0.1`, on a randomly chosen port;
+- every request must carry the header `Authorization: Bearer <token>` (a 32-byte CSPRNG-generated token stored in `userData/bridge-token` with `0600` permissions);
+- CORS is restricted exclusively to `chrome-extension://` and `moz-extension://` origins;
+- the only route available is `POST /match`, returning the username and password for a hostname;
+- the vault must be unlocked; the bridge never exposes the Master password or DEK and has no write or entry-enumeration routes.
+
+### 📲 2FA TOTP & Bulk Import
+
+QPass includes a **built-in TOTP authenticator**: codes are generated from a secret stored in the encrypted vault, copied with a single click and work completely offline.
+
+- **Single QR code** (in the entry form): choose **Load QR image** (`.png`, `.jpg`, `.webp`) or **Paste QR (Ctrl+V)** — for example, capture the QR code on screen with `Win+Shift+S` and paste it directly into QPass; the capture stays in the clipboard only and does not need to be saved to disk.
+- **Bulk import** (Settings → *Import 2FA accounts*): supports Google Authenticator exports (`otpauth-migration://` QR codes), **Aegis Authenticator** (unencrypted `.json`), **2FAS** (`.2fas` / `.json`) and JSON/TXT lists of `otpauth://totp/...` URIs.
+- All decoding happens locally in memory — images and secret keys never leave the computer and are never written to logs. HOTP (counter-based) entries are not supported and are skipped during import.
+
+> **Security tip:** for critical accounts (primary email, online banking, administrator accounts), consider keeping the second factor separate from the passwords — e.g. in a dedicated authenticator on your phone or a hardware FIDO2/WebAuthn key — so that a single compromised vault or unlocked computer does not hand over both factors at once. For everyday accounts, the built-in TOTP is usually the most practical choice.
+
+### 🛡️ Clipboard & Auto-Lock
+
+- Copying a username, password or TOTP code triggers automatic clipboard clearing after **20 seconds** (default).
+- The clearing time is configurable between **10 and 120 seconds**; a manual clear action is also available.
+- The vault locks automatically after **5 minutes** of inactivity and when the system goes to sleep or locks the screen.
+
+---
+
+## 4. Build from Source
+
+### Prerequisites
+
+- **Node.js 22 LTS or newer** and **npm 10 or newer** (verified with Node 22.23.4 / npm 10.9.9).
+- Windows 10/11 for Windows targets.
+- For MSIX: **Windows 10 SDK** (`makeappx.exe`, `signtool.exe`) and a **code-signing certificate** whose subject matches `publisher: CN=Reconnect Dev` in `electron-builder.yml`. The certificate is never committed to the repository; supply it via `CSC_LINK` / `CSC_KEY_PASSWORD` or `certificateFile` / `certificatePassword`.
+
+### Steps
+
+```bash
+# 1. Clone the official GitHub repository
+git clone https://github.com/TeamReconnect/QPass.git
+cd QPass
+
+# 2. Install dependencies
+npm install
+
+# 3. Type-check
+npm run typecheck
+
+# 4. Run all tests (crypto/vault, Auto-Type, TOTP import)
+npm test
+
+# 5. Build the main, preload and renderer bundles
+npm run build
+
+# 6a. Windows Portable .exe
+npm run dist:portable
+
+# 6b. Windows NSIS setup.exe
+npm run dist:nsis
+
+# 6c. Windows MSIX package (for Store; requires SDK and certificate)
+npm run dist:msix
+```
+
+Alternatively, `npm run dist` builds all targets from `electron-builder.yml` at once. Output is written to the `release/` directory. Artifact names follow the configuration pattern:
+
+- `QPass-1.2.2-portable.exe`
+- `QPass-1.2.2-<arch>.exe` (NSIS)
+- `QPass-1.2.2-<arch>.msix` (MSIX/AppX)
+
+To run the unpackaged application from source, use `npm start` (or `npm run dev` for a development mode with auto-reload).
+
+---
+
+## 5. Documentation Index
+
+| Document | Contents |
+|---|---|
+| [`HELP.md`](./HELP.md) | Practical user guide: first steps, 2FA/TOTP advice, QR scanning and bulk import, Auto-Type, browser extension, backup and Portable mode |
+| [`SECURITY.md`](./SECURITY.md) | Security policy (HR / EN / DE / FR / IT): zero-knowledge model, cryptography, trust boundaries, Electron hardening and responsible vulnerability disclosure |
+| [`PRIVACY.md`](./PRIVACY.md) | Privacy policy: no telemetry, no QPass servers, all vault data stays on your device |
+| [`EULA.md`](./EULA.md) | Licensing terms: MIT source code and Store builds (€5) |
+| [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Complete list of third-party dependencies, versions and license texts |
+| [`LICENSE`](./LICENSE) | MIT License text — Copyright (c) 2026 Reconnect Dev |
+
+---
+
+## 6. License
+
+Source code: **MIT**, Copyright (c) 2026 Reconnect Dev — see [`LICENSE`](./LICENSE).
+
+Packaged binary builds: **official Store, €5** — see [`EULA.md`](./EULA.md).
+
+<div align="center">
+
+**QPass — Author: Reconnect Dev**
+
+</div>

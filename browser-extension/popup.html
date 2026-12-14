@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <title>QPass</title>
+    <style>
+      :root {
+        --bg: #0a0e14;
+        --panel: #121821;
+        --panel-2: #1a2330;
+        --line: #24303f;
+        --text: #e6edf5;
+        --muted: #7d8da3;
+        --accent: #22d3ee;
+        --accent-2: #34d399;
+        --danger: #f87171;
+        --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body {
+        width: 340px;
+        margin: 0;
+        padding: 14px;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.5 'Segoe UI', system-ui, sans-serif;
+      }
+      h1 { font-size: 15px; margin: 0 0 2px; letter-spacing: 0.04em; }
+      h1 span { color: var(--accent); }
+      .sub { color: var(--muted); font-size: 11px; margin-bottom: 12px; }
+      .entry {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .entry:hover { border-color: var(--accent); }
+      .entry .name { font-weight: 600; }
+      .entry .user { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+      label { display: block; color: var(--muted); font-size: 11px; margin-top: 8px; }
+      input {
+        width: 100%;
+        margin-top: 3px;
+        padding: 6px 8px;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      input:focus { outline: none; border-color: var(--accent); }
+      button {
+        margin-top: 10px;
+        width: 100%;
+        padding: 8px;
+        background: linear-gradient(135deg, #0e7490, #155e75);
+        border: 1px solid #0e7490;
+        border-radius: 6px;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--accent); }
+      button.ghost { background: none; border-color: var(--line); color: var(--muted); margin-top: 6px; }
+      .msg { font-size: 11px; margin-top: 8px; min-height: 15px; }
+      .msg.ok { color: var(--accent-2); }
+      .msg.err { color: var(--danger); }
+      .hidden { display: none; }
+      .divider { border-top: 1px solid var(--line); margin: 12px 0 4px; }
+    </style>
+  </head>
+  <body>
+    <h1><span>Q</span>Pass</h1>
+    <div class="sub">Autor: Reconnect Dev · lokalni most</div>
+
+    <div id="list"></div>
+    <div id="msg" class="msg"></div>
+
+    <div class="divider"></div>
+    <button id="toggle" class="ghost">Postavi vezu s QPassom</button>
+
+    <div id="config" class="hidden">
+      <label>Port mosta<input id="port" inputmode="numeric" placeholder="npr. 51234" /></label>
+      <label>Token (iz QPass → Postavke)<input id="token" placeholder="Bearer token" /></label>
+      <button id="save">Spremi i poveži</button>
+    </div>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

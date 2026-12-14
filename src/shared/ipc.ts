@@ -1,0 +1,217 @@
+/**
+ * QPass — zajedničke IPC sheme (zod) i nazivi kanala.
+ * Svaki IPC poziv renderer->main validira se ovdje; renderer nikad ne šalje
+ * nepoznate polja (strict sheme).
+ */
+import { z } from 'zod';
+import { strongMasterPassword } from './password-policy.js';
+
+export const IPC = {
+  vaultCreate: 'vault:create',
+  vaultUnlock: 'vault:unlock',
+  vaultLock: 'vault:lock',
+  vaultState: 'vault:state',
+  vaultExists: 'vault:exists',
+  vaultPickFile: 'vault:pick-file',
+  vaultPickSaveFile: 'vault:pick-save-file',
+  vaultChangePassword: 'vault:change-password',
+  entryList: 'entry:list',
+  entryAdd: 'entry:add',
+  entryUpdate: 'entry:update',
+  entryDelete: 'entry:delete',
+  categoryAdd: 'category:add',
+  categoryRemove: 'category:remove',
+  settingsUpdate: 'settings:update',
+  clipboardCopy: 'clipboard:copy',
+  clipboardClear: 'clipboard:clear',
+  generatePassword: 'generator:password',
+  biometricAvailable: 'biometric:available',
+  biometricEnable: 'biometric:enable',
+  biometricDisable: 'biometric:disable',
+  biometricUnlock: 'biometric:unlock',
+  backupConfigure: 'backup:configure',
+  backupPickFolder: 'backup:pick-folder',
+  backupSaveSecret: 'backup:save-secret',
+  backupStatus: 'backup:status',
+  backupSend: 'backup:send',
+  autoTypeConfig: 'autotype:config',
+  autoTypeConfigure: 'autotype:configure',
+  autoTypeStatus: 'autotype:status',
+  windowMinimize: 'window:minimize',
+  windowClose: 'window:close',
+  appInfo: 'app:info',
+  bridgeInfo: 'bridge:info',
+} as const;
+
+export type IpcChannel = (typeof IPC)[keyof typeof IPC];
+
+/** Za otključavanje vrijedi samo duljina — povijesni sefovi mogu imati stariju lozinku. */
+const password = z.string().min(1).max(512);
+
+export const VaultCreateArgs = z
+  .object({ filePath: z.string().min(1).max(4096), password: strongMasterPassword })
+  .strict();
+export const VaultUnlockArgs = z.object({ filePath: z.string().min(1).max(4096), password }).strict();
+export const VaultChangePasswordArgs = z
+  .object({ current: password, next: strongMasterPassword })
+  .strict();
+
+export const EntryInputArgs = z
+  .object({
+    title: z.string().min(1).max(256),
+    url: z.string().max(2048),
+    username: z.string().max(512),
+    password: z.string().max(4096),
+    notes: z.string().max(65_536),
+    totpSecret: z.string().max(256).nullable(),
+    category: z.string().min(1).max(64),
+    favorite: z.boolean(),
+  })
+  .strict();
+
+export const EntryAddArgs = z.object({ entry: EntryInputArgs }).strict();
+export const EntryUpdateArgs = z.object({ id: z.string().uuid(), patch: EntryInputArgs.partial() }).strict();
+export const EntryDeleteArgs = z.object({ id: z.string().uuid() }).strict();
+export const EntryListArgs = z
+  .object({ query: z.string().max(512).default(''), category: z.string().max(64).optional() })
+  .strict();
+
+export const CategoryAddArgs = z.object({ name: z.string().trim().min(1).max(64) }).strict();
+export const CategoryRemoveArgs = z.object({ name: z.string().min(1).max(64), fallback: z.string().max(64).optional() }).strict();
+
+export const SettingsUpdateArgs = z
+  .object({
+    autoLockMinutes: z.number().int().min(1).max(240).optional(),
+    clipboardClearSeconds: z.number().int().min(10).max(120).optional(),
+    lockOnSystemSleep: z.boolean().optional(),
+  })
+  .strict();
+
+export const ClipboardCopyArgs = z.object({ id: z.string().uuid(), field: z.enum(['password', 'username', 'totp']) }).strict();
+
+export const GeneratePasswordArgs = z
+  .object({
+    length: z.number().int().min(8).max(256).default(24),
+    lowercase: z.boolean().default(true),
+    uppercase: z.boolean().default(true),
+    digits: z.boolean().default(true),
+    symbols: z.boolean().default(true),
+    excludeAmbiguous: z.boolean().default(true),
+  })
+  .strict();
+
+/** Ručni cloud backup — stroge zod sheme; tajne se nikad ne vraćaju rendereru. */
+const githubName = z.string().trim().regex(/^[A-Za-z0-9._-]{1,100}$/, 'Neispravan GitHub identifikator.');
+const repoFilePath = z
+  .string()
+  .trim()
+  .min(1)
+  .max(1024)
+  .refine((p) => !p.startsWith('/') && !p.split('/').includes('..') && !p.includes('\\'), {
+    message: 'Putanja datoteke mora biti relativna unutar repozitorija.',
+  });
+const httpUrl = z
+  .string()
+  .trim()
+  .url()
+  .max(4096)
+  .refine((u) => u.startsWith('https://') || u.startsWith('http://'), {
+    message: 'Dopušteni su samo http:// i https:// URL-ovi.',
+  });
+
+export const BackupConfigureArgs = z
+  .object({
+    localFolder: z.string().trim().max(4096).optional(),
+    githubOwner: githubName.optional(),
+    githubRepo: githubName.optional(),
+    githubPath: repoFilePath.optional(),
+    webdavUrl: httpUrl.optional(),
+    webdavUser: z.string().trim().max(512).optional(),
+  })
+  .strict()
+  .superRefine((v, ctx) => {
+    if (v.githubOwner && !v.githubRepo) {
+      ctx.addIssue({ code: 'custom', path: ['githubRepo'], message: 'Navedite repozitorij.' });
+    }
+    if ((v.githubOwner || v.githubRepo || v.githubPath) && !(v.githubOwner && v.githubRepo && v.githubPath)) {
+      ctx.addIssue({ code: 'custom', path: ['githubOwner'], message: 'Za GitHub je potrebno Owner, Repo i putanja datoteke.' });
+    }
+    if (v.webdavUser && !v.webdavUrl) {
+      ctx.addIssue({ code: 'custom', path: ['webdavUrl'], message: 'Navedite WebDAV URL.' });
+    }
+  });
+
+export const BackupSaveSecretArgs = z
+  .object({
+    kind: z.enum(['github', 'webdav']),
+    value: z.string().min(1).max(4096),
+  })
+  .strict();
+
+export const BackupSendArgs = z.object({ destination: z.enum(['local', 'github', 'webdav']) }).strict();
+
+export type BackupDestination = z.output<typeof BackupSendArgs>['destination'];
+
+export interface BackupSendRecord {
+  destination: BackupDestination;
+  at: string;
+  ok: boolean;
+  message: string;
+  target: string | null;
+}
+
+export interface BackupStatus {
+  portable: boolean;
+  secretsEncryptionAvailable: boolean;
+  /** Tajne se nikad ne šalju rendereru — samo oznaka jesu li spremljene. */
+  secrets: Record<'github' | 'webdav', boolean>;
+  config: {
+    localFolder: string;
+    githubOwner: string;
+    githubRepo: string;
+    githubPath: string;
+    webdavUrl: string;
+    webdavUser: string;
+  };
+  lastSend: BackupSendRecord | null;
+  lastSends: Partial<Record<BackupDestination, BackupSendRecord>>;
+}
+
+/** Global Auto-Type — samo ne tajne korisničke postavke. */
+export const AutoTypeConfigureArgs = z
+  .object({
+    shortcut: z.string().min(3).max(64).optional(),
+    autoEnter: z.boolean().optional(),
+  })
+  .strict()
+  .refine((v) => v.shortcut !== undefined || v.autoEnter !== undefined, {
+    message: 'Nema postavki za promjenu.',
+  });
+
+export type AutoTypeShortcutStatus = 'registered' | 'taken' | 'error';
+
+export interface AutoTypeShortcutInfo {
+  shortcut: string;
+  autoEnter: boolean;
+  status: AutoTypeShortcutStatus;
+  message: string;
+  presets: string[];
+}
+
+export interface AppInfo {
+  name: string;
+  version: string;
+  author: string;
+  platform: string;
+  portable: boolean;
+  biometricsAvailable: boolean;
+  biometricsEnabled: boolean;
+}
+
+export interface VaultState {
+  unlocked: boolean;
+  filePath: string | null;
+  lastError: string | null;
+}
+
+export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: string };

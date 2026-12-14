@@ -1,0 +1,127 @@
+/**
+ * QPass preload — strogi contextBridge.
+ * sandbox: true, contextIsolation: true, nodeIntegration: false.
+ * Izlaže samo tipizirani API; svaki kanal validira se ponovno u main procesu.
+ */
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import {
+  IPC,
+  type AppInfo,
+  type AutoTypeShortcutInfo,
+  type BackupDestination,
+  type BackupSendRecord,
+  type BackupStatus,
+  type IpcResult,
+  type VaultState,
+} from '../shared/ipc.js';
+import type { BridgeInfo } from '../main/bridge.js';
+
+export interface QVaultApi {
+  vaultCreate(filePath: string, password: string): Promise<IpcResult<{ filePath: string }>>;
+  vaultUnlock(filePath: string, password: string): Promise<IpcResult<{ filePath: string }>>;
+  vaultLock(): Promise<IpcResult<Record<string, never>>>;
+  vaultState(): Promise<IpcResult<VaultState>>;
+  vaultExists(filePath: string): Promise<IpcResult<{ exists: boolean }>>;
+  vaultPickFile(): Promise<IpcResult<{ filePath: string | null }>>;
+  vaultPickSaveFile(): Promise<IpcResult<{ filePath: string | null }>>;
+  /** Pretvara drop-anu File u stazu bez izlaganja File.path rendereru. */
+  pathForFile(file: File): string;
+  vaultChangePassword(current: string, next: string): Promise<IpcResult<Record<string, never>>>;
+  entryList(query?: string, category?: string): Promise<IpcResult<{ entries: unknown[]; categories: string[] }>>;
+  entryAdd(entry: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;
+  entryUpdate(id: string, patch: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;
+  entryDelete(id: string): Promise<IpcResult<Record<string, never>>>;
+  categoryAdd(name: string): Promise<IpcResult<Record<string, never>>>;
+  categoryRemove(name: string, fallback?: string): Promise<IpcResult<Record<string, never>>>;
+  settingsUpdate(settings: Record<string, unknown>): Promise<IpcResult<Record<string, unknown>>>;
+  clipboardCopy(id: string, field: 'password' | 'username' | 'totp'): Promise<IpcResult<{ clearedIn: number }>>;
+  clipboardClear(): Promise<IpcResult<Record<string, never>>>;
+  generatePassword(opts?: Record<string, unknown>): Promise<IpcResult<{ password: string }>>;
+  biometricAvailable(): Promise<IpcResult<{ available: boolean; enabled: boolean; portable: boolean }>>;
+  biometricEnable(): Promise<IpcResult<{ enabled: boolean }>>;
+  biometricDisable(): Promise<IpcResult<{ enabled: boolean }>>;
+  biometricUnlock(): Promise<IpcResult<boolean>>;
+  backupConfigure(cfg: Record<string, unknown>): Promise<IpcResult<BackupStatus>>;
+  backupPickFolder(): Promise<IpcResult<{ filePath: string | null }>>;
+  backupSaveSecret(kind: 'github' | 'webdav', value: string): Promise<IpcResult<{ persisted: boolean }>>;
+  backupStatus(): Promise<IpcResult<BackupStatus>>;
+  /** Jedini okidač prijenosa — izričiti klik korisnika. */
+  backupSend(destination: BackupDestination): Promise<IpcResult<BackupSendRecord>>;
+  autotypeConfig(): Promise<IpcResult<AutoTypeShortcutInfo>>;
+  autotypeConfigure(patch: { shortcut?: string; autoEnter?: boolean }): Promise<IpcResult<AutoTypeShortcutInfo>>;
+  onAutoTypeStatus(cb: (info: AutoTypeShortcutInfo) => void): () => void;
+  windowMinimize(): Promise<void>;
+  windowClose(): Promise<void>;
+  appInfo(): Promise<IpcResult<AppInfo>>;
+  bridgeInfo(): Promise<IpcResult<BridgeInfo>>;
+  onLocked(cb: (reason: string) => void): () => void;
+  onUnlocked(cb: () => void): () => void;
+  onAutoType(cb: () => void): () => void;
+  onQuickPickShow(cb: (entries: { id: string; title: string; username: string }[]) => void): () => void;
+  quickPickPicked(id: string): void;
+}
+
+function invoke<T>(channel: string, ...args: unknown[]): Promise<IpcResult<T>> {
+  return ipcRenderer.invoke(channel, ...args) as Promise<IpcResult<T>>;
+}
+
+function subscribe(channel: string, cb: (...args: unknown[]) => void): () => void {
+  const listener = (_e: unknown, ...args: unknown[]) => cb(...args);
+  ipcRenderer.on(channel, listener);
+  return () => ipcRenderer.removeListener(channel, listener);
+}
+
+contextBridge.exposeInMainWorld('qvault', {
+  vaultCreate: (filePath: string, password: string) => invoke(IPC.vaultCreate, { filePath, password }),
+  vaultUnlock: (filePath: string, password: string) => invoke(IPC.vaultUnlock, { filePath, password }),
+  vaultLock: () => invoke(IPC.vaultLock),
+  vaultState: () => invoke<VaultState>(IPC.vaultState),
+  vaultExists: (filePath: string) => invoke<{ exists: boolean }>(IPC.vaultExists, { filePath }),
+  vaultPickFile: () => invoke<{ filePath: string | null }>(IPC.vaultPickFile),
+  vaultPickSaveFile: () => invoke<{ filePath: string | null }>(IPC.vaultPickSaveFile),
+  pathForFile: (file: File) => webUtils.getPathForFile(file),
+  vaultChangePassword: (current: string, next: string) => invoke(IPC.vaultChangePassword, { current, next }),
+  entryList: (query = '', category?: string) => invoke(IPC.entryList, { query, category }),
+  entryAdd: (entry: Record<string, unknown>) => invoke(IPC.entryAdd, { entry }),
+  entryUpdate: (id: string, patch: Record<string, unknown>) => invoke(IPC.entryUpdate, { id, patch }),
+  entryDelete: (id: string) => invoke(IPC.entryDelete, { id }),
+  categoryAdd: (name: string) => invoke(IPC.categoryAdd, { name }),
+  categoryRemove: (name: string, fallback?: string) => invoke(IPC.categoryRemove, { name, fallback }),
+  settingsUpdate: (settings: Record<string, unknown>) => invoke(IPC.settingsUpdate, settings),
+  clipboardCopy: (id: string, field: 'password' | 'username' | 'totp') => invoke(IPC.clipboardCopy, { id, field }),
+  clipboardClear: () => invoke(IPC.clipboardClear),
+  generatePassword: (opts: Record<string, unknown> = {}) => invoke(IPC.generatePassword, opts),
+  biometricAvailable: () => invoke(IPC.biometricAvailable),
+  biometricEnable: () => invoke(IPC.biometricEnable),
+  biometricDisable: () => invoke(IPC.biometricDisable),
+  biometricUnlock: () => invoke<boolean>(IPC.biometricUnlock),
+  backupConfigure: (cfg: Record<string, unknown>) => invoke<BackupStatus>(IPC.backupConfigure, cfg),
+  backupPickFolder: () => invoke<{ filePath: string | null }>(IPC.backupPickFolder),
+  backupSaveSecret: (kind: 'github' | 'webdav', value: string) =>
+    invoke<{ persisted: boolean }>(IPC.backupSaveSecret, { kind, value }),
+  backupStatus: () => invoke<BackupStatus>(IPC.backupStatus),
+  backupSend: (destination: BackupDestination) => invoke<BackupSendRecord>(IPC.backupSend, { destination }),
+  autotypeConfig: () => invoke<AutoTypeShortcutInfo>(IPC.autoTypeConfig),
+  autotypeConfigure: (patch: { shortcut?: string; autoEnter?: boolean }) =>
+    invoke<AutoTypeShortcutInfo>(IPC.autoTypeConfigure, patch),
+  onAutoTypeStatus: (cb: (info: AutoTypeShortcutInfo) => void) =>
+    subscribe(IPC.autoTypeStatus, cb as (...args: unknown[]) => void),
+  windowMinimize: () => {
+    void ipcRenderer.invoke(IPC.windowMinimize);
+    return Promise.resolve();
+  },
+  windowClose: () => {
+    void ipcRenderer.invoke(IPC.windowClose);
+    return Promise.resolve();
+  },
+  appInfo: () => invoke<AppInfo>(IPC.appInfo),
+  bridgeInfo: () => invoke<BridgeInfo>(IPC.bridgeInfo),
+  onLocked: (cb: (reason: string) => void) => subscribe('vault:locked', cb as (...args: unknown[]) => void),
+  onUnlocked: (cb: () => void) => subscribe('vault:unlocked', cb as (...args: unknown[]) => void),
+  onAutoType: (cb: () => void) => subscribe('autotype:request', cb as (...args: unknown[]) => void),
+  onQuickPickShow: (cb: (entries: { id: string; title: string; username: string }[]) => void) =>
+    subscribe('quickpick:show', cb as (...args: unknown[]) => void),
+  quickPickPicked: (id: string) => {
+    ipcRenderer.send('quickpick:picked', id);
+  },
+} satisfies QVaultApi);
