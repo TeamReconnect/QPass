@@ -29,7 +29,7 @@ win:
   target:
     - portable   # samostalni .exe za USB (bez instalacije)
     - nsis       # klasični setup.exe s izborom mape
-    - appx       # MSIX paket za Microsoft Store (vidi `appx:` u nastavku)
+    - appx       # MSIX paket (vidi `appx:` u nastavku)
   artifactName: ${productName}-${version}-${arch}.${ext}
   # Potpisivanje: za MSIX/AppX je OBAVEZNO, za NSIS/portable preporučljivo.
   # Postavite CSC_LINK (putanja do .pfx) i CSC_KEY_PASSWORD prije builda,
@@ -55,8 +55,8 @@ portable:
 
 # MSIX: electron-builder koristi `appx` target i Windows 10 SDK (makeappx.exe,
 # signtool.exe). Naziv datoteke završava .msix, a manifest je AppX/MSIX
-# kompatibilan. `publisher` MORA odgovarati subject-u certifikata, a za Store
-# i Partner Center identitetu (identityName + publisher).
+# kompatibilan. `publisher` MORA odgovarati subject-u certifikata, a `identityName`
+# i `publisher` moraju odgovarati vrijednostima u manifestu paketa.
 appx:
   artifactName: ${productName}-${version}-${arch}.msix
   identityName: com.reconnectdev.qpass

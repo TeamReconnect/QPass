@@ -26,7 +26,7 @@ QPass je desktop aplikacija za lokalno pohranjivanje i upravljanje lozinkama, TO
 
 ## Sadržaj
 
-1. [Otvoreni kod i distribucija (MIT + Store)](#1-otvoreni-kod-i-distribucija-mit--store)
+1. [Otvoreni kod i MIT licenca](#1-otvoreni-kod-i-mit-licenca)
 2. [Hibridna post-kvantna arhitektura](#2-hibridna-post-kvantna-arhitektura)
 3. [Ključne značajke](#3-ključne-značajke)
 4. [Samostalno kompajliranje iz izvornog koda](#4-samostalno-kompajliranje-iz-izvornog-koda)
@@ -35,18 +35,13 @@ QPass je desktop aplikacija za lokalno pohranjivanje i upravljanje lozinkama, TO
 
 ---
 
-## 1. Otvoreni kod i distribucija (MIT + Store)
+## 1. Otvoreni kod i MIT licenca
 
-QPass ima **dva jasno odvojena kanala distribucije**:
+QPass je **softver otvorenog koda**. Cijeli izvorni kod, konfiguracija, testovi i dokumentacija javno su dostupni na službenom GitHub repozitoriju pod **MIT licencom** — vidi [`LICENSE`](../LICENSE).
 
-| Kanal | Što sadrži | Uvjeti |
-|---|---|---|
-| **GitHub repozitorij** | Cijeli izvorni kod, konfiguracija, testovi i dokumentacija | MIT licenca, besplatno |
-| **Službena trgovina (Store)** | Gotova, zapakirana i za distribuciju pripremljena aplikacija (Portable `.exe`, NSIS `setup.exe`, MSIX) | **5 €** jednokratno, kao podrška daljnjem razvoju |
+Svatko tko želi koristiti QPass može samostalno kompajlirati aplikaciju iz izvornog koda prema [odjeljku 4](#4-samostalno-kompajliranje-iz-izvornog-koda). Direktoriji `release/` i `build/` namjerno su isključeni iz verziranja (`.gitignore`).
 
-**Važno:** u GitHub repozitoriju **ne nalaze se gotovi binarni buildovi**. Tko želi aplikaciju iz izvornog koda, može je besplatno samostalno kompajlirati prema [odjeljku 4](#4-samostalno-kompajliranje-iz-izvornog-koda). Direktoriji `release/` i `build/` namjerno su isključeni iz verziranja (`.gitignore`).
-
-Cijena gotovog paketa odnosi se isključivo na pripremu, pakiranje, potpisivanje, objavu i održavanje Store izdanja. Ona ne ograničava MIT prava nad izvornim kodom. Detalji su navedeni u [`EULA_HR.md`](../EULA_HR.md), a puni tekst licence u [`LICENSE`](../LICENSE).
+Detalji licenciranja navedeni su u [`EULA_HR.md`](../EULA_HR.md), a puni tekst licence u [`LICENSE`](../LICENSE).
 
 ---
 
@@ -191,7 +186,7 @@ npm run dist:portable
 # 6b. Windows NSIS setup.exe
 npm run dist:nsis
 
-# 6c. Windows MSIX paket (za Store; zahtijeva SDK i certifikat)
+# 6c. Windows MSIX paket (zahtijeva SDK i certifikat)
 npm run dist:msix
 ```
 
@@ -212,7 +207,7 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 | [`HELP_HR.md`](../HELP_HR.md) | Praktični korisnički vodič: prvi koraci, 2FA/TOTP savjeti, QR čitač i skupni uvoz, Auto-Type, browser ekstenzija, backup i Portable mod |
 | [`SECURITY.md`](../SECURITY.md) | Sigurnosna politika (HR / EN / DE / FR / IT): zero-knowledge model, kriptografija, granice povjerenja, Electron hardening i odgovorna prijava ranjivosti |
 | [`PRIVACY.md`](../PRIVACY.md) | Politika privatnosti: bez telemetrije, bez QPass servera, svi podaci sefa ostaju na vašem uređaju |
-| [`EULA_HR.md`](../EULA_HR.md) | Uvjeti licenciranja: MIT izvorni kod i Store paketi (5 €) |
+| [`EULA_HR.md`](../EULA_HR.md) | Uvjeti licenciranja: MIT licenca |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Cjelovit popis ovisnosti trećih strana, verzija i tekstova licenci |
 | [`LICENSE`](../LICENSE) | Tekst MIT licence — Copyright (c) 2026 Reconnect Dev |
 
@@ -222,7 +217,7 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 
 Izvorni kod: **MIT**, Copyright (c) 2026 Reconnect Dev — vidi [`LICENSE`](../LICENSE).
 
-Gotovi zapakirani binarni paketi: **službena trgovina (Store), 5 €** — vidi [`EULA_HR.md`](../EULA_HR.md).
+Detalji licenciranja: [`EULA_HR.md`](../EULA_HR.md).
 
 <div align="center">
 

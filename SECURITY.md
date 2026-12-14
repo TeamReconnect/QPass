@@ -16,7 +16,7 @@ QPass je **Zero-Knowledge, Offline-First** upravitelj lozinki:
 
 - **Zero-Knowledge** — ne postoji QPass server, račun ni klaud u vlasništvu projekta koji ikad vidi vašu Master lozinku, DEK ili dekriptirane zapise. Sve što napusti uređaj (npr. ručni backup na GitHub ili WebDAV) već je šifrirana `.qpass` datoteka.
 - **Offline-First** — čitanje, pisanje, pretraga, TOTP i Auto-Type rade bez mrežne veze. Mreža se koristi isključivo za ručni backup koji korisnik izričito pokrene.
-- **Otvoreni kod** — cijeli izvorni kod dostupan je na službenom GitHub repozitoriju pod **MIT licencom** (`LICENSE`). Kriptografija namjerno koristi renomirane, javno revidirane biblioteke; "security by obscurity" nije dio modela. Gotovi binarni paketi iz Storea plaćaju se kao podrška razvoju i ne ograničavaju MIT prava nad izvornim kodom.
+- **Otvoreni kod** — cijeli izvorni kod dostupan je na službenom GitHub repozitoriju pod **MIT licencom** (`LICENSE`). Kriptografija namjerno koristi renomirane, javno revidirane biblioteke; "security by obscurity" nije dio modela.
 
 ### 2. Kriptografija i format datoteke
 
@@ -75,7 +75,7 @@ QPass is a **Zero-Knowledge, Offline-First** password manager:
 
 - **Zero-Knowledge** — there is no QPass server, account, or project-controlled cloud that ever sees your Master Password, DEK, or decrypted entries. Anything leaving the device (e.g. manual backup to GitHub or WebDAV) is already an encrypted `.qpass` file.
 - **Offline-First** — reading, writing, search, TOTP and Auto-Type work without network access. The network is used only for a manual backup explicitly triggered by the user.
-- **Open source** — the entire codebase is published on the official GitHub repository under the **MIT license** (`LICENSE`). The cryptography intentionally uses well-known, publicly reviewed libraries; security by obscurity is not part of the model. Packaged binaries from the Store support development and do not restrict MIT rights to the source.
+- **Open source** — the entire codebase is published on the official GitHub repository under the **MIT license** (`LICENSE`). The cryptography intentionally uses well-known, publicly reviewed libraries; security by obscurity is not part of the model.
 
 ### 2. Cryptography and file format
 
@@ -134,7 +134,7 @@ QPass ist ein **Zero-Knowledge-, Offline-First-Passwortmanager**:
 
 - **Zero-Knowledge** — es gibt keinen QPass-Server, kein Konto und keine vom Projekt kontrollierte Cloud, die jemals Ihr Master-Passwort, den DEK oder entschlüsselte Einträge sieht. Alles, was das Gerät verlässt (z. B. manuelles Backup auf GitHub oder WebDAV), ist bereits eine verschlüsselte `.qpass`-Datei.
 - **Offline-First** — Lesen, Schreiben, Suche, TOTP und Auto-Type funktionieren ohne Netzwerkverbindung. Das Netzwerk wird ausschließlich für ein manuelles, vom Benutzer ausdrücklich gestartetes Backup verwendet.
-- **Open Source** — der gesamte Quellcode ist im offiziellen GitHub-Repository unter der **MIT-Lizenz** (`LICENSE`) veröffentlicht. Die Kryptografie nutzt bewusst renommierte, öffentlich geprüfte Bibliotheken; Security by Obscurity ist kein Teil des Modells. Fertige Binärpakete aus dem Store unterstützen die Entwicklung und schränken die MIT-Rechte am Quellcode nicht ein.
+- **Open Source** — der gesamte Quellcode ist im offiziellen GitHub-Repository unter der **MIT-Lizenz** (`LICENSE`) veröffentlicht. Die Kryptografie nutzt bewusst renommierte, öffentlich geprüfte Bibliotheken; Security by Obscurity ist kein Teil des Modells.
 
 ### 2. Kryptografie und Dateiformat
 
@@ -193,7 +193,7 @@ QPass est un gestionnaire de mots de passe **Zero-Knowledge et Offline-First** :
 
 - **Zero-Knowledge** — il n'existe aucun serveur QPass, aucun compte ni cloud contrôlé par le projet qui voie jamais votre mot de passe maître, votre DEK ou vos entrées déchiffrées. Tout ce qui quitte l'appareil (par ex. une sauvegarde manuelle vers GitHub ou WebDAV) est déjà un fichier `.qpass` chiffré.
 - **Offline-First** — la lecture, l'écriture, la recherche, le TOTP et l'Auto-Type fonctionnent sans connexion réseau. Le réseau n'est utilisé que pour une sauvegarde manuelle déclenchée explicitement par l'utilisateur.
-- **Open source** — tout le code source est publié sur le dépôt GitHub officiel sous **licence MIT** (`LICENSE`). La cryptographie utilise volontairement des bibliothèques reconnues et auditées publiquement ; la sécurité par l'obscurité ne fait pas partie du modèle. Les binaires prêts à l'emploi du Store soutiennent le développement et ne restreignent pas les droits MIT sur le code source.
+- **Open source** — tout le code source est publié sur le dépôt GitHub officiel sous **licence MIT** (`LICENSE`). La cryptographie utilise volontairement des bibliothèques reconnues et auditées publiquement ; la sécurité par l'obscurité ne fait pas partie du modèle.
 
 ### 2. Cryptographie et format de fichier
 
@@ -252,7 +252,7 @@ QPass è un gestore di password **Zero-Knowledge e Offline-First**:
 
 - **Zero-Knowledge** — non esiste alcun server QPass, account o cloud controllato dal progetto che veda mai la tua Master Password, il DEK o le voci decifrate. Tutto ciò che lascia il dispositivo (ad es. backup manuale su GitHub o WebDAV) è già un file `.qpass` cifrato.
 - **Offline-First** — lettura, scrittura, ricerca, TOTP e Auto-Type funzionano senza connessione di rete. La rete viene usata solo per un backup manuale avviato esplicitamente dall'utente.
-- **Open source** — l'intero codice sorgente è pubblicato sul repository GitHub ufficiale con **licenza MIT** (`LICENSE`). La crittografia utilizza intenzionalmente librerie note e revisionate pubblicamente; la sicurezza per oscurità non fa parte del modello. I binari preconfezionati dello Store sostengono lo sviluppo e non limitano i diritti MIT sul codice sorgente.
+- **Open source** — l'intero codice sorgente è pubblicato sul repository GitHub ufficiale con **licenza MIT** (`LICENSE`). La crittografia utilizza intenzionalmente librerie note e revisionate pubblicamente; la sicurezza per oscurità non fa parte del modello.
 
 ### 2. Crittografia e formato del file
 

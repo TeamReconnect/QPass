@@ -96,8 +96,6 @@ export function AboutView() {
             <div className="meta">
               {t('about.licensePrefix')} <code>MIT</code> {t('about.licenseSuffix')}
               <br />
-              {t('about.storePrefix')} <strong>5 €</strong> {t('about.storeSuffix')}
-              <br />
               {t('about.buildPrefix')} <code>README.md</code>).
             </div>
             <div className="security-tip">

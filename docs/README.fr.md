@@ -26,7 +26,7 @@ QPass est une application de bureau permettant de stocker et de gérer localemen
 
 ## Sommaire
 
-1. [Modèle open source et Store](#1-modèle-open-source-et-store)
+1. [Modèle open source et licence MIT](#1-modèle-open-source-et-licence-mit)
 2. [Architecture hybride post-quantique](#2-architecture-hybride-post-quantique)
 3. [Fonctionnalités clés](#3-fonctionnalités-clés)
 4. [Compiler depuis le code source](#4-compiler-depuis-le-code-source)
@@ -35,18 +35,13 @@ QPass est une application de bureau permettant de stocker et de gérer localemen
 
 ---
 
-## 1. Modèle open source et Store
+## 1. Modèle open source et licence MIT
 
-QPass dispose de **deux canaux de distribution clairement séparés** :
+QPass est un **logiciel open source**. L'intégralité du code source, la configuration, les tests et la documentation sont publiquement disponibles sur le dépôt GitHub officiel sous **licence MIT** — voir [`LICENSE`](../LICENSE).
 
-| Canal | Contenu | Conditions |
-|---|---|---|
-| **Dépôt GitHub** | Code source complet, configuration, tests et documentation | Licence MIT, gratuit |
-| **Boutique officielle (Store)** | Application prête à l'emploi, empaquetée et prête à la distribution (Portable `.exe`, NSIS `setup.exe`, MSIX) | **5 €** en une seule fois, en soutien au développement continu |
+Toute personne souhaitant utiliser QPass peut compiler elle-même l'application à partir du code source en suivant la [section 4](#4-compiler-depuis-le-code-source). Les répertoires `release/` et `build/` sont volontairement exclus du contrôle de version (`.gitignore`).
 
-**Important :** le dépôt GitHub **ne contient aucun binaire précompilé**. Toute personne souhaitant utiliser l'application à partir des sources peut la compiler gratuitement en suivant la [section 4](#4-compiler-depuis-le-code-source). Les répertoires `release/` et `build/` sont volontairement exclus du contrôle de version (`.gitignore`).
-
-Le prix du paquet prêt à l'emploi couvre uniquement la préparation, l'empaquetage, la signature, la publication et la maintenance de l'édition Store. Il ne limite pas les droits MIT sur le code source. Les détails figurent dans [`EULA_FR.md`](../EULA_FR.md) et le texte intégral de la licence dans [`LICENSE`](../LICENSE).
+Les détails de licence figurent dans [`EULA_FR.md`](../EULA_FR.md) et le texte intégral de la licence dans [`LICENSE`](../LICENSE).
 
 ---
 
@@ -191,7 +186,7 @@ npm run dist:portable
 # 6b. Windows NSIS setup.exe
 npm run dist:nsis
 
-# 6c. Paquet Windows MSIX (pour le Store ; nécessite le SDK et le certificat)
+# 6c. Paquet Windows MSIX (nécessite le SDK et le certificat)
 npm run dist:msix
 ```
 
@@ -212,7 +207,7 @@ Pour lancer l'application non empaquetée depuis les sources, utilisez `npm star
 | [`HELP_FR.md`](../HELP_FR.md) | Guide pratique de l'utilisateur : premiers pas, conseils 2FA/TOTP, scanner QR et import groupé, Auto-Type, extension de navigateur, sauvegarde et mode Portable |
 | [`SECURITY.md`](../SECURITY.md) | Politique de sécurité (HR / EN / DE / FR / IT) : modèle zero-knowledge, cryptographie, frontières de confiance, durcissement Electron et divulgation responsable des vulnérabilités |
 | [`PRIVACY.md`](../PRIVACY.md) | Politique de confidentialité : aucune télémétrie, aucun serveur QPass, toutes les données du coffre restent sur votre appareil |
-| [`EULA_FR.md`](../EULA_FR.md) | Conditions de licence : code source MIT et paquets Store (5 €) |
+| [`EULA_FR.md`](../EULA_FR.md) | Conditions de licence : licence MIT |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Liste complète des dépendances tierces, versions et textes des licences |
 | [`LICENSE`](../LICENSE) | Texte de la licence MIT — Copyright (c) 2026 Reconnect Dev |
 
@@ -222,7 +217,7 @@ Pour lancer l'application non empaquetée depuis les sources, utilisez `npm star
 
 Code source : **MIT**, Copyright (c) 2026 Reconnect Dev — voir [`LICENSE`](../LICENSE).
 
-Paquets binaires prêts à l'emploi : **boutique officielle (Store), 5 €** — voir [`EULA_FR.md`](../EULA_FR.md).
+Détails de licence : [`EULA_FR.md`](../EULA_FR.md).
 
 <div align="center">
 

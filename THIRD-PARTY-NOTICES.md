@@ -433,7 +433,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## 6. Napomena o usklađenosti
 
-- Sve produkcijske ovisnosti imaju permisivne licencije kompatibilne s MIT licencijom QPassa i komercijalnom distribucijom putem trgovine.
+- Sve produkcijske ovisnosti imaju permisivne licencije kompatibilne s MIT licencijom QPassa.
 - Niti jedna produkcijska ovisnost nije licencirana pod GPL/AGPL/SSPL licencijom.
 - Autorska prava i tekstovi licenci trećih strana zadržani su u ovom dokumentu; pri redistribuciji izvornog koda ili binarnih paketa QPassa ovaj dokument mora biti priložen.
 - Za potpune autorske napomene pojedinog paketa konzultirajte `node_modules/<paket>/LICENSE` odnosno pripadajući repozitorij.

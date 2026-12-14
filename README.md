@@ -26,7 +26,7 @@ QPass is a desktop application for storing and managing passwords, TOTP codes an
 
 ## Contents
 
-1. [Open-Source & Store Model](#1-open-source--store-model)
+1. [Open-Source & MIT License](#1-open-source--mit-license)
 2. [Hybrid Post-Quantum Architecture](#2-hybrid-post-quantum-architecture)
 3. [Key Features](#3-key-features)
 4. [Build from Source](#4-build-from-source)
@@ -35,18 +35,13 @@ QPass is a desktop application for storing and managing passwords, TOTP codes an
 
 ---
 
-## 1. Open-Source & Store Model
+## 1. Open-Source & MIT License
 
-QPass has **two clearly separated distribution channels**:
+QPass is **open-source software**. The complete source code, configuration, tests and documentation are publicly available on the official GitHub repository under the **MIT License** — see [`LICENSE`](./LICENSE).
 
-| Channel | What it contains | Terms |
-|---|---|---|
-| **GitHub repository** | Complete source code, configuration, tests and documentation | MIT License, free of charge |
-| **Official Store** | Ready-made, packaged and distribution-ready application (Portable `.exe`, NSIS `setup.exe`, MSIX) | **€5** one-time, as support for ongoing development |
+Anyone who wants to use QPass can compile the application from source by following [Section 4](#4-build-from-source). The `release/` and `build/` directories are intentionally excluded from version control (`.gitignore`).
 
-**Important:** the GitHub repository **contains no pre-built binaries**. Anyone who wants the application from source can compile it free of charge by following [Section 4](#4-build-from-source). The `release/` and `build/` directories are intentionally excluded from version control (`.gitignore`).
-
-The price of the packaged build covers only the preparation, packaging, signing, publication and maintenance of the Store release. It does not limit any MIT rights in the source code. Full details are provided in [`EULA.md`](./EULA.md), and the complete license text in [`LICENSE`](./LICENSE).
+Licensing details are provided in [`EULA.md`](./EULA.md), and the complete license text in [`LICENSE`](./LICENSE).
 
 ---
 
@@ -191,7 +186,7 @@ npm run dist:portable
 # 6b. Windows NSIS setup.exe
 npm run dist:nsis
 
-# 6c. Windows MSIX package (for Store; requires SDK and certificate)
+# 6c. Windows MSIX package (requires SDK and certificate)
 npm run dist:msix
 ```
 
@@ -212,7 +207,7 @@ To run the unpackaged application from source, use `npm start` (or `npm run dev`
 | [`HELP.md`](./HELP.md) | Practical user guide: first steps, 2FA/TOTP advice, QR scanning and bulk import, Auto-Type, browser extension, backup and Portable mode |
 | [`SECURITY.md`](./SECURITY.md) | Security policy (HR / EN / DE / FR / IT): zero-knowledge model, cryptography, trust boundaries, Electron hardening and responsible vulnerability disclosure |
 | [`PRIVACY.md`](./PRIVACY.md) | Privacy policy: no telemetry, no QPass servers, all vault data stays on your device |
-| [`EULA.md`](./EULA.md) | Licensing terms: MIT source code and Store builds (€5) |
+| [`EULA.md`](./EULA.md) | Licensing terms: MIT License |
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Complete list of third-party dependencies, versions and license texts |
 | [`LICENSE`](./LICENSE) | MIT License text — Copyright (c) 2026 Reconnect Dev |
 
@@ -224,7 +219,7 @@ To run the unpackaged application from source, use `npm start` (or `npm run dev`
 
 Source code: **MIT**, Copyright (c) 2026 Reconnect Dev — see [`LICENSE`](./LICENSE).
 
-Packaged binary builds: **official Store, €5** — see [`EULA.md`](./EULA.md).
+Licensing details: [`EULA.md`](./EULA.md).
 
 <div align="center">
 

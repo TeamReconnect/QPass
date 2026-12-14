@@ -42,8 +42,6 @@ const hr = {
   'about.biometrics': 'Biometrija: Windows Hello / macOS TouchID (isključena u portable modu).',
   'about.licensePrefix': 'Licenca: izvorni kod je otvoren pod',
   'about.licenseSuffix': 'licencom.',
-  'about.storePrefix': 'Gotovi zapakirani binarni paketi distribuiraju se putem službene trgovine (Store) za',
-  'about.storeSuffix': 'kao podrška daljnjem razvoju.',
   'about.buildPrefix': 'Aplikaciju možete besplatno samostalno kompajlirati iz izvornog koda (vidi',
   'about.tipTitle': 'Sigurnosni savjet — 2FA (TOTP)',
   'about.tipBody':
@@ -119,8 +117,6 @@ const en: Dict = {
   'about.biometrics': 'Biometrics: Windows Hello / macOS TouchID (disabled in portable mode).',
   'about.licensePrefix': 'License: source code is open under the',
   'about.licenseSuffix': 'license.',
-  'about.storePrefix': 'Finished packaged binary builds are distributed through the official store (Store) for',
-  'about.storeSuffix': 'as support for further development.',
   'about.buildPrefix': 'You can compile the application yourself for free from the source code (see',
   'about.tipTitle': 'Security tip — 2FA (TOTP)',
   'about.tipBody':
@@ -193,8 +189,6 @@ const de: Dict = {
   'about.biometrics': 'Biometrie: Windows Hello / macOS TouchID (im Portable-Modus deaktiviert).',
   'about.licensePrefix': 'Lizenz: Der Quellcode ist quelloffen unter der',
   'about.licenseSuffix': 'Lizenz.',
-  'about.storePrefix': 'Fertige gepackte Binärpakete werden über den offiziellen Shop (Store) für',
-  'about.storeSuffix': 'als Unterstützung der Weiterentwicklung vertrieben.',
   'about.buildPrefix': 'Sie können die Anwendung kostenlos selbst aus dem Quellcode kompilieren (siehe',
   'about.tipTitle': 'Sicherheitstipp — 2FA (TOTP)',
   'about.tipBody':
@@ -267,8 +261,6 @@ const fr: Dict = {
   'about.biometrics': 'Biométrie : Windows Hello / macOS TouchID (désactivée en mode Portable).',
   'about.licensePrefix': 'Licence : le code source est ouvert sous licence',
   'about.licenseSuffix': '.',
-  'about.storePrefix': 'Les paquets binaires prêts à l\'emploi sont distribués via la boutique officielle (Store) pour',
-  'about.storeSuffix': 'en soutien au développement continu.',
   'about.buildPrefix': 'Vous pouvez compiler gratuitement l\'application vous-même à partir du code source (voir',
   'about.tipTitle': 'Conseil de sécurité — 2FA (TOTP)',
   'about.tipBody':
@@ -341,8 +333,6 @@ const it: Dict = {
   'about.biometrics': 'Biometria: Windows Hello / macOS TouchID (disabilitata in modalità Portable).',
   'about.licensePrefix': 'Licenza: il codice sorgente è aperto con licenza',
   'about.licenseSuffix': '.',
-  'about.storePrefix': 'I pacchetti binari pronti vengono distribuiti tramite il negozio ufficiale (Store) per',
-  'about.storeSuffix': 'come supporto allo sviluppo continuo.',
   'about.buildPrefix': 'Puoi compilare gratuitamente l\'applicazione da solo dal codice sorgente (vedi',
   'about.tipTitle': 'Consiglio di sicurezza — 2FA (TOTP)',
   'about.tipBody':

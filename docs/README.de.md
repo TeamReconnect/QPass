@@ -26,7 +26,7 @@ QPass ist eine Desktop-Anwendung zur lokalen Speicherung und Verwaltung von Pass
 
 ## Inhalt
 
-1. [Open Source & Store-Modell](#1-open-source--store-modell)
+1. [Open Source & MIT-Lizenz](#1-open-source--mit-lizenz)
 2. [Hybride Post-Quanten-Architektur](#2-hybride-post-quanten-architektur)
 3. [Hauptfunktionen](#3-hauptfunktionen)
 4. [Aus dem Quellcode erstellen](#4-aus-dem-quellcode-erstellen)
@@ -35,18 +35,13 @@ QPass ist eine Desktop-Anwendung zur lokalen Speicherung und Verwaltung von Pass
 
 ---
 
-## 1. Open Source & Store-Modell
+## 1. Open Source & MIT-Lizenz
 
-QPass hat **zwei klar getrennte Vertriebskanäle**:
+QPass ist **Open-Source-Software**. Der vollständige Quellcode, die Konfiguration, die Tests und die Dokumentation sind öffentlich im offiziellen GitHub-Repository unter der **MIT-Lizenz** verfügbar — siehe [`LICENSE`](../LICENSE).
 
-| Kanal | Inhalt | Bedingungen |
-|---|---|---|
-| **GitHub-Repository** | Vollständiger Quellcode, Konfiguration, Tests und Dokumentation | MIT-Lizenz, kostenlos |
-| **Offizieller Store** | Fertige, verpackte und vertriebsbereite Anwendung (Portable `.exe`, NSIS `setup.exe`, MSIX) | **5 €** einmalig, als Unterstützung der weiteren Entwicklung |
+Wer QPass nutzen möchte, kann die Anwendung gemäß [Abschnitt 4](#4-aus-dem-quellcode-erstellen) selbst aus dem Quellcode kompilieren. Die Verzeichnisse `release/` und `build/` sind bewusst von der Versionsverwaltung ausgeschlossen (`.gitignore`).
 
-**Wichtig:** Das GitHub-Repository **enthält keine vorgefertigten Binär-Builds**. Wer die Anwendung aus dem Quellcode nutzen möchte, kann sie gemäß [Abschnitt 4](#4-aus-dem-quellcode-erstellen) kostenlos selbst kompilieren. Die Verzeichnisse `release/` und `build/` sind bewusst von der Versionsverwaltung ausgeschlossen (`.gitignore`).
-
-Der Preis des fertigen Pakets deckt ausschließlich die Vorbereitung, Verpackung, Signierung, Veröffentlichung und Pflege der Store-Version ab. Er schränkt die MIT-Rechte am Quellcode nicht ein. Einzelheiten stehen in [`EULA_DE.md`](../EULA_DE.md), der vollständige Lizenztext in [`LICENSE`](../LICENSE).
+Einzelheiten zur Lizenzierung stehen in [`EULA_DE.md`](../EULA_DE.md), der vollständige Lizenztext in [`LICENSE`](../LICENSE).
 
 ---
 
@@ -191,7 +186,7 @@ npm run dist:portable
 # 6b. Windows NSIS setup.exe
 npm run dist:nsis
 
-# 6c. Windows MSIX-Paket (für Store; erfordert SDK und Zertifikat)
+# 6c. Windows MSIX-Paket (erfordert SDK und Zertifikat)
 npm run dist:msix
 ```
 
@@ -212,7 +207,7 @@ Um die unverpackte Anwendung aus dem Quellcode zu starten, verwenden Sie `npm st
 | [`HELP_DE.md`](../HELP_DE.md) | Praktischer Benutzerleitfaden: erste Schritte, 2FA/TOTP-Tipps, QR-Scanner und Massenimport, Auto-Type, Browser-Erweiterung, Backup und Portable-Modus |
 | [`SECURITY.md`](../SECURITY.md) | Sicherheitsrichtlinie (HR / EN / DE / FR / IT): Zero-Knowledge-Modell, Kryptografie, Vertrauensgrenzen, Electron-Härtung und verantwortungsvolle Meldung von Schwachstellen |
 | [`PRIVACY.md`](../PRIVACY.md) | Datenschutzerklärung: keine Telemetrie, keine QPass-Server, alle Tresordaten bleiben auf Ihrem Gerät |
-| [`EULA_DE.md`](../EULA_DE.md) | Lizenzbedingungen: MIT-Quellcode und Store-Pakete (5 €) |
+| [`EULA_DE.md`](../EULA_DE.md) | Lizenzbedingungen: MIT-Lizenz |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Vollständige Liste der Abhängigkeiten Dritter, Versionen und Lizenztexte |
 | [`LICENSE`](../LICENSE) | MIT-Lizenztext — Copyright (c) 2026 Reconnect Dev |
 
@@ -222,7 +217,7 @@ Um die unverpackte Anwendung aus dem Quellcode zu starten, verwenden Sie `npm st
 
 Quellcode: **MIT**, Copyright (c) 2026 Reconnect Dev — siehe [`LICENSE`](../LICENSE).
 
-Fertige Binärpakete: **offizieller Store, 5 €** — siehe [`EULA_DE.md`](../EULA_DE.md).
+Lizenzdetails: [`EULA_DE.md`](../EULA_DE.md).
 
 <div align="center">
 
