@@ -62,7 +62,11 @@ Remarque : les enregistrements HOTP (compteurs non basés sur le temps) ne sont 
 
 - Utilisez le générateur de mots de passe intégré (24 caractères par défaut, toutes les classes de caractères) ; un mot de passe distinct pour chaque compte.
 - Un mot de passe, un nom d'utilisateur ou un code TOTP copié est automatiquement effacé du presse-papiers après 20 secondes (réglable de 10 à 120 s dans les Paramètres).
-- Le raccourci global **`Ctrl+Alt+A`** (modifiable dans les Paramètres) saisit le nom d'utilisateur → `Tab` → le mot de passe → `Entrée` dans la fenêtre active. Avant la saisie, vérifiez que le focus se trouve sur la bonne fenêtre.
+- Le raccourci global **`Ctrl+Alt+A`** (modifiable dans les Paramètres) saisit le nom d'utilisateur → `Tab` → le mot de passe dans la fenêtre active ; le `Entrée` final est facultatif (*Appuyer automatiquement sur Entrée après le mot de passe* dans les Paramètres, désactivé par défaut).
+- Avant la saisie, vérifiez que le focus se trouve sur la bonne fenêtre. Auto-Type vérifie avant chaque caractère (et avant `Tab`/`Entrée`) que la fenêtre cible est toujours active (même fenêtre et même processus) ; si le focus change, la saisie s'arrête immédiatement sans appuyer sur `Entrée` et QPass affiche une notification.
+- Auto-Type ne peut pas saisir dans les fenêtres élevées (administrateur) — UIPI de Windows y bloque les entrées synthétiques.
+- Les caractères sont envoyés en Unicode, donc `č`, `ć`, `š`, `đ`, `ž` fonctionnent quel que soit le clavier dans les champs de texte standard ; toutefois, certaines applications qui lisent les codes de touches bruts (jeux, consoles distantes) peuvent mal interpréter les dispositions non-US et les caractères AltGr (`@ { } [ ] \ |`).
+- Un antivirus ou une protection endpoint peut signaler l'injection synthétique de frappes (Auto-Type utilise `SendInput`) comme suspecte ; si la saisie est bloquée, ajoutez QPass à la liste blanche.
 - Si un Quick-Picker avec plusieurs correspondances apparaît, sélectionnez la bonne entrée avant que le mot de passe ne soit saisi.
 
 ## 5. Extension de navigateur (pont local)

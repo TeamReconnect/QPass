@@ -44,12 +44,11 @@ DEK se pri svakoj promjeni Master lozinke **rotira** — stara lozinka i stara k
 
 ### 4. Poznati nalazi revizije ovisnosti
 
-`npm audit --omit=dev` (2026-12-14) prijavljuje **16 ranjivosti: 1 kritičnu, 5 visokih i 10 umjerenih**. Sve potječu iz *transitivnih alata za instalaciju/build*:
+`npm audit --omit=dev` (2026-12-15) prijavljuje **1 visoku ranjivost** (paket `tar@7.5.24`, koji obuhvaća više advisoryja za `tar <= 8.0.1`):
 
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (kritična `node-tar` ranjivost);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (umjerena ranjivost ASF parsera).
+- `get-windows@10.0.0` → `@mapbox/node-pre-gyp@2.0.3` → `tar@7.5.24` (visoka; ispravljena verzija je `tar@8.1.8`; sve 7.x verzije su ranjive, uključujući zadnju 7.5.24).
 
-Ovi paketi služe za izradu nativnih modula i rad s slikama tijekom instalacije/razvoja; aplikacija ih ne koristi za parsiranje nepouzdanih ulaza u radu niti izlaže mrežne usluge koje bi ih dosegnule. Kriptografske i mrežne ovisnosti koje se izvršavaju u produkciji (`@noble/*`, `hash-wasm`, `zod`, `react`) **nemaju prijavljenih ranjivosti**. Sigurni automatski ispravak trenutačno ne postoji: `npm audit fix --force` predlaže *downgrade* `active-win` na 7.7.2 (breaking change), što je namjerno izostavljeno prije završnog izdanja. Nalaz se prati i ponovno procjenjuje pri svakom ažuriranju ovisnosti.
+Ovo je isključivo *instalacijska* ovisnost: `@mapbox/node-pre-gyp` izvršava se samo u `install` skripti paketa `get-windows` tijekom `npm install`, za preuzimanje i raspakiranje prebuilt nativnog modula. Aplikacija ga u radu ne učitava niti njime raspakirava nepouzdane arhive; `tar` se ne izvršava u runtimeu. `npm audit --omit=dev` ga ipak prijavljuje jer se nalazi u produkcijskom stablu ovisnosti. Automatski ispravak nije primijenjen: `overrides` na `tar@8.1.8` lomi `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) i `get-windows` postinstall ne uspije, a 7.x ispravak ne postoji. Kriptografske i mrežne ovisnosti koje se izvršavaju u produkciji (`@noble/*`, `hash-wasm`, `zod`, `react`) te Auto-Type ovisnosti (`get-windows` nativni modul, `@nut-tree-fork/libnut-win32`, `koffi`) **nemaju prijavljenih ranjivosti**. Nalaz se prati i ponovno procjenjuje pri svakom ažuriranju ovisnosti.
 
 ### 5. Odgovorna prijava ranjivosti
 
@@ -103,12 +102,11 @@ The DEK is **rotated** whenever the Master Password changes — an old password 
 
 ### 4. Known dependency audit findings
 
-`npm audit --omit=dev` (2026-12-14) reports **16 vulnerabilities: 1 critical, 5 high and 10 moderate**. All originate in *transitive install/build tooling*:
+`npm audit --omit=dev` (2026-12-15) reports **1 high severity vulnerability** (package `tar@7.5.24`, aggregating multiple advisories for `tar <= 8.0.1`):
 
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (critical `node-tar` advisories);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (moderate ASF parser advisory).
+- `get-windows@10.0.0` → `@mapbox/node-pre-gyp@2.0.3` → `tar@7.5.24` (high; fixed version is `tar@8.1.8`; all 7.x versions are affected, including the latest 7.5.24).
 
-These packages are used to build native modules and process images during installation/development; the running application does not use them to parse untrusted input or expose a network service that reaches them. Production-runtime crypto/network dependencies (`@noble/*`, `hash-wasm`, `zod`, `react`) have **no reported advisories**. No non-breaking automatic fix is currently available: `npm audit fix --force` proposes downgrading `active-win` to 7.7.2 (a breaking change), which was deliberately not applied before the final release. The finding is tracked and re-evaluated on every dependency update.
+This is an *install-time-only* dependency: `@mapbox/node-pre-gyp` runs only in `get-windows`'s `install` script during `npm install` to download and extract the prebuilt native module. The running application does not load it or extract untrusted archives with it; `tar` is not executed at runtime. `npm audit --omit=dev` still reports it because it sits in the production dependency tree. No automatic fix is applied: `overrides` to `tar@8.1.8` breaks `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) and `get-windows` postinstall fails, and no 7.x fix exists. Production-runtime crypto/network dependencies (`@noble/*`, `hash-wasm`, `zod`, `react`) and Auto-Type dependencies (`get-windows` native module, `@nut-tree-fork/libnut-win32`, `koffi`) have **no reported advisories**. The finding is tracked and re-evaluated on every dependency update.
 
 ### 5. Responsible disclosure
 
@@ -162,12 +160,11 @@ Der DEK wird bei jeder Änderung des Master-Passworts **rotiert** — ein altes 
 
 ### 4. Bekannte Prüfungsergebnisse der Abhängigkeiten
 
-`npm audit --omit=dev` (2026-12-14) meldet **16 Schwachstellen: 1 kritische, 5 hohe und 10 mittlere**. Alle stammen aus *transitiven Installations-/Build-Werkzeugen*:
+`npm audit --omit=dev` (2026-12-15) meldet **1 hohe Schwachstelle** (Paket `tar@7.5.24`, das mehrere Advisories für `tar <= 8.0.1` bündelt):
 
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (kritische `node-tar`-Schwachstelle);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (mittlere Schwachstelle im ASF-Parser).
+- `get-windows@10.0.0` → `@mapbox/node-pre-gyp@2.0.3` → `tar@7.5.24` (hoch; behobene Version ist `tar@8.1.8`; alle 7.x-Versionen sind betroffen, einschließlich der neuesten 7.5.24).
 
-Diese Pakete dienen dem Bau nativer Module und der Bildverarbeitung während Installation/Entwicklung; die laufende Anwendung nutzt sie nicht zur Verarbeitung nicht vertrauenswürdiger Eingaben und stellt keine Netzwerkdienste bereit, die sie erreichen könnten. Die zur Laufzeit eingesetzten Krypto- und Netzwerkabhängigkeiten (`@noble/*`, `hash-wasm`, `zod`, `react`) haben **keine gemeldeten Schwachstellen**. Eine nicht-brechende automatische Korrektur ist derzeit nicht verfügbar: `npm audit fix --force` schlägt ein *Downgrade* von `active-win` auf 7.7.2 vor (Breaking Change), das vor dem endgültigen Release bewusst nicht angewendet wurde. Der Befund wird bei jeder Aktualisierung der Abhängigkeiten erneut bewertet.
+Dies ist eine reine *Installationszeit*-Abhängigkeit: `@mapbox/node-pre-gyp` wird nur im `install`-Skript von `get-windows` während `npm install` ausgeführt, um das vorgebaute native Modul herunterzuladen und zu entpacken. Die laufende Anwendung lädt es nicht und entpackt damit keine nicht vertrauenswürdigen Archive; `tar` wird zur Laufzeit nicht ausgeführt. `npm audit --omit=dev` meldet es dennoch, weil es sich im Produktionsabhängigkeitsbaum befindet. Keine automatische Korrektur wird angewendet: `overrides` auf `tar@8.1.8` bricht `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) und der `get-windows`-Postinstall schlägt fehl; eine 7.x-Korrektur existiert nicht. Die zur Laufzeit eingesetzten Krypto- und Netzwerkabhängigkeiten (`@noble/*`, `hash-wasm`, `zod`, `react`) sowie die Auto-Type-Abhängigkeiten (`get-windows` natives Modul, `@nut-tree-fork/libnut-win32`, `koffi`) haben **keine gemeldeten Schwachstellen**. Der Befund wird bei jeder Aktualisierung der Abhängigkeiten erneut bewertet.
 
 ### 5. Verantwortungsvolle Meldung von Schwachstellen
 
@@ -221,12 +218,11 @@ Le DEK est **rotaté** à chaque changement du mot de passe maître — un ancie
 
 ### 4. Constats d'audit des dépendances
 
-`npm audit --omit=dev` (2026-12-14) signale **16 vulnérabilités : 1 critique, 5 élevées et 10 modérées**. Toutes proviennent d'*outils transitifs d'installation/build* :
+`npm audit --omit=dev` (2026-12-15) signale **1 vulnérabilité élevée** (paquet `tar@7.5.24`, regroupant plusieurs avis pour `tar <= 8.0.1`) :
 
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (vulnérabilité critique `node-tar`) ;
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (vulnérabilité modérée du parseur ASF).
+- `get-windows@10.0.0` → `@mapbox/node-pre-gyp@2.0.3` → `tar@7.5.24` (élevée ; la version corrigée est `tar@8.1.8` ; toutes les versions 7.x sont affectées, y compris la dernière 7.5.24).
 
-Ces paquets servent à construire des modules natifs et à traiter des images lors de l'installation/développement ; l'application en cours d'exécution ne les utilise pas pour analyser des entrées non fiables et n'expose aucun service réseau permettant de les atteindre. Les dépendances cryptographiques et réseau utilisées en production (`@noble/*`, `hash-wasm`, `zod`, `react`) **ne présentent aucune vulnérabilité signalée**. Aucun correctif automatique non cassant n'est disponible actuellement : `npm audit fix --force` propose un *downgrade* d'`active-win` vers 7.7.2 (changement majeur), volontairement non appliqué avant la version finale. Le constat est suivi et réévalué à chaque mise à jour des dépendances.
+Il s'agit d'une dépendance *uniquement à l'installation* : `@mapbox/node-pre-gyp` s'exécute seulement dans le script `install` de `get-windows` lors de `npm install`, pour télécharger et extraire le module natif précompilé. L'application en cours d'exécution ne le charge pas et n'extrait pas d'archives non fiables avec lui ; `tar` n'est pas exécuté à l'exécution. `npm audit --omit=dev` le signale néanmoins car il se trouve dans l'arbre des dépendances de production. Aucun correctif automatique n'est appliqué : un `overrides` vers `tar@8.1.8` casse `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) et le postinstall de `get-windows` échoue ; il n'existe pas de correctif 7.x. Les dépendances cryptographiques et réseau utilisées en production (`@noble/*`, `hash-wasm`, `zod`, `react`) et les dépendances Auto-Type (module natif `get-windows`, `@nut-tree-fork/libnut-win32`, `koffi`) **ne présentent aucune vulnérabilité signalée**. Le constat est suivi et réévalué à chaque mise à jour des dépendances.
 
 ### 5. Divulgation responsable
 
@@ -280,12 +276,11 @@ Il DEK viene **ruotato** a ogni modifica della Master Password — una vecchia p
 
 ### 4. Risultati noti dell'audit delle dipendenze
 
-`npm audit --omit=dev` (2026-12-14) segnala **16 vulnerabilità: 1 critica, 5 alte e 10 moderate**. Tutte provengono da *strumenti transitivi di installazione/build*:
+`npm audit --omit=dev` (2026-12-15) segnala **1 vulnerabilità alta** (pacchetto `tar@7.5.24`, che raggruppa più advisory per `tar <= 8.0.1`):
 
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (vulnerabilità critica di `node-tar`);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (vulnerabilità moderata del parser ASF).
+- `get-windows@10.0.0` → `@mapbox/node-pre-gyp@2.0.3` → `tar@7.5.24` (alta; la versione corretta è `tar@8.1.8`; tutte le versioni 7.x sono interessate, inclusa l'ultima 7.5.24).
 
-Questi pacchetti servono a compilare moduli nativi e a elaborare immagini durante installazione/sviluppo; l'applicazione in esecuzione non li usa per analizzare input non affidabili e non espone servizi di rete in grado di raggiungerli. Le dipendenze crittografiche e di rete usate in produzione (`@noble/*`, `hash-wasm`, `zod`, `react`) **non presentano vulnerabilità segnalate**. Al momento non è disponibile una correzione automatica non distruttiva: `npm audit fix --force` propone un *downgrade* di `active-win` alla 7.7.2 (breaking change), volutamente non applicato prima del rilascio finale. Il risultato viene monitorato e rivalutato a ogni aggiornamento delle dipendenze.
+Si tratta di una dipendenza *solo in fase di installazione*: `@mapbox/node-pre-gyp` viene eseguito solo nello script `install` di `get-windows` durante `npm install`, per scaricare ed estrarre il modulo nativo precompilato. L'applicazione in esecuzione non lo carica e non estrae archivi non affidabili con esso; `tar` non viene eseguito a runtime. `npm audit --omit=dev` lo segnala comunque perché si trova nell'albero delle dipendenze di produzione. Non viene applicata alcuna correzione automatica: un `overrides` su `tar@8.1.8` rompe `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) e il postinstall di `get-windows` fallisce; non esiste una correzione 7.x. Le dipendenze crittografiche e di rete usate in produzione (`@noble/*`, `hash-wasm`, `zod`, `react`) e le dipendenze Auto-Type (modulo nativo `get-windows`, `@nut-tree-fork/libnut-win32`, `koffi`) **non presentano vulnerabilità segnalate**. Il risultato viene monitorato e rivalutato a ogni aggiornamento delle dipendenze.
 
 ### 5. Segnalazione responsabile
 

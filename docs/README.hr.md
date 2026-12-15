@@ -115,7 +115,7 @@ Izvan Portable moda tajne se čuvaju putem Electron `safeStorage` šifriranog sp
 
 ### ⌨️ Global Auto-Type
 
-Zadani prečac je **`Ctrl+Alt+A`** (KeePass stil). Moguće je odabrati jednu od ponuđenih kombinacija (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ili unijeti vlastitu. Opcija *Automatski pritisni Enter nakon lozinke* uključena je zadano. Aktivni prozor i odgovarajući unos prepoznaju se na temelju naziva procesa odnosno hostname-a. Konfiguracija se sprema u `auto-type.json` unutar `userData` mape.
+Zadani prečac je **`Ctrl+Alt+A`** (KeePass stil). Moguće je odabrati jednu od ponuđenih kombinacija (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ili unijeti vlastitu. Opcija *Automatski pritisni Enter nakon lozinke* zadano je isključena. Na Windowsu se aktivni prozor i odgovarajući unos prepoznaju po naslovu prozora (podudaranje po hostnameu koristi se samo na platformama koje izlažu URL aktivne kartice preglednika). Konfiguracija se sprema u `auto-type.json` unutar `userData` mape.
 
 ### 🧩 Browser ekstenzija
 

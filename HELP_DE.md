@@ -62,7 +62,11 @@ Hinweis: HOTP-Einträge (zählerbasiert statt zeitbasiert) werden nicht unterst�
 
 - Verwenden Sie den integrierten Passwortgenerator (standardmäßig 24 Zeichen, alle Zeichenklassen); verwenden Sie für jedes Konto ein eigenes Passwort.
 - Ein kopiertes Passwort, ein kopierter Benutzername oder TOTP-Code wird nach 20 Sekunden automatisch aus der Zwischenablage gelöscht (in den Einstellungen von 10–120 s einstellbar).
-- Der globale Kurzbefehl **`Ctrl+Alt+A`** (in den Einstellungen änderbar) tippt Benutzername → `Tab` → Passwort → `Enter` in das aktive Fenster. Prüfen Sie vor dem Tippen, ob der Fokus auf dem richtigen Fenster liegt.
+- Der globale Kurzbefehl **`Ctrl+Alt+A`** (in den Einstellungen änderbar) tippt Benutzername → `Tab` → Passwort in das aktive Fenster; das abschließende `Enter` ist optional (*Nach dem Passwort automatisch Enter drücken* in den Einstellungen, standardmäßig aus).
+- Prüfen Sie vor dem Tippen, ob der Fokus auf dem richtigen Fenster liegt. Auto-Type prüft vor jedem Zeichen (sowie vor `Tab` und `Enter`), ob das Zielfenster noch aktiv ist (gleiches Fenster und gleicher Prozess); ändert sich der Fokus, wird die Eingabe sofort ohne `Enter` abgebrochen und QPass zeigt eine Benachrichtigung an.
+- Auto-Type kann nicht in erhöhte (Administrator-)Fenster tippen — Windows UIPI blockiert dort synthetische Eingaben.
+- Zeichen werden als Unicode gesendet, daher funktionieren `č`, `ć`, `š`, `đ`, `ž` in Standard-Textfeldern unabhängig vom Layout; manche Anwendungen, die rohe Tastencodes lesen (Spiele, Remote-Konsolen), können Nicht-US-Layouts und AltGr-Zeichen (`@ { } [ ] \ |`) jedoch falsch interpretieren.
+- Antivirus- oder Endpoint-Schutz kann synthetische Tastatureingaben (Auto-Type verwendet `SendInput`) als verdächtig melden; falls die Eingabe blockiert wird, nehmen Sie QPass in die Zulassungsliste auf.
 - Wenn ein Quick-Picker mit mehreren Übereinstimmungen erscheint, wählen Sie den richtigen Eintrag aus, bevor das Passwort eingegeben wird.
 
 ## 5. Browser-Erweiterung (lokale Bridge)
