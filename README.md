@@ -115,7 +115,7 @@ Outside Portable mode, secrets are kept in an Electron `safeStorage` encrypted s
 
 ### ⌨️ Global Auto-Type
 
-The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of the offered combinations (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) or enter a custom one. The *Press Enter automatically after password* option is enabled by default. The active window and matching entry are recognized by process name or hostname. Configuration is stored in `auto-type.json` inside the `userData` folder.
+The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of the offered combinations (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) or enter a custom one. The *Press Enter automatically after password* option is disabled by default. On Windows, the active window and matching entry are recognized by the window title (hostname matching is used only on platforms that expose the browser tab URL). Configuration is stored in `auto-type.json` inside the `userData` folder.
 
 ### 🧩 Browser Extension
 

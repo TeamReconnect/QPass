@@ -62,7 +62,11 @@ Nota: i record HOTP (contatori non basati sul tempo) non sono supportati e vengo
 
 - Usa il generatore di password integrato (24 caratteri per impostazione predefinita, tutte le classi di caratteri); una password distinta per ogni account.
 - La password, il nome utente o il codice TOTP copiati vengono cancellati automaticamente dagli appunti dopo 20 secondi (regolabile da 10 a 120 s nelle Impostazioni).
-- La scorciatoia globale **`Ctrl+Alt+A`** (modificabile nelle Impostazioni) digita nome utente → `Tab` → password → `Invio` nella finestra attiva. Prima di digitare, verifica che il focus sia sulla finestra corretta.
+- La scorciatoia globale **`Ctrl+Alt+A`** (modificabile nelle Impostazioni) digita nome utente → `Tab` → password nella finestra attiva; l'`Invio` finale è facoltativo (*Premi Invio automaticamente dopo la password* nelle Impostazioni, disattivato per impostazione predefinita).
+- Prima di digitare, verifica che il focus sia sulla finestra corretta. Auto-Type controlla prima di ogni carattere (e prima di `Tab`/`Invio`) che la finestra di destinazione sia ancora attiva (stessa finestra e stesso processo); se il focus cambia, la digitazione si interrompe subito senza premere `Invio` e QPass mostra una notifica.
+- Auto-Type non può digitare nelle finestre elevate (amministratore) — UIPI di Windows blocca lì gli input sintetici.
+- I caratteri vengono inviati come Unicode, quindi `č`, `ć`, `š`, `đ`, `ž` funzionano indipendentemente dal layout nei campi di testo standard; tuttavia alcune applicazioni che leggono i codici dei tasti grezzi (giochi, console remote) possono interpretare male layout non US e caratteri AltGr (`@ { } [ ] \ |`).
+- Antivirus o protezioni endpoint possono segnalare l'iniezione sintetica di tasti (Auto-Type usa `SendInput`) come sospetta; se la digitazione viene bloccata, aggiungi QPass alla lista consentita.
 - Se compare un Quick-Picker con più corrispondenze, seleziona la voce corretta prima che la password venga digitata.
 
 ## 5. Estensione del browser (ponte locale)

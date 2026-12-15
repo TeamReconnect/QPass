@@ -3,6 +3,7 @@ import type { VaultEntryLite } from '../types.js';
 import { parseTotpQrContent, TotpImportError, type TotpAccount } from '../../shared/totp-import.js';
 import { decodeQrFromBlob, decodeQrFromFile, imageFromClipboardData, readQrFromClipboard } from '../lib/qr.js';
 import { useI18n } from '../useI18n.js';
+import { buildEntryPayload } from '../lib/entry-payload.js';
 import { TotpImportModal } from './TotpImportModal.js';
 
 interface Props {
@@ -137,16 +138,16 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
     }
     setBusy(true);
     setError(null);
-    const payload = {
-      title: title.trim(),
+    const payload = buildEntryPayload(Boolean(entry), {
+      title,
       url,
       username,
       password,
       notes,
-      totpSecret: totpSecret.trim() || null,
+      totpSecret,
       category,
       favorite,
-    };
+    });
     const r = entry
       ? await window.qvault.entryUpdate(entry.id, payload)
       : await window.qvault.entryAdd(payload);

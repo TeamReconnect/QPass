@@ -62,7 +62,11 @@ Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i 
 
 - Koristite ugrađeni generator lozinki (zadano 24 znaka, sve klase znakova); za svaki račun posebna lozinka.
 - Kopirana lozinka, korisničko ime ili TOTP kod automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 s u Postavkama).
-- Globalni prečac **`Ctrl+Alt+A`** (promjenjiv u Postavkama) tipka korisničko ime → `Tab` → lozinku → `Enter` u aktivnom prozoru. Prije tipkanja provjerite je li fokus na pravom prozoru.
+- Globalni prečac **`Ctrl+Alt+A`** (promjenjiv u Postavkama) tipka korisničko ime → `Tab` → lozinku u aktivnom prozoru; završni `Enter` je opcionalan (*Automatski pritisni Enter nakon lozinke* u Postavkama, zadano isključeno).
+- Prije tipkanja provjerite je li fokus na pravom prozoru. Auto-Type prije svakog znaka (te prije `Tab` i `Enter`) provjerava je li ciljni prozor još aktivan (isti identitet prozora i procesa); ako se fokus promijeni, unos se odmah prekida bez pritiska na `Enter` i QPass prikaže obavijest.
+- Auto-Type ne može tipkati u povišene (administratorske) prozore — Windows UIPI blokira sintetski unos u njima.
+- Znakovi se šalju kao Unicode, pa `č`, `ć`, `š`, `đ`, `ž` rade neovisno o layoutu u standardnim tekstualnim poljima; ipak, neke aplikacije koje čitaju sirove kodove tipki (igre, udaljene konzole) mogu pogrešno protumačiti ne-US layout i AltGr znakove (`@ { } [ ] \ |`).
+- Antivirusna ili endpoint zaštita može označiti sintetsko ubacivanje tipki (Auto-Type koristi `SendInput`) kao sumnjivo; ako je tipkanje blokirano, dodajte QPass na popis dopuštenih.
 - Ako se pojavi Quick-Picker s više podudaranja, odaberite točan zapis prije nego što se lozinka upiše.
 
 ## 5. Browser ekstenzija (lokalni most)

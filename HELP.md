@@ -62,7 +62,11 @@ Note: HOTP records (counter-based rather than time-based) are not supported and 
 
 - Use the built-in password generator (default 24 characters, all character classes); use a separate password for each account.
 - A copied password, username or TOTP code is automatically cleared from the clipboard after 20 seconds (adjustable from 10–120 s in Settings).
-- The global shortcut **`Ctrl+Alt+A`** (changeable in Settings) types the username → `Tab` → password → `Enter` into the active window. Before typing, make sure the focus is on the right window.
+- The global shortcut **`Ctrl+Alt+A`** (changeable in Settings) types the username → `Tab` → password into the active window; the final `Enter` is optional (*Press Enter automatically after password* in Settings, off by default).
+- Before typing, make sure the focus is on the right window. Auto-Type checks before every character (and before `Tab`/`Enter`) that the target window is still active (same window and process); if the focus changes, typing stops immediately without pressing `Enter`, and QPass shows a notification.
+- Auto-Type cannot type into elevated (administrator) windows — Windows UIPI blocks synthetic input there.
+- Characters are sent as Unicode, so `č`, `ć`, `š`, `đ`, `ž` work regardless of layout in standard text fields; however some applications that read raw key codes (games, remote consoles) may misinterpret non-US layouts and AltGr characters (`@ { } [ ] \ |`).
+- Antivirus or endpoint protection may flag synthetic keystroke injection (Auto-Type uses `SendInput`) as suspicious; if typing is blocked, add QPass to the allow list.
 - If a Quick-Picker with multiple matches appears, select the correct entry before the password is typed.
 
 ## 5. Browser extension (local bridge)

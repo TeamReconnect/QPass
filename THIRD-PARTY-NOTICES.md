@@ -1,6 +1,6 @@
 # QPass — Third-Party Notices / Obavijesti o ovisnostima trećih strana
 
-**QPass v1.2.2** · Autor: Reconnect Dev · datum generiranja: 2026-12-14
+**QPass v1.2.2** · Autor: Reconnect Dev · datum generiranja: 2026-12-15
 
 QPass koristi open-source softver trećih strana. Ova datoteka navodi sve produkcijske ovisnosti (izravne i tranzitivne) ugrađene u aplikaciju ili njezine pakete, njihove verzije, autore i licencije, te sadrži pune tekstove primjenjivih licenci. Popis je usklađen sa `package.json` i `package-lock.json` (lockfileVersion 3) za izdanje **v1.2.2**.
 
@@ -21,15 +21,9 @@ QPass koristi open-source softver trećih strana. Ova datoteka navodi sve produk
 | `zod` | 4.6.7 | Colin McDonnell | MIT | https://github.com/colinhacks/zod | Validacija IPC shema i podataka |
 | `react` | 19.3.1 | Meta Platforms, Inc. i suradnici | MIT | https://github.com/react/react | Korisničko sučelje |
 | `react-dom` | 19.3.1 | Meta Platforms, Inc. i suradnici | MIT | https://github.com/react/react | Renderer u Electronu |
-| `active-win` | 8.2.1 | Sindre Sorhus | MIT | https://github.com/sindresorhus/active-win | Detekcija aktivnog prozora za Auto-Type |
-| `@nut-tree-fork/nut-js` | 4.2.6 | dry Software UG (haftungsbeschränkt) i suradnici | Apache-2.0 | https://github.com/nut-tree/nut.js | Simulacija tipkovnice za Auto-Type |
-| `@nut-tree-fork/libnut` | 4.2.6 | dry Software UG / Zachary Williams | Apache-2.0 | https://github.com/nut-tree/nut.js | Nativni unos (tranzitivno) |
-| `@nut-tree-fork/libnut-win32` | 2.7.5 | Zachary Williams | Apache-2.0 | https://github.com/nut-tree/nut.js | Windows nativni modul |
-| `@nut-tree-fork/libnut-darwin` | 2.7.5 | Zachary Williams | Apache-2.0 | https://github.com/nut-tree/nut.js | macOS nativni modul |
-| `@nut-tree-fork/libnut-linux` | 2.7.5 | Zachary Williams | Apache-2.0 | https://github.com/nut-tree/nut.js | Linux nativni modul |
-| `@nut-tree-fork/provider-interfaces` | 4.2.6 | dry Software UG | Apache-2.0 | https://github.com/nut-tree/nut.js | Sučelja providera (tranzitivno) |
-| `@nut-tree-fork/shared` | 4.2.6 | dry Software UG | Apache-2.0 | https://github.com/nut-tree/nut.js | Zajednički modul (tranzitivno) |
-| `@nut-tree-fork/default-clipboard-provider` | 4.2.6 | dry Software UG | Apache-2.0 | https://github.com/nut-tree/nut.js | Provider međuspremnika (tranzitivno) |
+| `get-windows` | 10.0.0 | Sindre Sorhus | MIT | https://github.com/sindresorhus/get-windows | Detekcija aktivnog prozora za Auto-Type |
+| `@nut-tree-fork/libnut-win32` | 2.7.5 | Zachary Williams | Apache-2.0 | https://github.com/nut-tree/nut.js | Windows nativni modul za Tab/Enter u Auto-Typeu |
+| `koffi` | 3.5.0 | Niels Martignène (Koromix) | MIT | https://github.com/Koromix/koffi | Windows SendInput za Unicode znakove u Auto-Typeu |
 
 ## 2. Radno okruženje i alat za izgradnju (isporučeno u binarnim paketima)
 
@@ -54,54 +48,34 @@ Napomena: Electron ugrađuje vlastite komponente otvorenog koda (Chromium, Node.
 | Paket | Verzija | Licencija | Napomena |
 |---|---|---|---|
 | `scheduler` | 0.28.0 | MIT | React scheduler |
-| `jimp` i `@jimp/*` | 0.22.10 / 0.22.12 | MIT | Obrada slika (tranzitivno kroz `@nut-tree-fork/nut-js`) |
-| `file-type`, `strtok3`, `token-types`, `peek-readable`, `@tokenizer/token` | 16.5.4 / 6.3.0 / 4.2.1 / 4.1.0 / 0.3.0 | MIT | Detekcija tipa datoteka (tranzitivno) |
-| `jpeg-js` | 0.4.4 | BSD-3-Clause | JPEG dekoder (Jimp) |
-| `pngjs` | 6.0.0 | MIT | PNG dekoder (Jimp) |
-| `utif2` | 4.1.0 | MIT | TIFF dekoder (Jimp) |
-| `gifwrap`, `omggif` | 0.10.1 / 1.0.10 | MIT | GIF obrada (Jimp) |
-| `image-q` | 4.0.0 | MIT | Kvantizacija slika (Jimp) |
-| `exif-parser` | 0.1.12 | MIT | EXIF metapodaci (Jimp) |
-| `clipboardy`, `execa`, `cross-spawn`, `node-fetch`, `isomorphic-fetch`, `centra`, `phin` | različite | MIT / ISC | Pomoćne ovisnosti Auto-Type / Jimp lanca |
-| `xml2js`, `sax`, `pako` | 0.5.0 / 1.6.1 / 1.0.11 | MIT / BlueOak-1.0.0 / (MIT AND Zlib) | Pomoćne ovisnosti Jimp lanca |
+| `bindings`, `file-uri-to-path` | 1.5.0 / 1.0.0 | MIT | Učitavanje nativnog modula `@nut-tree-fork/libnut-win32` |
+| `@koromix/koffi-win32-x64` | 3.5.0 | MIT | Platformski binarni dodatak za `koffi` (Windows x64) |
+| `debug`, `ms` | 4.4.3 / 2.1.3 | MIT | Pomoćne ovisnosti |
+| `agent-base`, `https-proxy-agent` | 7.1.4 / 7.0.6 | MIT | Tranzitivno kroz `get-windows` |
+| `@mapbox/node-pre-gyp`, `node-gyp`, `node-addon-api`, `tar` | 2.0.3 / 13.2.0 / 8.9.2 / 7.5.24 | BSD-3-Clause / MIT / MIT / BlueOak-1.0.0 | Instalacijski lanac `get-windows` (prebuilt nativni modul; ne izvršava se u runtimeu) |
+| `tinyglobby`, `fdir`, `picomatch`, `minizlib`, `@isaacs/fs-minipass`, `chownr`, `minipass`, `semver`, `yallist`, `detect-libc`, `exponential-backoff`, `graceful-fs` | različite | MIT / ISC / BlueOak-1.0.0 | Pomoćne ovisnosti instalacijskog lanca `get-windows` |
 
 ## 4. Potpuni popis produkcijskih paketa po licenciji
 
-Popis obuhvaća sve pakete iz `package-lock.json` koji nisu označeni kao `dev` ni `optional` (161 paket). Nazivi su navedeni u obliku `paket@verzija`.
+Popis obuhvaća sve pakete iz `package-lock.json` koji nisu označeni kao `dev` ni `optional` (32 paketa). Nazivi su navedeni u obliku `paket@verzija`.
 
-### MIT (129)
+### MIT (21)
 
-`@jimp/bmp@0.22.12`, `@jimp/core@0.22.12`, `@jimp/custom@0.22.12`, `@jimp/gif@0.22.12`, `@jimp/jpeg@0.22.12`, `@jimp/plugin-blit@0.22.12`, `@jimp/plugin-blur@0.22.12`, `@jimp/plugin-circle@0.22.12`, `@jimp/plugin-color@0.22.12`, `@jimp/plugin-contain@0.22.12`, `@jimp/plugin-cover@0.22.12`, `@jimp/plugin-crop@0.22.12`, `@jimp/plugin-displace@0.22.12`, `@jimp/plugin-dither@0.22.12`, `@jimp/plugin-fisheye@0.22.12`, `@jimp/plugin-flip@0.22.12`, `@jimp/plugin-gaussian@0.22.12`, `@jimp/plugin-invert@0.22.12`, `@jimp/plugin-mask@0.22.12`, `@jimp/plugin-normalize@0.22.12`, `@jimp/plugin-print@0.22.12`, `@jimp/plugin-resize@0.22.12`, `@jimp/plugin-rotate@0.22.12`, `@jimp/plugin-scale@0.22.12`, `@jimp/plugin-shadow@0.22.12`, `@jimp/plugin-threshold@0.22.12`, `@jimp/plugins@0.22.12`, `@jimp/png@0.22.12`, `@jimp/tiff@0.22.12`, `@jimp/types@0.22.12`, `@jimp/utils@0.22.12`, `@noble/ciphers@2.5.0`, `@noble/curves@2.5.0`, `@noble/hashes@2.5.0`, `@noble/post-quantum@0.8.0`, `@tokenizer/token@0.3.0`, `abort-controller@3.0.0`, `active-win@8.2.1`, `any-base@1.1.0`, `arch@2.2.0`, `base64-js@1.5.1`, `bindings@1.5.0`, `bmp-js@0.1.0`, `buffer-equal@0.0.1`, `buffer@5.7.1`, `centra@2.7.0`, `clipboardy@2.3.0`, `concat-map@0.0.1`, `debug@4.4.3`, `dom-walk@0.1.2`, `end-of-stream@1.4.5`, `err-code@2.0.3`, `event-target-shim@5.0.1`, `events@3.3.0`, `execa/node_modules/cross-spawn@6.0.10`, `execa/node_modules/get-stream@4.1.0`, `execa/node_modules/path-key@2.0.1`, `execa/node_modules/shebang-command@1.2.0`, `execa/node_modules/shebang-regex@1.0.0`, `execa@1.0.0`, `exif-parser@0.1.12`, `file-type@16.5.4`, `file-uri-to-path@1.0.0`, `follow-redirects@1.16.3`, `gifwrap@0.10.1`, `glob/node_modules/balanced-match@1.0.2`, `glob/node_modules/brace-expansion@1.1.22`, `global@4.4.0`, `hash-wasm@4.13.0`, `image-q/node_modules/@types/node@16.9.1`, `image-q@4.0.0`, `is-docker@2.2.1`, `is-fullwidth-code-point@3.0.0`, `is-function@1.0.2`, `is-stream@1.1.0`, `is-wsl@2.2.0`, `isomorphic-fetch@3.0.0`, `jimp@0.22.10`, `load-bmfont/node_modules/mime@1.6.0`, `load-bmfont@1.4.2`, `min-document@2.19.2`, `ms@2.1.3`, `nice-try@1.0.5`, `node-abort-controller@3.1.1`, `node-fetch@2.7.0`, `npm-run-path/node_modules/path-key@2.0.1`, `npm-run-path@2.0.2`, `omggif@1.0.10`, `p-finally@1.0.0`, `parse-bmfont-ascii@1.0.6`, `parse-bmfont-binary@1.0.6`, `parse-bmfont-xml@1.1.6`, `parse-headers@2.0.6`, `path-is-absolute@1.0.1`, `peek-readable@4.1.0`, `phin@3.7.1`, `pixelmatch/node_modules/pngjs@3.4.0`, `pngjs@6.0.0`, `process@0.11.10`, `promise-retry@2.0.1`, `pump@3.0.4`, `react-dom@19.3.1`, `react@19.3.1`, `readable-web-to-node-stream/node_modules/buffer@6.0.3`, `readable-web-to-node-stream/node_modules/readable-stream@4.8.0`, `readable-web-to-node-stream/node_modules/safe-buffer@5.2.1`, `readable-web-to-node-stream/node_modules/string_decoder@1.4.0`, `readable-web-to-node-stream@3.0.4`, `regenerator-runtime@0.13.11`, `retry@0.12.0`, `safe-buffer@5.1.2`, `scheduler@0.28.0`, `string_decoder@1.1.1`, `strip-eof@1.0.0`, `strtok3@6.3.0`, `timm@1.7.1`, `tinycolor2@1.6.0`, `token-types@4.2.1`, `tr46@0.0.3`, `utif2@4.1.0`, `util-deprecate@1.0.2`, `whatwg-fetch@3.6.20`, `whatwg-url@5.0.0`, `xhr@2.6.0`, `xml-parse-from-string@1.0.1`, `xml2js/node_modules/xmlbuilder@11.0.1`, `xml2js@0.5.0`, `xtend@4.0.2`, `zod@4.6.7`
+`@noble/ciphers@2.5.0`, `@noble/curves@2.5.0`, `@noble/hashes@2.5.0`, `@noble/post-quantum@0.8.0`, `agent-base@7.1.4`, `bindings@1.5.0`, `debug@4.4.3`, `fdir@6.5.0`, `file-uri-to-path@1.0.0`, `get-windows@10.0.0`, `hash-wasm@4.13.0`, `https-proxy-agent@7.0.6`, `koffi@3.5.0`, `minizlib@3.1.0`, `ms@2.1.3`, `picomatch@4.0.7`, `react-dom@19.3.1`, `react@19.3.1`, `scheduler@0.28.0`, `tinyglobby@0.2.17`, `zod@4.6.7`
 
-### Apache-2.0 (11)
+### Apache-2.0 (4)
 
-`@nut-tree-fork/default-clipboard-provider@4.2.6`, `@nut-tree-fork/libnut-darwin@2.7.5`, `@nut-tree-fork/libnut-linux@2.7.5`, `@nut-tree-fork/libnut-win32@2.7.5`, `@nut-tree-fork/libnut@4.2.6`, `@nut-tree-fork/nut-js@4.2.6`, `@nut-tree-fork/provider-interfaces@4.2.6`, `@nut-tree-fork/shared@4.2.6`, `detect-libc@2.1.2`, `exponential-backoff@3.1.3`, `jsqr@1.4.0`
+`@nut-tree-fork/libnut-win32@2.7.5`, `detect-libc@2.1.2`, `exponential-backoff@3.1.3`, `jsqr@1.4.0`
 
-### ISC (14)
+### ISC (2)
 
-`execa/node_modules/isexe@2.0.0`, `execa/node_modules/semver@5.7.3`, `execa/node_modules/which@1.3.1`, `fs.realpath@1.0.0`, `glob/node_modules/minimatch@3.1.5`, `glob@7.2.3`, `inflight@1.0.6`, `inherits@2.0.4`, `once@1.4.0`, `pixelmatch@4.0.2`, `semver@7.8.6`, `signal-exit@3.0.7`, `wrappy@1.0.2`, `yallist@4.0.0`
+`@isaacs/fs-minipass@4.0.1`, `semver@7.8.6`
 
-### BSD-3-Clause (2)
+### BlueOak-1.0.0 (5)
 
-`ieee754@1.2.1`, `jpeg-js@0.4.4`
+`chownr@3.0.0`, `graceful-fs@4.2.12`, `minipass@7.1.3`, `tar/node_modules/yallist@5.0.0`, `tar@7.5.24`
 
-### BSD-2-Clause (2)
-
-`http-cache-semantics@4.3.0`, `webidl-conversions@3.0.1`
-
-### BlueOak-1.0.0 (2)
-
-`graceful-fs@4.2.12`, `sax@1.6.1`
-
-### (MIT AND Zlib) (1)
-
-`pako@1.0.11`
-
-### Neoznačene, ali potvrđeno MIT (2)
-
-`dom-walk@0.1.2` (autor Raynos; datoteka `LICENCE` u paketu), `exif-parser@0.1.12` (autor Bruno Windels; datoteka `LICENSE.md` u paketu).
-
-> Napomena o neobveznim (optional) paketima: `package-lock.json` sadrži i neobvezne platformski specifične pomoćne pakete (npr. `node-gyp`, `node-pre-gyp`, `tar`, `cacache`, `rimraf`, `glob`, `make-fetch-happen`, `node-addon-api`, `@npmcli/*`, `socks*`, `minipass*`, `ssri`, `unique-filename` i sl.) koji se koriste isključivo pri instalaciji/izgradnji nativnih modula, a ne ugrađuju se u produkcijski runtime. Njihove licencije su MIT, ISC, BSD-2-Clause, BSD-3-Clause i Apache-2.0; potpuni popis s verzijama dostupan je u `package-lock.json`.
+> Napomena o neobveznim (optional) paketima: `package-lock.json` sadrži i neobvezne platformski specifične pomoćne pakete (npr. `@koromix/koffi-*`, `node-gyp`, `node-pre-gyp`, `tar`, `node-addon-api`, `undici`, `nopt`, `abbrev`, `which`, `proc-log`, `consola`, `@nut-tree-fork/node-mac-permissions` i sl.) koji se koriste isključivo pri instalaciji/izgradnji nativnih modula, a ne izvršavaju se u produkcijskom runtimeu. Njihove licencije su MIT, ISC, BSD-2-Clause, BSD-3-Clause i BlueOak-1.0.0; potpuni popis s verzijama dostupan je u `package-lock.json`.
 
 ---
 
@@ -438,4 +412,4 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 - Autorska prava i tekstovi licenci trećih strana zadržani su u ovom dokumentu; pri redistribuciji izvornog koda ili binarnih paketa QPassa ovaj dokument mora biti priložen.
 - Za potpune autorske napomene pojedinog paketa konzultirajte `node_modules/<paket>/LICENSE` odnosno pripadajući repozitorij.
 
-*Ova je obavijest sastavljena automatski iz `package-lock.json` i provjerena ručno za izdanje QPass v1.2.2 (2026-12-14).*
+*Ova je obavijest sastavljena automatski iz `package-lock.json` i provjerena ručno za izdanje QPass v1.2.2 (2026-12-15).*

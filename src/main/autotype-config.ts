@@ -37,7 +37,8 @@ export type AutoTypeConfig = z.infer<typeof AutoTypeConfigSchema>;
 
 export const DEFAULT_AUTO_TYPE_CONFIG: AutoTypeConfig = {
   shortcut: DEFAULT_AUTO_TYPE_SHORTCUT,
-  autoEnter: true,
+  // Zadano isključeno: sprječava automatsko slanje obrasca ako fokus nije na pravom polju.
+  autoEnter: false,
 };
 
 export function autoTypeConfigPath(userDataDir: string): string {
