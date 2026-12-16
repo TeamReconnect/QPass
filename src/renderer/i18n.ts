@@ -25,6 +25,8 @@ const hr = {
   'entry.pasteQr': 'Zalijepi QR (Ctrl+V)',
   'entry.pasteHint': 'Snimite QR kod (Win+Shift+S) i pritisnite Ctrl+V u ovom prozoru.',
   'entry.qrFilled': 'QR kod je očitan — TOTP tajna je popunjena.',
+  'entry.showPassword': 'Prikaži lozinku',
+  'entry.hidePassword': 'Sakrij lozinku',
   'entry.qrReading': 'Očitavanje QR koda…',
 
   'about.tabAbout': 'O aplikaciji',
@@ -172,6 +174,8 @@ const en: Dict = {
   'entry.pasteQr': 'Paste QR (Ctrl+V)',
   'entry.pasteHint': 'Take a screenshot of the QR code (Win+Shift+S) and press Ctrl+V in this window.',
   'entry.qrFilled': 'QR code decoded — TOTP secret has been filled in.',
+  'entry.showPassword': 'Show password',
+  'entry.hidePassword': 'Hide password',
   'entry.qrReading': 'Reading QR code…',
 
   'about.tabAbout': 'About',
@@ -316,6 +320,8 @@ const de: Dict = {
   'entry.pasteQr': 'QR einfügen (Strg+V)',
   'entry.pasteHint': 'QR-Code aufnehmen (Win+Umschalt+S) und in diesem Fenster Strg+V drücken.',
   'entry.qrFilled': 'QR-Code gelesen — TOTP-Geheimnis wurde eingetragen.',
+  'entry.showPassword': 'Passwort anzeigen',
+  'entry.hidePassword': 'Passwort ausblenden',
   'entry.qrReading': 'QR-Code wird gelesen…',
 
   'about.tabAbout': 'Über',
@@ -460,6 +466,8 @@ const fr: Dict = {
   'entry.pasteQr': 'Coller le QR (Ctrl+V)',
   'entry.pasteHint': 'Faites une capture du QR code (Win+Maj+S) puis appuyez sur Ctrl+V dans cette fenêtre.',
   'entry.qrFilled': 'QR code lu — le secret TOTP a été renseigné.',
+  'entry.showPassword': 'Afficher le mot de passe',
+  'entry.hidePassword': 'Masquer le mot de passe',
   'entry.qrReading': 'Lecture du QR code…',
 
   'about.tabAbout': 'À propos',
@@ -604,6 +612,8 @@ const it: Dict = {
   'entry.pasteQr': 'Incolla QR (Ctrl+V)',
   'entry.pasteHint': 'Cattura il codice QR (Win+Maiusc+S) e premi Ctrl+V in questa finestra.',
   'entry.qrFilled': 'Codice QR letto — il segreto TOTP è stato compilato.',
+  'entry.showPassword': 'Mostra password',
+  'entry.hidePassword': 'Nascondi password',
   'entry.qrReading': 'Lettura del codice QR…',
 
   'about.tabAbout': 'Informazioni',

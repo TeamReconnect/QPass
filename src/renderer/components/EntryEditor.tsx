@@ -4,6 +4,7 @@ import { parseTotpQrContent, TotpImportError, type TotpAccount } from '../../sha
 import { decodeQrFromBlob, decodeQrFromFile, imageFromClipboardData, readQrFromClipboard } from '../lib/qr.js';
 import { useI18n } from '../useI18n.js';
 import { buildEntryPayload } from '../lib/entry-payload.js';
+import { INITIAL_PASSWORD_VISIBLE, reducePasswordVisibility } from '../lib/password-visibility.js';
 import { TotpImportModal } from './TotpImportModal.js';
 
 interface Props {
@@ -19,6 +20,8 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
   const [url, setUrl] = useState(entry?.url ?? '');
   const [username, setUsername] = useState(entry?.username ?? '');
   const [password, setPassword] = useState('');
+  // N14: prikaz lozinke je lokalno stanje forme (ne sprema se nigdje), po defaultu skriveno.
+  const [showPassword, setShowPassword] = useState(INITIAL_PASSWORD_VISIBLE);
   const [notes, setNotes] = useState(entry?.notes ?? '');
   const [totpSecret, setTotpSecret] = useState('');
   const [totpTouched, setTotpTouched] = useState(false);
@@ -61,6 +64,26 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
       cancelled = true;
     };
   }, [entry]);
+
+  // N14: sakrij lozinku na zaključavanje sefa i gubitak fokusa prozora.
+  useEffect(() => {
+    const offLock = window.qvault.onLocked(() => {
+      setShowPassword((v) => reducePasswordVisibility(v, 'lock'));
+    });
+    const onBlur = () => {
+      setShowPassword((v) => reducePasswordVisibility(v, 'blur'));
+    };
+    window.addEventListener('blur', onBlur);
+    return () => {
+      offLock();
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
+
+  function hideAndClose(): void {
+    setShowPassword((v) => reducePasswordVisibility(v, 'close'));
+    onClose();
+  }
 
   // --- TOTP QR uvoz (lokalno dekodiranje u memoriji) ---
   const [qrBusy, setQrBusy] = useState(false);
@@ -165,7 +188,11 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
 
   async function generate() {
     const r = await window.qvault.generatePassword({});
-    if (r.ok) setPassword(r.data.password);
+    if (r.ok) {
+      setPassword(r.data.password);
+      // Generirana lozinka se odmah prikaže.
+      setShowPassword((v) => reducePasswordVisibility(v, 'generate'));
+    }
   }
 
   async function save() {
@@ -183,7 +210,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
     setBusy(false);
     if (r.ok) {
       onSaved();
-      onClose();
+      hideAndClose();
     } else {
       setError(r.error);
     }
@@ -202,7 +229,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
                 Zapis nije moguće učitati: {loadError}
               </div>
               <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-                <button className="btn" onClick={onClose}>
+                <button className="btn" onClick={hideAndClose}>
                   Odustani
                 </button>
               </div>
@@ -232,7 +259,22 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
         <label>
           Lozinka
           <div style={{ display: 'flex', gap: 8 }}>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={entry ? '(zadrži postojeću ako je prazno)' : ''} />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={entry ? '(zadrži postojeću ako je prazno)' : ''}
+            />
+            <button
+              className="btn small"
+              type="button"
+              onClick={() => setShowPassword((v) => reducePasswordVisibility(v, 'toggle'))}
+              aria-label={t(showPassword ? 'entry.hidePassword' : 'entry.showPassword')}
+              title={t(showPassword ? 'entry.hidePassword' : 'entry.showPassword')}
+              aria-pressed={showPassword}
+            >
+              {t(showPassword ? 'entry.hidePassword' : 'entry.showPassword')}
+            </button>
             <button className="btn" onClick={generate} type="button">
               Generiraj
             </button>
@@ -300,7 +342,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
           <button className="btn primary" onClick={save} disabled={busy}>
             Spremi
           </button>
-          <button className="btn" onClick={onClose}>
+          <button className="btn" onClick={hideAndClose}>
             Odustani
           </button>
         </div>
