@@ -44,9 +44,9 @@ QPass koristi mrežu isključivo u sljedećim slučajevima:
 
 Nema pozadinske sinkronizacije, automatskog slanja podataka ni provjere ažurnosti putem vanjskih servisa.
 
-### 5. Biometrija i zaštita operativnog sustava
+### 5. Brzo otključavanje i zaštita operativnog sustava
 
-Ako omogućite otključavanje putem Windows Hello odnosno macOS Touch ID, DEK se štiti Electron `safeStorage` mehanizmom (DPAPI na Windowsu, Keychain na macOS-u). Biometrijski uzorci ostaju u operativnom sustavu i QPass im ne pristupa izravno. U Portable modu biometrijsko spremanje ključa je onemogućeno.
+Brzo otključavanje je isključeno po defaultu. Ako ga omogućite, na Windowsu se DEK štiti Electron `safeStorage` mehanizmom (DPAPI, opseg korisnika) — bez Windows Hello ni biometrijske potvrde; na macOS-u se čuva u Keychainu uz Touch ID potvrdu. QPass ne pristupa biometrijskim uzorcima. U Portable modu spremanje ključa je onemogućeno.
 
 ### 6. Međuspremnik i lokalne datoteke
 
@@ -103,9 +103,9 @@ QPass uses the network only for:
 
 There is no background synchronization, automatic data transfer or update check against external services.
 
-### 5. Biometrics and operating-system protection
+### 5. Quick unlock and operating-system protection
 
-If Windows Hello or macOS Touch ID unlock is enabled, the DEK is protected by Electron `safeStorage` (DPAPI on Windows, Keychain on macOS). Biometric samples remain in the operating system and QPass does not access them directly. In Portable mode, biometric key storage is disabled.
+Quick unlock is off by default. If you enable it, on Windows the DEK is protected by Electron `safeStorage` (DPAPI, user scope) — without Windows Hello or biometric confirmation; on macOS it is stored in Keychain with Touch ID confirmation. QPass does not access biometric samples. In Portable mode key storage is disabled.
 
 ### 6. Clipboard and local files
 

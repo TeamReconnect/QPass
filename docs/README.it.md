@@ -74,9 +74,9 @@ Durante la creazione e la rotazione della password master è obbligatorio soddis
 
 La stima dell'entropia (`@zxcvbn-ts/core`) viene mostrata come informazione aggiuntiva e non può sostituire queste regole.
 
-### 🪟 Biometria Windows Hello
+### 🪟 Sblocco rapido (account Windows)
 
-Lo sblocco è disponibile tramite **Windows Hello** (e **macOS Touch ID** su macOS), con il DEK protetto da Electron `safeStorage` (DPAPI su Windows, Keychain su macOS). La biometria è **disabilitata in modalità Portable** affinché nessuna chiave rimanga sul computer host.
+Lo sblocco rapido è **disattivato per impostazione predefinita** e si attiva esplicitamente nelle Impostazioni dopo aver sbloccato la cassaforte. Su Windows il DEK è protetto solo dal tuo account Windows tramite Electron `safeStorage` (DPAPI, ambito utente): QPass **non** richiama Windows Hello né alcuna conferma biometrica, e qualsiasi processo in esecuzione con il tuo account può decifrare la chiave archiviata. Protegge da accessi occasionali (ad es. sguardo indiscreto), non da malware in esecuzione con il tuo account. Su macOS il DEK è archiviato nel Keychain e lo sblocco richiede Touch ID. Lo sblocco rapido è **disattivato in modalità Portable** affinché nessuna chiave rimanga sul computer host.
 
 ### 🔌 Modalità Portable USB (`portable.flag`)
 
@@ -95,7 +95,7 @@ vault-data\        # cartella
 Quando la modalità Portable è attiva:
 
 - la cartella `userData` viene reindirizzata in `vault-data` sul supporto USB — sul computer host non restano dati della cassaforte né impostazioni;
-- l'archiviazione biometrica della chiave è disabilitata;
+- l'archiviazione della chiave per lo sblocco rapido è disabilitata;
 - i segreti di backup (PAT GitHub, password WebDAV) restano **solo nella memoria della sessione** e non vengono scritti su disco;
 - le impostazioni di Auto-Type e il token del ponte locale vengono salvati nella cartella `vault-data` reindirizzata.
 

@@ -83,7 +83,7 @@ Remarque : les enregistrements HOTP (compteurs non basés sur le temps) ne sont 
 - **GitHub :** utilisez un dépôt **privé** et un **PAT fine-grained limité à ce seul dépôt** (`Contents: read and write`). Chaque sauvegarde met à jour le même fichier et crée un nouveau commit : les anciennes versions chiffrées restent donc dans l'historique du dépôt — après un changement du mot de passe maître, considérez que les anciennes versions restent ouvrables avec l'ancien mot de passe ; utilisez un nouveau dépôt ou nettoyez l'historique si nécessaire.
 - **WebDAV :** seules les URL **`https://`** sont acceptées ; `http://` est refusé car l'authentification Basic enverrait le mot de passe en clair.
 - Le PAT GitHub et le mot de passe WebDAV sont conservés protégés par le mécanisme du système d'exploitation (`safeStorage`) ; en mode Portable, ils restent uniquement en mémoire de session.
-- Mode Portable : placez `portable.flag` (ou un dossier `vault-data\`) à côté de l'exécutable. Tout est enregistré sur le support USB et la biométrie est désactivée afin qu'aucune clé ne reste sur l'ordinateur d'autrui.
+- Mode Portable : placez `portable.flag` (ou un dossier `vault-data\`) à côté de l'exécutable. Tout est enregistré sur le support USB et le déverrouillage rapide est désactivé afin qu'aucune clé ne reste sur l'ordinateur d'autrui.
 
 ### Restauration depuis une sauvegarde
 

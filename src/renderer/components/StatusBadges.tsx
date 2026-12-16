@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../useI18n.js';
+import { QUICK_UNLOCK_TITLE_KEY, quickUnlockVariant } from '../lib/quick-unlock.js';
 
 interface Status {
   portable: boolean;
@@ -8,17 +10,12 @@ interface Status {
 
 const CRYPTO_LABEL = 'ML-KEM-768 • XChaCha20-Poly1305';
 
-function biometricLabel(platform: string): string {
-  if (platform === 'darwin') return 'TouchID aktivan';
-  if (platform === 'win32') return 'Windows Hello aktivan';
-  return 'Biometrija aktivna';
-}
-
 /**
  * Prikazuje diskretnu oznaku enkripcije i bedževe samo za aktivne
- * sigurnosne značajke (Portable USB Mode / OS biometrija).
+ * sigurnosne značajke (Portable USB Mode / brzo otključavanje).
  */
 export function StatusBadges({ className = '', showCrypto = true }: { className?: string; showCrypto?: boolean }) {
+  const { t } = useI18n();
   const [status, setStatus] = useState<Status | null>(null);
 
   useEffect(() => {
@@ -46,7 +43,9 @@ export function StatusBadges({ className = '', showCrypto = true }: { className?
         </span>
       )}
       {status?.portable && <span className="badge portable">USB Portable Mode</span>}
-      {status?.biometric && <span className="badge biometric">{biometricLabel(status.platform)}</span>}
+      {status?.biometric && (
+        <span className="badge biometric">{t(QUICK_UNLOCK_TITLE_KEY[quickUnlockVariant(status.platform)])}</span>
+      )}
     </div>
   );
 }

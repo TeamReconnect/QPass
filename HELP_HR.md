@@ -83,7 +83,7 @@ Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i 
 - **GitHub:** koristite **privatni** repozitorij i **fine-grained PAT ograničen na taj jedan repozitorij** (`Contents: read and write`). Svaki backup ažurira istu datoteku i stvara novi commit, pa starije šifrirane verzije ostaju u povijesti repozitorija — nakon promjene Master lozinke smatrajte da se stare verzije još mogu otvoriti starom lozinkom; po potrebi koristite novi repozitorij ili očistite povijest.
 - **WebDAV:** prihvaća se samo **`https://`** URL; `http://` se odbija jer bi Basic autentifikacija poslala lozinku čistim tekstom.
 - GitHub PAT i WebDAV lozinka čuvaju se zaštićene OS mehanizmom (`safeStorage`); u Portable modu ostaju samo u memoriji sesije.
-- Portable mod: stavite `portable.flag` (ili mapu `vault-data\`) pored izvršne datoteke. Sve se sprema na USB medij, a biometrija je isključena kako se ključ ne bi ostavio na tuđem računalu.
+- Portable mod: stavite `portable.flag` (ili mapu `vault-data\`) pored izvršne datoteke. Sve se sprema na USB medij, a brzo otključavanje je isključeno kako se ključ ne bi ostavio na tuđem računalu.
 
 ### Vraćanje iz backupa
 

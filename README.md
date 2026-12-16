@@ -74,9 +74,9 @@ When creating or rotating the Master password, **all five conditions** are manda
 
 The entropy estimate (`@zxcvbn-ts/core`) is displayed as additional information and cannot replace these rules.
 
-### 🪟 Windows Hello Biometrics
+### 🪟 Quick Unlock (Windows account)
 
-Unlocking is available through **Windows Hello** (and **macOS Touch ID** on macOS), with the DEK protected by Electron `safeStorage` (DPAPI on Windows, Keychain on macOS). Biometrics are **disabled in Portable mode** so that no key is left behind on the host computer.
+Quick unlock is **off by default** and is enabled explicitly in Settings after unlocking the vault. On Windows the DEK is protected only by your Windows account through Electron `safeStorage` (DPAPI, user scope): QPass does **not** invoke Windows Hello or any biometric prompt, and any process running as your user can decrypt the stored key. It protects against casual access (e.g. shoulder-surfing), not against malware running as your account. On macOS the DEK is stored in Keychain and unlocking requires Touch ID. Quick unlock is **disabled in Portable mode** so that no key is left behind on the host computer.
 
 ### 🔌 Portable USB Mode (`portable.flag`)
 
@@ -95,7 +95,7 @@ vault-data\        # folder
 When Portable mode is active:
 
 - the `userData` folder is redirected to `vault-data` on the USB drive — no vault data or settings remain on the host computer;
-- biometric key storage is disabled;
+- quick unlock key storage is disabled;
 - backup secrets (GitHub PAT, WebDAV password) stay **in session memory only** and are never written to disk;
 - Auto-Type settings and the local bridge token are stored in the redirected `vault-data` folder.
 

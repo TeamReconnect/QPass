@@ -83,7 +83,7 @@ Nota: i record HOTP (contatori non basati sul tempo) non sono supportati e vengo
 - **GitHub:** usa un repository **privato** e un **PAT fine-grained limitato a quel singolo repository** (`Contents: read and write`). Ogni backup aggiorna lo stesso file e crea un nuovo commit, quindi le versioni cifrate precedenti restano nella cronologia del repository — dopo la modifica della Master Password considera le versioni precedenti ancora apribili con la vecchia password; se necessario usa un nuovo repository o pulisci la cronologia.
 - **WebDAV:** sono accettati solo URL **`https://`**; `http://` viene rifiutato perché l'autenticazione Basic invierebbe la password in chiaro.
 - Il PAT GitHub e la password WebDAV sono conservati protetti dal meccanismo del sistema operativo (`safeStorage`); in modalità Portable restano solo nella memoria di sessione.
-- Modalità Portable: metti `portable.flag` (o una cartella `vault-data\`) accanto all'eseguibile. Tutto viene salvato sul supporto USB e la biometria è disabilitata affinché nessuna chiave rimanga sul computer di altri.
+- Modalità Portable: metti `portable.flag` (o una cartella `vault-data\`) accanto all'eseguibile. Tutto viene salvato sul supporto USB e lo sblocco rapido è disattivato affinché nessuna chiave rimanga sul computer di altri.
 
 ### Ripristino da backup
 

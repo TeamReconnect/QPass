@@ -83,7 +83,7 @@ Hinweis: HOTP-Einträge (zählerbasiert statt zeitbasiert) werden nicht unterst�
 - **GitHub:** Verwenden Sie ein **privates** Repository und ein **Fine-grained PAT, das auf dieses eine Repository beschränkt ist** (`Contents: read and write`). Jedes Backup aktualisiert dieselbe Datei und erzeugt einen neuen Commit, daher bleiben ältere verschlüsselte Versionen in der Repository-Historie — nach einer Änderung des Master-Passworts sind alte Versionen weiterhin mit dem alten Passwort öffnungsfähig; nutzen Sie bei Bedarf ein neues Repository oder bereinigen Sie die Historie.
 - **WebDAV:** nur **`https://`**-URLs werden akzeptiert; `http://` wird abgelehnt, weil die Basic-Authentifizierung das Passwort im Klartext senden würde.
 - GitHub-PAT und WebDAV-Passwort werden durch den OS-Mechanismus geschützt gespeichert (`safeStorage`); im Portable-Modus bleiben sie nur im Sitzungsspeicher.
-- Portable-Modus: Legen Sie `portable.flag` (oder einen Ordner `vault-data\`) neben die ausführbare Datei. Alles wird auf dem USB-Datenträger gespeichert, und die Biometrie ist deaktiviert, damit kein Schlüssel auf einem fremden Computer zurückbleibt.
+- Portable-Modus: Legen Sie `portable.flag` (oder einen Ordner `vault-data\`) neben die ausführbare Datei. Alles wird auf dem USB-Datenträger gespeichert, und die Schnellentsperrung ist deaktiviert, damit kein Schlüssel auf einem fremden Computer zurückbleibt.
 
 ### Wiederherstellung aus einem Backup
 

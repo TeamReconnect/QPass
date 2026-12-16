@@ -9,6 +9,11 @@ import {
   hasConfiguredBackupDestinations,
 } from '../lib/change-password.js';
 import { translateChangePasswordError } from '../i18n.js';
+import {
+  QUICK_UNLOCK_DESC_KEY,
+  QUICK_UNLOCK_TITLE_KEY,
+  quickUnlockVariant,
+} from '../lib/quick-unlock.js';
 import { useI18n } from '../useI18n.js';
 import { TotpImportModal } from './TotpImportModal.js';
 
@@ -73,6 +78,7 @@ export function SettingsView({ categories, onChanged }: Props) {
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [newCategory, setNewCategory] = useState('');
   const [biometric, setBiometric] = useState<{ available: boolean; enabled: boolean; portable: boolean } | null>(null);
+  const [platform, setPlatform] = useState('');
   const [bridge, setBridge] = useState<Bridge | null>(null);
   const [bridgePortDraft, setBridgePortDraft] = useState('');
   const [bridgeMsg, setBridgeMsg] = useState<string | null>(null);
@@ -200,6 +206,7 @@ export function SettingsView({ categories, onChanged }: Props) {
 
   useEffect(() => {
     void window.qvault.biometricAvailable().then((r) => r.ok && setBiometric(r.data));
+    void window.qvault.appInfo().then((r) => r.ok && setPlatform(r.data.platform));
     void window.qvault.bridgeInfo().then((r) => {
       if (!r.ok) return;
       setBridge(r.data);
@@ -498,20 +505,25 @@ export function SettingsView({ categories, onChanged }: Props) {
           Zaključaj na sleep / zaključavanje ekrana
         </label>
 
-        <h2 style={{ fontSize: 18, marginTop: 12 }}>Biometrija</h2>
+        <h2 style={{ fontSize: 18, marginTop: 12 }}>{t(QUICK_UNLOCK_TITLE_KEY[quickUnlockVariant(platform)])}</h2>
+        <div className="meta" style={{ color: 'var(--warn)' }}>
+          {t(QUICK_UNLOCK_DESC_KEY[quickUnlockVariant(platform)])}
+        </div>
         {biometric?.portable ? (
           <div className="meta" style={{ color: 'var(--warn)' }}>
-            Portable mod: biometrijsko spremanje je onemogućeno (bez tragova na host računalu).
+            {t('quickUnlock.portable')}
           </div>
         ) : biometric?.available ? (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <span className={`badge ${biometric.enabled ? 'ok' : ''}`}>{biometric.enabled ? 'Omogućeno' : 'Isključeno'}</span>
+            <span className={`badge ${biometric.enabled ? 'ok' : ''}`}>
+              {t(biometric.enabled ? 'quickUnlock.enabled' : 'quickUnlock.disabled')}
+            </span>
             <button className="btn small" onClick={() => toggleBiometric(!biometric.enabled)}>
-              {biometric.enabled ? 'Isključi' : 'Omogući'}
+              {t(biometric.enabled ? 'quickUnlock.disable' : 'quickUnlock.enable')}
             </button>
           </div>
         ) : (
-          <div className="meta" style={{ color: 'var(--muted)' }}>Biometrija nije dostupna na ovom računalu.</div>
+          <div className="meta" style={{ color: 'var(--muted)' }}>{t('quickUnlock.unavailable')}</div>
         )}
 
         <h2 style={{ fontSize: 18, marginTop: 12 }}>{t('changePassword.title')}</h2>

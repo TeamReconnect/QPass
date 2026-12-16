@@ -74,9 +74,9 @@ Pri stvaranju i rotaciji Master lozinke obavezno je ispuniti **svih pet uvjeta**
 
 Entropijska procjena (`@zxcvbn-ts/core`) prikazuje se kao dodatna informacija i ne može zamijeniti navedena pravila.
 
-### 🪟 Windows Hello biometrija
+### 🪟 Brzo otključavanje (Windows račun)
 
-Otključavanje je dostupno putem **Windows Hello** (i **macOS Touch ID** na macOS-u), pri čemu se DEK štiti Electron `safeStorage` mehanizmom (DPAPI na Windowsu, Keychain na macOS-u). Biometrija je **onemogućena u Portable modu** kako se ključ ne bi ostavio na računalu domaćinu.
+Brzo otključavanje je **isključeno po defaultu** i omogućuje se izričito u Postavkama nakon otključavanja sefa. Na Windowsu se DEK štiti samo zaštitom vašeg Windows računa putem Electron `safeStorage` mehanizma (DPAPI, opseg korisnika): QPass **ne** poziva Windows Hello ni biometrijsku potvrdu, a svaki proces koji radi kao vaš korisnik može dešifrirati spremljeni ključ. Štiti od slučajnog pristupa (npr. pogleda preko ramena), ali ne od zlonamjernog softvera koji radi kao vaš račun. Na macOS-u se DEK čuva u Keychainu, a otključavanje traži Touch ID. Brzo otključavanje je **onemogućeno u Portable modu** kako se ključ ne bi ostavio na računalu domaćinu.
 
 ### 🔌 Portable USB način rada (`portable.flag`)
 
@@ -95,7 +95,7 @@ vault-data\        # mapa
 Kada je Portable mod aktivan:
 
 - `userData` mapa preusmjerava se u `vault-data` na USB mediju — na host računalu ne ostaju podaci sefa ni postavke;
-- biometrijsko spremanje ključa je onemogućeno;
+- spremanje ključa za brzo otključavanje je onemogućeno;
 - tajne za backup (GitHub PAT, WebDAV lozinka) ostaju **samo u memoriji sesije** i ne zapisuju se na disk;
 - postavke Auto-Typea i token lokalnog mosta spremaju se u preusmjerenu `vault-data` mapu.
 

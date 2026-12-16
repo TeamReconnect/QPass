@@ -39,7 +39,28 @@ const hr = {
   'about.portableOn': 'Portable mod: DA',
   'about.autotypePrefix': 'Auto-Type: globalni prečac',
   'about.autotypeSuffix': '(KeePass stil).',
-  'about.biometrics': 'Biometrija: Windows Hello / macOS TouchID (isključena u portable modu).',
+  'about.biometrics':
+    'Brzo otključavanje: zaštita Windows računom (DPAPI) na Windowsu / Touch ID na macOS-u; isključeno po defaultu i u portable modu.',
+
+  'quickUnlock.titleWin': 'Brzo otključavanje (Windows račun)',
+  'quickUnlock.titleMac': 'Brzo otključavanje (Touch ID)',
+  'quickUnlock.titleOther': 'Brzo otključavanje',
+  'quickUnlock.descWin':
+    'Isključeno je po defaultu. Ključ sefa čuva se zaštitom vašeg Windows računa (DPAPI putem Electron safeStorage). Ne traži Windows Hello ni biometrijsku potvrdu: svaki proces koji radi pod vašim računom može ga dešifrirati. Prikladno je za zaštitu od slučajnog pristupa (npr. pogleda preko ramena), ali ne štiti od zlonamjernog softvera koji radi kao vi.',
+  'quickUnlock.descMac':
+    'Isključeno je po defaultu. Ključ sefa čuva se u Keychainu, a otključavanje traži Touch ID potvrdu. U Portable modu je onemogućeno.',
+  'quickUnlock.descOther':
+    'Isključeno je po defaultu. Ključ sefa čuva se u sigurnosnom spremniku operativnog sustava (Electron safeStorage) bez dodatne korisničke potvrde.',
+  'quickUnlock.enabled': 'Omogućeno',
+  'quickUnlock.disabled': 'Isključeno',
+  'quickUnlock.enable': 'Omogući',
+  'quickUnlock.disable': 'Isključi',
+  'quickUnlock.unavailable': 'Brzo otključavanje nije dostupno na ovom računalu.',
+  'quickUnlock.portable': 'Portable mod: brzo otključavanje je onemogućeno (bez tragova na host računalu).',
+  'quickUnlock.button': 'Brzo otključavanje',
+  'quickUnlock.buttonMac': 'Touch ID',
+  'quickUnlock.unlocking': 'Brzo otključavanje…',
+  'quickUnlock.unlockFailed': 'Brzo otključavanje nije uspjelo. Unesite Master lozinku.',
   'about.licensePrefix': 'Licenca: izvorni kod je otvoren pod',
   'about.licenseSuffix': 'licencom.',
   'about.buildPrefix': 'Aplikaciju možete besplatno samostalno kompajlirati iz izvornog koda (vidi',
@@ -163,7 +184,28 @@ const en: Dict = {
   'about.portableOn': 'Portable mode: YES',
   'about.autotypePrefix': 'Auto-Type: global shortcut',
   'about.autotypeSuffix': '(KeePass style).',
-  'about.biometrics': 'Biometrics: Windows Hello / macOS TouchID (disabled in portable mode).',
+  'about.biometrics':
+    'Quick unlock: Windows account protection (DPAPI) on Windows / Touch ID on macOS; off by default and in portable mode.',
+
+  'quickUnlock.titleWin': 'Quick unlock (Windows account)',
+  'quickUnlock.titleMac': 'Quick unlock (Touch ID)',
+  'quickUnlock.titleOther': 'Quick unlock',
+  'quickUnlock.descWin':
+    'Off by default. The vault key is protected by your Windows account (DPAPI via Electron safeStorage). It does not ask for Windows Hello or biometric confirmation: any process running as your user can decrypt it. It protects against casual access (e.g. shoulder-surfing), not against malware running as you.',
+  'quickUnlock.descMac':
+    'Off by default. The vault key is stored in Keychain and unlocking requires Touch ID confirmation. Disabled in Portable mode.',
+  'quickUnlock.descOther':
+    'Off by default. The vault key is stored in the operating system secure store (Electron safeStorage) without an additional user prompt.',
+  'quickUnlock.enabled': 'Enabled',
+  'quickUnlock.disabled': 'Disabled',
+  'quickUnlock.enable': 'Enable',
+  'quickUnlock.disable': 'Disable',
+  'quickUnlock.unavailable': 'Quick unlock is not available on this computer.',
+  'quickUnlock.portable': 'Portable mode: quick unlock is disabled (no traces left on the host computer).',
+  'quickUnlock.button': 'Quick unlock',
+  'quickUnlock.buttonMac': 'Touch ID',
+  'quickUnlock.unlocking': 'Quick unlocking…',
+  'quickUnlock.unlockFailed': 'Quick unlock failed. Enter the Master password.',
   'about.licensePrefix': 'License: source code is open under the',
   'about.licenseSuffix': 'license.',
   'about.buildPrefix': 'You can compile the application yourself for free from the source code (see',
@@ -284,7 +326,28 @@ const de: Dict = {
   'about.portableOn': 'Portable-Modus: JA',
   'about.autotypePrefix': 'Auto-Type: globaler Kurzbefehl',
   'about.autotypeSuffix': '(KeePass-Stil).',
-  'about.biometrics': 'Biometrie: Windows Hello / macOS TouchID (im Portable-Modus deaktiviert).',
+  'about.biometrics':
+    'Schnellentsperrung: Windows-Kontoschutz (DPAPI) unter Windows / Touch ID unter macOS; standardmäßig und im Portable-Modus deaktiviert.',
+
+  'quickUnlock.titleWin': 'Schnellentsperrung (Windows-Konto)',
+  'quickUnlock.titleMac': 'Schnellentsperrung (Touch ID)',
+  'quickUnlock.titleOther': 'Schnellentsperrung',
+  'quickUnlock.descWin':
+    'Standardmäßig deaktiviert. Der Tresorschlüssel wird durch Ihr Windows-Konto geschützt (DPAPI über Electron safeStorage). Es wird weder Windows Hello noch eine biometrische Bestätigung abgefragt: Jeder Prozess, der unter Ihrem Benutzerkonto läuft, kann ihn entschlüsseln. Das schützt vor beiläufigem Zugriff (z. B. Mitlesen), nicht vor Schadsoftware, die als Sie läuft.',
+  'quickUnlock.descMac':
+    'Standardmäßig deaktiviert. Der Tresorschlüssel liegt im Keychain, und die Entsperrung erfordert eine Touch-ID-Bestätigung. Im Portable-Modus deaktiviert.',
+  'quickUnlock.descOther':
+    'Standardmäßig deaktiviert. Der Tresorschlüssel wird im Sicherheitsspeicher des Betriebssystems (Electron safeStorage) ohne zusätzliche Benutzerbestätigung gespeichert.',
+  'quickUnlock.enabled': 'Aktiviert',
+  'quickUnlock.disabled': 'Deaktiviert',
+  'quickUnlock.enable': 'Aktivieren',
+  'quickUnlock.disable': 'Deaktivieren',
+  'quickUnlock.unavailable': 'Schnellentsperrung ist auf diesem Computer nicht verfügbar.',
+  'quickUnlock.portable': 'Portable-Modus: Schnellentsperrung ist deaktiviert (keine Spuren auf dem Host-Rechner).',
+  'quickUnlock.button': 'Schnellentsperrung',
+  'quickUnlock.buttonMac': 'Touch ID',
+  'quickUnlock.unlocking': 'Schnellentsperrung…',
+  'quickUnlock.unlockFailed': 'Schnellentsperrung fehlgeschlagen. Geben Sie das Master-Passwort ein.',
   'about.licensePrefix': 'Lizenz: Der Quellcode ist quelloffen unter der',
   'about.licenseSuffix': 'Lizenz.',
   'about.buildPrefix': 'Sie können die Anwendung kostenlos selbst aus dem Quellcode kompilieren (siehe',
@@ -405,7 +468,28 @@ const fr: Dict = {
   'about.portableOn': 'Mode Portable : OUI',
   'about.autotypePrefix': 'Auto-Type : raccourci global',
   'about.autotypeSuffix': '(style KeePass).',
-  'about.biometrics': 'Biométrie : Windows Hello / macOS TouchID (désactivée en mode Portable).',
+  'about.biometrics':
+    'Déverrouillage rapide : protection par le compte Windows (DPAPI) sous Windows / Touch ID sous macOS ; désactivé par défaut et en mode Portable.',
+
+  'quickUnlock.titleWin': 'Déverrouillage rapide (compte Windows)',
+  'quickUnlock.titleMac': 'Déverrouillage rapide (Touch ID)',
+  'quickUnlock.titleOther': 'Déverrouillage rapide',
+  'quickUnlock.descWin':
+    'Désactivé par défaut. La clé du coffre est protégée par votre compte Windows (DPAPI via Electron safeStorage). Aucune demande Windows Hello ni confirmation biométrique n’est affichée : tout processus s’exécutant sous votre compte peut la déchiffrer. Cela protège contre un accès occasionnel (p. ex. regard par-dessus l’épaule), pas contre un logiciel malveillant exécuté sous votre compte.',
+  'quickUnlock.descMac':
+    'Désactivé par défaut. La clé du coffre est stockée dans le Keychain et le déverrouillage exige une confirmation Touch ID. Désactivé en mode Portable.',
+  'quickUnlock.descOther':
+    'Désactivé par défaut. La clé du coffre est stockée dans le magasin sécurisé du système (Electron safeStorage) sans confirmation supplémentaire de l’utilisateur.',
+  'quickUnlock.enabled': 'Activé',
+  'quickUnlock.disabled': 'Désactivé',
+  'quickUnlock.enable': 'Activer',
+  'quickUnlock.disable': 'Désactiver',
+  'quickUnlock.unavailable': 'Le déverrouillage rapide n’est pas disponible sur cet ordinateur.',
+  'quickUnlock.portable': 'Mode Portable : le déverrouillage rapide est désactivé (aucune trace sur l’ordinateur hôte).',
+  'quickUnlock.button': 'Déverrouillage rapide',
+  'quickUnlock.buttonMac': 'Touch ID',
+  'quickUnlock.unlocking': 'Déverrouillage rapide…',
+  'quickUnlock.unlockFailed': 'Le déverrouillage rapide a échoué. Saisissez le mot de passe maître.',
   'about.licensePrefix': 'Licence : le code source est ouvert sous licence',
   'about.licenseSuffix': '.',
   'about.buildPrefix': 'Vous pouvez compiler gratuitement l\'application vous-même à partir du code source (voir',
@@ -526,7 +610,28 @@ const it: Dict = {
   'about.portableOn': 'Modalità Portable: SÌ',
   'about.autotypePrefix': 'Auto-Type: scorciatoia globale',
   'about.autotypeSuffix': '(stile KeePass).',
-  'about.biometrics': 'Biometria: Windows Hello / macOS TouchID (disabilitata in modalità Portable).',
+  'about.biometrics':
+    'Sblocco rapido: protezione tramite account Windows (DPAPI) su Windows / Touch ID su macOS; disattivato per impostazione predefinita e in modalità Portable.',
+
+  'quickUnlock.titleWin': 'Sblocco rapido (account Windows)',
+  'quickUnlock.titleMac': 'Sblocco rapido (Touch ID)',
+  'quickUnlock.titleOther': 'Sblocco rapido',
+  'quickUnlock.descWin':
+    'Disattivato per impostazione predefinita. La chiave della cassaforte è protetta dal tuo account Windows (DPAPI tramite Electron safeStorage). Non richiede Windows Hello né conferma biometrica: qualsiasi processo in esecuzione con il tuo account può decifrarla. Protegge da accessi occasionali (ad es. sguardo indiscreto), non da malware in esecuzione come te.',
+  'quickUnlock.descMac':
+    'Disattivato per impostazione predefinita. La chiave della cassaforte è archiviata nel Keychain e lo sblocco richiede la conferma Touch ID. Disattivato in modalità Portable.',
+  'quickUnlock.descOther':
+    'Disattivato per impostazione predefinita. La chiave della cassaforte è archiviata nell’archivio sicuro del sistema operativo (Electron safeStorage) senza un’ulteriore conferma dell’utente.',
+  'quickUnlock.enabled': 'Attivo',
+  'quickUnlock.disabled': 'Disattivato',
+  'quickUnlock.enable': 'Attiva',
+  'quickUnlock.disable': 'Disattiva',
+  'quickUnlock.unavailable': 'Lo sblocco rapido non è disponibile su questo computer.',
+  'quickUnlock.portable': 'Modalità Portable: lo sblocco rapido è disattivato (nessuna traccia sul computer host).',
+  'quickUnlock.button': 'Sblocco rapido',
+  'quickUnlock.buttonMac': 'Touch ID',
+  'quickUnlock.unlocking': 'Sblocco rapido…',
+  'quickUnlock.unlockFailed': 'Sblocco rapido non riuscito. Inserisci la Master password.',
   'about.licensePrefix': 'Licenza: il codice sorgente è aperto con licenza',
   'about.licenseSuffix': '.',
   'about.buildPrefix': 'Puoi compilare gratuitamente l\'applicazione da solo dal codice sorgente (vedi',

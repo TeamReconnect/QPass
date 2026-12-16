@@ -74,9 +74,9 @@ Lors de la création ou de la rotation du mot de passe maître, **les cinq condi
 
 L'estimation d'entropie (`@zxcvbn-ts/core`) est affichée à titre d'information complémentaire et ne remplace pas ces règles.
 
-### 🪟 Biométrie Windows Hello
+### 🪟 Déverrouillage rapide (compte Windows)
 
-Le déverrouillage est possible via **Windows Hello** (et **macOS Touch ID** sur macOS), le DEK étant protégé par Electron `safeStorage` (DPAPI sous Windows, Keychain sous macOS). La biométrie est **désactivée en mode Portable** afin qu'aucune clé ne reste sur l'ordinateur hôte.
+Le déverrouillage rapide est **désactivé par défaut** et s’active explicitement dans les Paramètres après avoir déverrouillé le coffre. Sous Windows, le DEK est protégé uniquement par votre compte Windows via Electron `safeStorage` (DPAPI, portée utilisateur) : QPass **ne** demande **ni** Windows Hello **ni** confirmation biométrique, et tout processus s’exécutant sous votre compte peut déchiffrer la clé stockée. Cela protège contre un accès occasionnel (p. ex. regard par-dessus l’épaule), pas contre un logiciel malveillant exécuté sous votre compte. Sous macOS, le DEK est stocké dans le Keychain et le déverrouillage exige Touch ID. Le déverrouillage rapide est **désactivé en mode Portable** afin qu’aucune clé ne reste sur l’ordinateur hôte.
 
 ### 🔌 Mode Portable USB (`portable.flag`)
 
@@ -95,7 +95,7 @@ vault-data\        # dossier
 Lorsque le mode Portable est actif :
 
 - le dossier `userData` est redirigé vers `vault-data` sur le support USB — aucune donnée du coffre ni aucun paramètre ne reste sur l'ordinateur hôte ;
-- le stockage biométrique de la clé est désactivé ;
+- le stockage de la clé de déverrouillage rapide est désactivé ;
 - les secrets de sauvegarde (PAT GitHub, mot de passe WebDAV) restent **uniquement en mémoire de session** et ne sont jamais écrits sur le disque ;
 - les paramètres Auto-Type et le jeton du pont local sont enregistrés dans le dossier `vault-data` redirigé.
 

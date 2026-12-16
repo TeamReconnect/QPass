@@ -1,5 +1,7 @@
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { evaluateMasterPassword, MASTER_PASSWORD_RULES, masterPasswordPolicyMessage } from '../../shared/password-policy.js';
+import { useI18n } from '../useI18n.js';
+import { quickUnlockButtonKey, shouldShowQuickUnlock } from '../lib/quick-unlock.js';
 import { StatusBadges } from './StatusBadges.js';
 
 type Mode = 'welcome' | 'unlock' | 'create';
@@ -11,6 +13,7 @@ interface Props {
 }
 
 export function LockScreen({ onUnlocked }: Props) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>('welcome');
   const [filePath, setFilePath] = useState<string | null>(null);
   const [password, setPassword] = useState('');
@@ -23,6 +26,7 @@ export function LockScreen({ onUnlocked }: Props) {
   const [dragging, setDragging] = useState(false);
   const [biometric, setBiometric] = useState<{ available: boolean; enabled: boolean; portable: boolean } | null>(null);
   const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [platform, setPlatform] = useState('');
 
   const passwordChecks = evaluateMasterPassword(newPassword);
   const rulesMet = MASTER_PASSWORD_RULES.every((rule) => passwordChecks[rule.key]);
@@ -35,7 +39,10 @@ export function LockScreen({ onUnlocked }: Props) {
       if (alive && r.ok) setBiometric(r.data);
     });
     void window.qvault.appInfo().then((r) => {
-      if (alive && r.ok) setAppVersion(r.data.version);
+      if (alive && r.ok) {
+        setAppVersion(r.data.version);
+        setPlatform(r.data.platform);
+      }
     });
     void window.qvault.vaultState().then((r) => {
       if (!alive || !r.ok || !r.data.filePath) return;
@@ -145,13 +152,13 @@ export function LockScreen({ onUnlocked }: Props) {
   }
 
   async function biometricUnlock() {
-    startBusy('biometric', 'Provjeravam biometriju…');
+    startBusy('biometric', t('quickUnlock.unlocking'));
     const r = await window.qvault.biometricUnlock();
     stopBusy();
     if (r.ok && r.data) {
       onUnlocked();
     } else {
-      setError('Biometrijsko otključavanje nije uspjelo. Unesite Master lozinku.');
+      setError(t('quickUnlock.unlockFailed'));
     }
   }
 
@@ -240,9 +247,9 @@ export function LockScreen({ onUnlocked }: Props) {
               <button className="btn primary" onClick={unlock} disabled={busy || !password}>
                 {buttonContent('Otključaj sef', 'unlock')}
               </button>
-              {biometric?.available && biometric.enabled && (
+              {shouldShowQuickUnlock(biometric) && (
                 <button className="btn" onClick={biometricUnlock} disabled={busy}>
-                  {buttonContent('Biometrija', 'biometric')}
+                  {buttonContent(t(quickUnlockButtonKey(platform)), 'biometric')}
                 </button>
               )}
             </div>

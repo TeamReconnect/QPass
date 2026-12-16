@@ -74,9 +74,9 @@ Beim Erstellen und Ändern des Master-Passworts müssen **alle fünf Bedingungen
 
 Die Entropieschätzung (`@zxcvbn-ts/core`) wird als Zusatzinformation angezeigt und kann diese Regeln nicht ersetzen.
 
-### 🪟 Windows Hello Biometrie
+### 🪟 Schnellentsperrung (Windows-Konto)
 
-Die Entsperrung ist über **Windows Hello** (und **macOS Touch ID** unter macOS) möglich, wobei der DEK durch Electron `safeStorage` geschützt wird (DPAPI unter Windows, Keychain unter macOS). Die Biometrie ist **im Portable-Modus deaktiviert**, damit kein Schlüssel auf dem Host-Rechner zurückbleibt.
+Die Schnellentsperrung ist **standardmäßig deaktiviert** und wird nach dem Entsperren des Tresors ausdrücklich in den Einstellungen aktiviert. Unter Windows wird der DEK nur durch Ihr Windows-Konto über Electron `safeStorage` geschützt (DPAPI, Benutzerbereich): QPass ruft **weder** Windows Hello **noch** eine biometrische Bestätigung auf, und jeder Prozess, der als Ihr Benutzer läuft, kann den gespeicherten Schlüssel entschlüsseln. Das schützt vor beiläufigem Zugriff (z. B. Mitlesen), nicht vor Schadsoftware, die als Ihr Konto läuft. Unter macOS liegt der DEK im Keychain, und die Entsperrung erfordert Touch ID. Im **Portable-Modus ist die Schnellentsperrung deaktiviert**, damit kein Schlüssel auf dem Host-Rechner zurückbleibt.
 
 ### 🔌 Portabler USB-Modus (`portable.flag`)
 
@@ -95,7 +95,7 @@ vault-data\        # Ordner
 Bei aktivem Portable-Modus:
 
 - wird der `userData`-Ordner nach `vault-data` auf dem USB-Datenträger umgeleitet — auf dem Host-Rechner verbleiben weder Tresordaten noch Einstellungen;
-- ist die biometrische Schlüsselspeicherung deaktiviert;
+- ist die Schlüsselspeicherung der Schnellentsperrung deaktiviert;
 - bleiben Backup-Geheimnisse (GitHub-PAT, WebDAV-Passwort) **nur im Sitzungsspeicher** und werden nicht auf die Festplatte geschrieben;
 - werden Auto-Type-Einstellungen und das Token der lokalen Bridge im umgeleiteten `vault-data`-Ordner gespeichert.
 
