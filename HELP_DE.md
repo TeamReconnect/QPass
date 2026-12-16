@@ -71,15 +71,29 @@ Hinweis: HOTP-Einträge (zählerbasiert statt zeitbasiert) werden nicht unterst�
 
 ## 5. Browser-Erweiterung (lokale Bridge)
 
-1. Entsperren Sie den Tresor und kopieren Sie dann unter *Einstellungen → Browser-Erweiterung* **Port** und **Token**.
-2. Geben Sie im Popup der Erweiterung *QPass Bridge* `127.0.0.1`, den Port und das Token ein.
-3. Die Bridge lauscht nur auf `127.0.0.1`, verlangt ein Bearer-Token und erlaubt nur `chrome-extension://`- / `moz-extension://`-Ursprünge. Das Token ist ein lokales Benutzergeheimnis — geben Sie es nicht weiter und senden Sie es nirgendwohin.
+1. Starten Sie QPass (die Bridge startet mit der Anwendung) und **entsperren Sie den Tresor** — solange der Tresor gesperrt ist, liefert die Bridge keine Daten.
+2. Kopieren Sie unter *Einstellungen → Browser-Erweiterung* **Port** und **Token**; dort können Sie auch einen festen Port einstellen (leer = zufällig; ist er belegt, wird ein zufälliger Port verwendet) und den **Token rotieren** (der alte Token wird sofort ungültig).
+3. Geben Sie im Popup der Erweiterung *QPass Bridge* `127.0.0.1`, den Port und das Token ein. Die Erweiterung funktioniert in Chromium-Browsern (Chrome/Edge/Brave); Firefox wird nicht unterstützt.
+4. Die Bridge lauscht nur auf `127.0.0.1`, akzeptiert nur den exakten Header `Host: 127.0.0.1:<port>`, verlangt ein Bearer-Token und erlaubt nur `chrome-extension://`-Ursprünge. Das Token ist ein lokales Benutzergeheimnis — geben Sie es nicht weiter und senden Sie es nirgendwohin.
+5. Beim ersten Abruf einer Domain mit passenden Einträgen zeigt QPass einen Bestätigungsdialog (*Einmal erlauben / Für diese Domain immer erlauben / Ablehnen*). Unbeantwortete Anfragen laufen nach 30 Sekunden ab. Dauerhaft erlaubte Domains werden in `userData/qpass-bridge-approvals.json` gespeichert und können unter *Einstellungen → Browser-Erweiterung* widerrufen werden.
 
 ## 6. Backup und Portable-Modus
 
 - Das Backup ist **manuell**: *Einstellungen → Manuelles Cloud-Backup*. Es wird die bereits verschlüsselte `.qpass`-Datei gesendet; QPass betreibt keinen Server und sieht Ihre Daten nicht.
+- **GitHub:** Verwenden Sie ein **privates** Repository und ein **Fine-grained PAT, das auf dieses eine Repository beschränkt ist** (`Contents: read and write`). Jedes Backup aktualisiert dieselbe Datei und erzeugt einen neuen Commit, daher bleiben ältere verschlüsselte Versionen in der Repository-Historie — nach einer Änderung des Master-Passworts sind alte Versionen weiterhin mit dem alten Passwort öffnungsfähig; nutzen Sie bei Bedarf ein neues Repository oder bereinigen Sie die Historie.
+- **WebDAV:** nur **`https://`**-URLs werden akzeptiert; `http://` wird abgelehnt, weil die Basic-Authentifizierung das Passwort im Klartext senden würde.
 - GitHub-PAT und WebDAV-Passwort werden durch den OS-Mechanismus geschützt gespeichert (`safeStorage`); im Portable-Modus bleiben sie nur im Sitzungsspeicher.
 - Portable-Modus: Legen Sie `portable.flag` (oder einen Ordner `vault-data\`) neben die ausführbare Datei. Alles wird auf dem USB-Datenträger gespeichert, und die Biometrie ist deaktiviert, damit kein Schlüssel auf einem fremden Computer zurückbleibt.
+
+### Wiederherstellung aus einem Backup
+
+Kopieren Sie vor der Wiederherstellung die aktuelle Tresordatei an einen sicheren Ort. Dann:
+
+1. **Lokaler Ordner:** Kopieren Sie die gewünschte Datei `qpass-backup-JJJJ-MM-TT-HHmm.qpass` aus dem Backup-Ordner an einen sicheren lokalen Ort (z. B. einen neuen Ordner). Überspringen Sie das Kopieren, wenn Sie sie direkt am Ort öffnen möchten.
+2. **GitHub:** Öffnen Sie das private Repository, gehen Sie zum konfigurierten Dateipfad, öffnen Sie die Datei und verwenden Sie *Download raw file* (oder *Raw* → Speichern unter), um die `.qpass`-Datei lokal zu speichern. Für eine ältere Version öffnen Sie *History* der Datei, wählen den gewünschten Commit und laden die Datei von dort herunter.
+3. **WebDAV:** Laden Sie die Datei mit Ihrem WebDAV-Client oder Browser von der konfigurierten WebDAV-URL herunter und speichern Sie sie lokal.
+4. Starten Sie QPass, wählen Sie auf dem Sperrbildschirm **Tresor entsperren** (*Bestehende .qpass-Datei auswählen*), wählen Sie die wiederhergestellte `.qpass`-Datei und geben Sie das **Master-Passwort ein, das beim Erstellen dieses Backups gültig war**.
+5. Prüfen Sie, ob die Einträge vorhanden sind. Wenn Sie an einen anderen Pfad wiederhergestellt haben, erstellen Sie optional sofort ein neues Backup des wiederhergestellten Tresors (alte Backup-Dateien bleiben durch das alte Passwort geschützt).
 
 ## 7. Wenn etwas nicht funktioniert
 

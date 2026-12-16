@@ -21,7 +21,9 @@ import type { VaultData } from './vault/types.js';
 import { VaultSettingsSchema } from './vault/types.js';
 import { generatePassword, DEFAULT_PASSWORD_OPTIONS } from './generator/password.js';
 import { passwordToBytes, wipe } from './crypto/memory.js';
-import { enableBiometric, isBiometricAvailable, promptBiometric, readBiometricDek, disableBiometric } from './biometrics.js';
+import { enableBiometric, hasBiometricStore, isBiometricAvailable, promptBiometric, readBiometricDek, disableBiometric } from './biometrics.js';
+import { disableQuickUnlockIfPresent, resealQuickUnlockAfterRekey, type QuickUnlockStore } from './quick-unlock.js';
+import { changePasswordErrorCode } from './change-password.js';
 import { backupSend, configureBackup, getBackupStatus, initBackup, saveBackupSecret } from './sync.js';
 import {
   AppDocArgs,
@@ -29,6 +31,8 @@ import {
   BackupConfigureArgs,
   BackupSaveSecretArgs,
   BackupSendArgs,
+  BridgeConfigureArgs,
+  BridgeConfirmResponseArgs,
   IPC,
   VaultChangePasswordArgs,
   VaultCreateArgs,
@@ -48,7 +52,15 @@ import {
   saveAutoTypeConfig,
   type AutoTypeConfig,
 } from './autotype-config.js';
-import { getBridgeInfo, startBridge, stopBridge } from './bridge.js';
+import {
+  clearBridgeApprovals,
+  configureBridgePort,
+  getBridgeInfo,
+  resolveBridgeConfirmation,
+  rotateBridgeToken,
+  startBridge,
+  stopBridge,
+} from './bridge.js';
 
 let portable = { enabled: false, dir: null as string | null };
 const vault = new VaultSession();
@@ -256,9 +268,30 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.vaultChangePassword, (_e, args) =>
     wrap(async () => {
-      const a = parse(VaultChangePasswordArgs, args);
-      await vault.changeMasterPassword(passwordToBytes(a.current), passwordToBytes(a.next));
-      return {};
+      let a: z.output<typeof VaultChangePasswordArgs>;
+      try {
+        a = VaultChangePasswordArgs.parse(args);
+      } catch (err) {
+        throw new Error(changePasswordErrorCode(err));
+      }
+      try {
+        await vault.changeMasterPassword(passwordToBytes(a.current), passwordToBytes(a.next));
+      } catch (err) {
+        throw new Error(changePasswordErrorCode(err));
+      }
+      // Sef je ponovno šifriran novim DEK-om: stari spremnik brzog otključavanja
+      // više nije valjan. Ponovno zapečati novi DEK ili spremnik ukloni.
+      const store: QuickUnlockStore = {
+        hasContainer: () => hasBiometricStore(app.getPath('userData')),
+        enable: (dek) => enableBiometric(app.getPath('userData'), dek),
+        read: () => readBiometricDek(app.getPath('userData')),
+        disable: () => disableBiometric(app.getPath('userData')),
+      };
+      const newDek = vault.peekDek();
+      const quickUnlock = newDek
+        ? resealQuickUnlockAfterRekey(store, newDek)
+        : disableQuickUnlockIfPresent(store);
+      return { quickUnlock };
     }),
   );
 
@@ -467,6 +500,29 @@ function registerIpc(): void {
 
   // Token mosta je lokalni korisnički podatak (renderer je context-isolated).
   ipcMain.handle(IPC.bridgeInfo, () => wrap(() => getBridgeInfo()));
+
+  ipcMain.handle(IPC.bridgeRotateToken, () =>
+    wrap(async () => rotateBridgeToken(app.getPath('userData'))),
+  );
+
+  ipcMain.handle(IPC.bridgeConfigure, (_e, args) =>
+    wrap(async () => {
+      const a = parse(BridgeConfigureArgs, args);
+      return configureBridgePort(vault, app.getPath('userData'), a.port);
+    }),
+  );
+
+  ipcMain.handle(IPC.bridgeClearApprovals, () =>
+    wrap(async () => clearBridgeApprovals(app.getPath('userData'))),
+  );
+
+  ipcMain.handle(IPC.bridgeConfirmResponse, (_e, args) =>
+    wrap(() => {
+      const a = parse(BridgeConfirmResponseArgs, args);
+      resolveBridgeConfirmation(a.id, a.decision);
+      return {};
+    }),
+  );
 }
 
 function updateEntrySafe(d: VaultData, id: string, patch: z.input<typeof EntryInputSchema>) {
@@ -583,8 +639,17 @@ app.whenReady().then(() => {
   createWindow();
   armSystemLock();
   registerAutoTypeShortcut();
-  // Lokalni most za browser ekstenziju (127.0.0.1, token-auth). Ne blokira UI.
-  void startBridge(vault, app.getPath('userData')).catch((err: unknown) => {
+  // Lokalni most za browser ekstenziju (127.0.0.1, token-auth, potvrda po domeni). Ne blokira UI.
+  void startBridge(vault, app.getPath('userData'), {
+    onConfirmRequest: (req) => {
+      win?.show();
+      win?.focus();
+      win?.webContents.send(IPC.bridgeConfirmRequest, req);
+    },
+    onConfirmCancel: (id) => {
+      win?.webContents.send(IPC.bridgeConfirmCancel, id);
+    },
+  }).catch((err: unknown) => {
     console.warn('QPass: lokalni most nije pokrenut —', err instanceof Error ? err.message : err);
   });
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

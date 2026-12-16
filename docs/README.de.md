@@ -108,8 +108,10 @@ QPass hat **keine Hintergrundsynchronisierung**. Eine Übertragung erfolgt aussc
 Verfügbare Ziele:
 
 1. **Lokaler Ordner** — wählen Sie einen lokal synchronisierten Ordner eines Dienstes wie **Google Drive** oder **OneDrive**. Dateinamen folgen dem Muster `qpass-backup-JJJJ-MM-TT-HHmm.qpass`; bei Kollisionen wird ein Suffix `-2`, `-3` usw. angehängt.
-2. **Privates GitHub-Repository** — erfordert Repository-Inhaber, Namen, Dateipfad und ein **Fine-grained PAT** mit Schreibrecht für Inhalte (`Contents: read and write`). Das Token wird als `Authorization: Bearer …` an die GitHub Contents API gesendet; beim Aktualisieren einer vorhandenen Datei wird deren SHA automatisch abgerufen.
-3. **WebDAV** — erfordert eine URL sowie optional Benutzername und Passwort für Basic-Authentifizierung.
+2. **Privates GitHub-Repository** — verwenden Sie ein **privates** Repository und ein **Fine-grained PAT, das auf dieses eine Repository beschränkt ist**, mit der Berechtigung `Contents: read and write` (klassische Tokens mit breitem Zugriff vermeiden). Erfordert Repository-Inhaber, Namen und Dateipfad. Das Token wird als `Authorization: Bearer …` an die GitHub Contents API gesendet; beim Aktualisieren einer vorhandenen Datei wird deren SHA automatisch abgerufen. Jede Aktualisierung erzeugt einen neuen Commit, daher bleiben ältere verschlüsselte Tresorversionen in der Repository-Historie: Nach einer Änderung des Master-Passworts sind ältere Versionen weiterhin mit dem alten Passwort öffnungsfähig — nutzen Sie ein neues Repository oder bereinigen Sie die Historie, wenn das relevant ist.
+3. **WebDAV** — erfordert eine **`https://`-URL** (`http://` wird bei der Validierung und vor dem Senden abgelehnt) sowie optional Benutzername und Passwort für Basic-Authentifizierung.
+
+Wiederherstellung aus einem Backup: Kopieren/laden Sie die gewählte `qpass-backup-*.qpass` (oder die konfigurierte Datei) vom Ziel an einen sicheren lokalen Ort, starten Sie QPass, wählen Sie *Tresor entsperren* (bestehende `.qpass`-Datei auswählen) und geben Sie das Master-Passwort ein, das beim Erstellen dieses Backups gültig war. Behalten Sie vor der Wiederherstellung eine Kopie des aktuellen Tresors; Schritt-für-Schritt-Anleitungen für Lokal, GitHub und WebDAV stehen in [`HELP_DE.md`](../HELP_DE.md) Abschnitt 6.
 
 Außerhalb des Portable-Modus werden Geheimnisse in einem verschlüsselten Electron-`safeStorage`-Speicher abgelegt. Im Portable-Modus gelten sie nur für die aktuelle Sitzung. Status des letzten Sendevorgangs und Ziel werden in der Oberfläche angezeigt; Fehlermeldungen enthalten niemals das Token oder das Passwort.
 
@@ -119,20 +121,21 @@ Der Standard-Shortcut ist **`Ctrl+Alt+A`** (KeePass-Stil). Sie können eine der 
 
 ### 🧩 Browser-Erweiterung
 
-Der Quellcode der Erweiterung befindet sich im Verzeichnis [`browser-extension/`](../browser-extension) (Manifest V3, Chrome/Edge/Brave). Sie wird aus diesem Verzeichnis als *unpacked extension* geladen.
+Der Quellcode der Erweiterung befindet sich im Verzeichnis [`browser-extension/`](../browser-extension) (Manifest V3, Chromium: Chrome/Edge/Brave). Sie wird aus diesem Verzeichnis als *unpacked extension* geladen. Firefox wird nicht unterstützt (die Bridge akzeptiert nur `chrome-extension://`-Ursprünge).
 
 Verbindungsschritte:
 
-1. Starten Sie QPass und **entsperren Sie den Tresor** — die lokale Bridge startet daraufhin ihren Server.
-2. Öffnen Sie **Einstellungen → Browser-Erweiterung** und kopieren Sie **Port** und **Token**.
+1. Starten Sie QPass — die lokale Bridge startet mit der Anwendung; der Tresor muss **entsperrt** sein, bevor die Bridge Daten liefert.
+2. Öffnen Sie **Einstellungen → Browser-Erweiterung** und kopieren Sie **Port** und **Token**. Dort können Sie auch einen festen Port einstellen (ist er belegt, wird ein zufälliger Port verwendet) und den Token rotieren.
 3. Geben Sie im Popup der Erweiterung *QPass Bridge* `127.0.0.1`, den Port und das Token ein.
 
 Sicherheitsmodell der Bridge (`src/main/bridge.ts`):
 
-- lauscht ausschließlich auf `127.0.0.1`, auf einem zufällig gewählten Port;
-- jede Anfrage muss den Header `Authorization: Bearer <token>` enthalten (ein 32-Byte-Token aus einem CSPRNG, gespeichert in `userData/bridge-token` mit Rechten `0600`);
-- CORS ist ausschließlich auf `chrome-extension://`- und `moz-extension://`-Ursprünge beschränkt;
+- lauscht ausschließlich auf `127.0.0.1` (standardmäßig zufälliger Port, optional fester Port) und akzeptiert nur den exakten Header `Host: 127.0.0.1:<port>` (Schutz vor DNS-Rebinding);
+- jede Anfrage muss den Header `Authorization: Bearer <token>` enthalten (ein 32-Byte-Token aus einem CSPRNG, gespeichert in `userData/bridge-token` mit Rechten `0600`); der Token kann in den Einstellungen rotiert werden und der alte Token wird sofort ungültig;
+- CORS ist ausschließlich auf `chrome-extension://`-Ursprünge beschränkt;
 - verfügbar ist nur die Route `POST /match`, um Benutzername und Passwort anhand des Hostnamens abzurufen;
+- die erste Anfrage für eine Domain mit passenden Einträgen öffnet einen Bestätigungsdialog in QPass (*Einmal erlauben / Für diese Domain immer erlauben / Ablehnen*); dauerhafte Genehmigungen werden in `userData/qpass-bridge-approvals.json` gespeichert und können in den Einstellungen widerrufen werden; unbeantwortete Anfragen laufen nach 30 Sekunden ab;
 - der Tresor muss entsperrt sein; die Bridge legt weder das Master-Passwort noch den DEK offen und bietet keine Schreib- oder Aufzählungsrouten für alle Einträge.
 
 ### 📲 2FA-TOTP & Massenimport

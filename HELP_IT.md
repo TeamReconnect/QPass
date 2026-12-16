@@ -71,15 +71,29 @@ Nota: i record HOTP (contatori non basati sul tempo) non sono supportati e vengo
 
 ## 5. Estensione del browser (ponte locale)
 
-1. Sblocca la cassaforte, poi in *Impostazioni → Estensione del browser* copia **porta** e **token**.
-2. Nel popup dell'estensione *QPass Bridge* inserisci `127.0.0.1`, la porta e il token.
-3. Il ponte ascolta solo su `127.0.0.1`, richiede un token Bearer e consente solo origini `chrome-extension://` / `moz-extension://`. Il token è un dato locale dell'utente — non condividerlo e non inviarlo da nessuna parte.
+1. Avvia QPass (il ponte si avvia con l'applicazione) e **sblocca la cassaforte** — finché la cassaforte è bloccata, il ponte non restituisce dati.
+2. In *Impostazioni → Estensione del browser* copia **porta** e **token**; qui puoi anche impostare una porta fissa (vuoto = casuale; se occupata, viene usata una porta casuale) e **ruotare il token** (il vecchio token smette subito di funzionare).
+3. Nel popup dell'estensione *QPass Bridge* inserisci `127.0.0.1`, la porta e il token. L'estensione funziona nei browser Chromium (Chrome/Edge/Brave); Firefox non è supportato.
+4. Il ponte ascolta solo su `127.0.0.1`, accetta solo l'intestazione esatta `Host: 127.0.0.1:<port>`, richiede un token Bearer e consente solo origini `chrome-extension://`. Il token è un dato locale dell'utente — non condividerlo e non inviarlo da nessuna parte.
+5. La prima volta che viene richiesto un dominio con voci corrispondenti, QPass mostra una finestra di conferma (*Consenti una volta / Consenti sempre per questo dominio / Rifiuta*). Le richieste senza risposta scadono dopo 30 secondi. I domini consentiti in modo permanente sono salvati in `userData/qpass-bridge-approvals.json` e possono essere revocati in *Impostazioni → Estensione del browser*.
 
 ## 6. Backup e modalità Portable
 
 - Il backup è **manuale**: *Impostazioni → Backup cloud manuale*. Viene inviato il file `.qpass` già cifrato; QPass non possiede server e non vede i tuoi dati.
+- **GitHub:** usa un repository **privato** e un **PAT fine-grained limitato a quel singolo repository** (`Contents: read and write`). Ogni backup aggiorna lo stesso file e crea un nuovo commit, quindi le versioni cifrate precedenti restano nella cronologia del repository — dopo la modifica della Master Password considera le versioni precedenti ancora apribili con la vecchia password; se necessario usa un nuovo repository o pulisci la cronologia.
+- **WebDAV:** sono accettati solo URL **`https://`**; `http://` viene rifiutato perché l'autenticazione Basic invierebbe la password in chiaro.
 - Il PAT GitHub e la password WebDAV sono conservati protetti dal meccanismo del sistema operativo (`safeStorage`); in modalità Portable restano solo nella memoria di sessione.
 - Modalità Portable: metti `portable.flag` (o una cartella `vault-data\`) accanto all'eseguibile. Tutto viene salvato sul supporto USB e la biometria è disabilitata affinché nessuna chiave rimanga sul computer di altri.
+
+### Ripristino da backup
+
+Prima del ripristino, copia il file della cassaforte attuale in un luogo sicuro. Poi:
+
+1. **Cartella locale:** copia il file `qpass-backup-AAAA-MM-GG-HHmm.qpass` desiderato dalla cartella di backup in una posizione locale sicura (ad es. una nuova cartella). Salta la copia se vuoi aprirlo sul posto.
+2. **GitHub:** apri il repository privato, vai al percorso del file configurato, apri il file e usa *Download raw file* (o *Raw* → Salva con nome) per salvare il file `.qpass` in locale. Per una versione precedente apri *History* del file, scegli il commit desiderato e scarica il file da lì.
+3. **WebDAV:** scarica il file dall'URL WebDAV configurato con il tuo client WebDAV o il browser e salvalo in locale.
+4. Avvia QPass, nella schermata di blocco scegli **Sblocca cassaforte** (*Seleziona un file .qpass esistente*), seleziona il file `.qpass` ripristinato e inserisci la **Master Password valida al momento della creazione di quel backup**.
+5. Verifica che le voci siano presenti. Se hai ripristinato in un altro percorso, facoltativamente crea subito un nuovo backup della cassaforte ripristinata (i vecchi backup restano protetti dalla vecchia password).
 
 ## 7. Se qualcosa non funziona
 

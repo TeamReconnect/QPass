@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import type { BackupDestination, BackupSendRecord, BackupStatus } from '../../shared/ipc.js';
+import type { BackupDestination, BackupSendRecord, BackupStatus, QuickUnlockRekeyResult } from '../../shared/ipc.js';
+import { evaluateMasterPassword, MASTER_PASSWORD_RULES } from '../../shared/password-policy.js';
 import { parseTotpImportText, parseTotpQrContent, TotpImportError, type TotpAccount } from '../../shared/totp-import.js';
 import { decodeQrFromBlob, imageFromClipboardData, readQrFromClipboard } from '../lib/qr.js';
+import {
+  canSubmitChangePassword,
+  confirmationMismatch,
+  hasConfiguredBackupDestinations,
+} from '../lib/change-password.js';
+import { translateChangePasswordError } from '../i18n.js';
 import { useI18n } from '../useI18n.js';
 import { TotpImportModal } from './TotpImportModal.js';
 
@@ -20,6 +27,8 @@ interface Bridge {
   enabled: boolean;
   port: number | null;
   token: string | null;
+  preferredPort: number | null;
+  approvedCount: number;
 }
 
 interface AutoTypeSettings {
@@ -60,14 +69,30 @@ function recordLine(record: BackupSendRecord | null | undefined): string {
 }
 
 export function SettingsView({ categories, onChanged }: Props) {
-  const { t, errorText } = useI18n();
+  const { t, lang, errorText } = useI18n();
   const [s, setS] = useState<Settings>(DEFAULTS);
   const [newCategory, setNewCategory] = useState('');
   const [biometric, setBiometric] = useState<{ available: boolean; enabled: boolean; portable: boolean } | null>(null);
   const [bridge, setBridge] = useState<Bridge | null>(null);
+  const [bridgePortDraft, setBridgePortDraft] = useState('');
+  const [bridgeMsg, setBridgeMsg] = useState<string | null>(null);
   const [autoType, setAutoType] = useState<AutoTypeSettings | null>(null);
   const [shortcutDraft, setShortcutDraft] = useState('');
   const [saved, setSaved] = useState<string | null>(null);
+
+  // --- Promjena master lozinke (N12) ---
+  const [pwCurrent, setPwCurrent] = useState('');
+  const [pwNext, setPwNext] = useState('');
+  const [pwConfirm, setPwConfirm] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSuccess, setPwSuccess] = useState(false);
+  const [pwQuickUnlock, setPwQuickUnlock] = useState<QuickUnlockRekeyResult | null>(null);
+  const [pwOldCopies, setPwOldCopies] = useState(false);
+  const pwChecks = evaluateMasterPassword(pwNext);
+  const pwFields = { current: pwCurrent, next: pwNext, confirm: pwConfirm };
+  const pwCanSubmit = canSubmitChangePassword(pwFields);
+  const pwMismatch = confirmationMismatch(pwFields);
 
   const [backup, setBackup] = useState<BackupStatus | null>(null);
   const [fields, setFields] = useState<BackupFields>(EMPTY_FIELDS);
@@ -175,7 +200,11 @@ export function SettingsView({ categories, onChanged }: Props) {
 
   useEffect(() => {
     void window.qvault.biometricAvailable().then((r) => r.ok && setBiometric(r.data));
-    void window.qvault.bridgeInfo().then((r) => r.ok && setBridge(r.data));
+    void window.qvault.bridgeInfo().then((r) => {
+      if (!r.ok) return;
+      setBridge(r.data);
+      setBridgePortDraft(r.data.preferredPort !== null ? String(r.data.preferredPort) : '');
+    });
     void window.qvault.autotypeConfig().then((r) => {
       if (!r.ok) return;
       setAutoType(r.data);
@@ -218,6 +247,43 @@ export function SettingsView({ categories, onChanged }: Props) {
     if (r.ok) window.qvault.biometricAvailable().then((res) => res.ok && setBiometric(res.data));
   }
 
+  async function changeMasterPassword(): Promise<void> {
+    if (!pwCanSubmit || pwBusy) return;
+    setPwBusy(true);
+    setPwError(null);
+    setPwSuccess(false);
+    setPwQuickUnlock(null);
+    setPwOldCopies(false);
+    let r: Awaited<ReturnType<typeof window.qvault.vaultChangePassword>> | null = null;
+    try {
+      r = await window.qvault.vaultChangePassword(pwCurrent, pwNext);
+    } catch {
+      r = null;
+    } finally {
+      // Lozinke se ne zadržavaju u poljima nakon uspjeha ni nakon greške.
+      setPwCurrent('');
+      setPwNext('');
+      setPwConfirm('');
+      setPwBusy(false);
+    }
+    if (!r) {
+      setPwError(translateChangePasswordError(lang, 'CHANGE_PASSWORD_FAILED'));
+      return;
+    }
+    if (!r.ok) {
+      setPwError(translateChangePasswordError(lang, r.error));
+      return;
+    }
+    setPwSuccess(true);
+    setPwQuickUnlock(r.data.quickUnlock);
+    void window.qvault.biometricAvailable().then((res) => res.ok && setBiometric(res.data));
+    const status = await window.qvault.backupStatus();
+    if (status.ok) {
+      setBackup(status.data);
+      setPwOldCopies(hasConfiguredBackupDestinations(status.data.config));
+    }
+  }
+
   async function applyShortcut() {
     const shortcut = shortcutDraft.trim();
     if (!shortcut) return;
@@ -251,6 +317,51 @@ export function SettingsView({ categories, onChanged }: Props) {
       setSaved('Odaberite vrijednost i kopirajte ručno.');
     }
     setTimeout(() => setSaved(null), 2500);
+  }
+
+  function applyBridgeInfo(info: Bridge): void {
+    setBridge(info);
+    setBridgePortDraft(info.preferredPort !== null ? String(info.preferredPort) : '');
+  }
+
+  async function rotateBridgeToken(): Promise<void> {
+    const r = await window.qvault.bridgeRotateToken();
+    if (r.ok) {
+      applyBridgeInfo(r.data);
+      setBridgeMsg(t('bridge.rotateDone'));
+    } else {
+      setBridgeMsg(r.error);
+    }
+  }
+
+  async function saveBridgePort(): Promise<void> {
+    const trimmed = bridgePortDraft.trim();
+    let port: number | null = null;
+    if (trimmed !== '') {
+      const value = Number(trimmed);
+      if (!Number.isInteger(value) || value < 1024 || value > 65535) {
+        setBridgeMsg(t('bridge.portInvalid'));
+        return;
+      }
+      port = value;
+    }
+    const r = await window.qvault.bridgeConfigure(port);
+    if (r.ok) {
+      applyBridgeInfo(r.data);
+      setBridgeMsg(t('bridge.portSaved'));
+    } else {
+      setBridgeMsg(r.error);
+    }
+  }
+
+  async function clearBridgeApprovals(): Promise<void> {
+    const r = await window.qvault.bridgeClearApprovals();
+    if (r.ok) {
+      applyBridgeInfo(r.data);
+      setBridgeMsg(t('bridge.approvalsCleared'));
+    } else {
+      setBridgeMsg(r.error);
+    }
   }
 
   // ---------- Ručni cloud backup ----------
@@ -403,6 +514,104 @@ export function SettingsView({ categories, onChanged }: Props) {
           <div className="meta" style={{ color: 'var(--muted)' }}>Biometrija nije dostupna na ovom računalu.</div>
         )}
 
+        <h2 style={{ fontSize: 18, marginTop: 12 }}>{t('changePassword.title')}</h2>
+        <div className="meta" style={{ color: 'var(--muted)' }}>
+          {t('changePassword.desc')}
+        </div>
+        <form
+          autoComplete="off"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void changeMasterPassword();
+          }}
+        >
+          <label>
+            {t('changePassword.current')}
+            <input
+              type="password"
+              autoComplete="off"
+              value={pwCurrent}
+              onChange={(e) => setPwCurrent(e.target.value)}
+              disabled={pwBusy}
+            />
+          </label>
+          <label>
+            {t('changePassword.new')}
+            <input
+              type="password"
+              autoComplete="off"
+              value={pwNext}
+              onChange={(e) => setPwNext(e.target.value)}
+              disabled={pwBusy}
+            />
+          </label>
+          <div className="password-rules" aria-label={t('changePassword.rulesLabel')}>
+            {MASTER_PASSWORD_RULES.map((rule) => {
+              const met = pwChecks[rule.key];
+              const label = t(`changePassword.rule.${rule.key}`);
+              return (
+                <div
+                  key={rule.key}
+                  className={`password-rule${met ? ' met' : ' unmet'}${pwNext ? ' typed' : ''}`}
+                  aria-label={`${label}: ${met ? t('changePassword.ruleMet') : t('changePassword.ruleUnmet')}`}
+                >
+                  <span className="rule-icon" aria-hidden="true">{met ? '✓' : '○'}</span>
+                  <span>{label}</span>
+                </div>
+              );
+            })}
+          </div>
+          <label>
+            {t('changePassword.confirm')}
+            <input
+              type="password"
+              autoComplete="off"
+              value={pwConfirm}
+              onChange={(e) => setPwConfirm(e.target.value)}
+              disabled={pwBusy}
+            />
+          </label>
+          {pwMismatch && (
+            <div className="meta" style={{ color: 'var(--warn)' }}>
+              {t('changePassword.mismatch')}
+            </div>
+          )}
+          {pwError && (
+            <div style={{ color: 'var(--danger)', fontSize: 12 }} role="alert">
+              {pwError}
+            </div>
+          )}
+          {pwSuccess && (
+            <div style={{ color: 'var(--accent-2)', fontSize: 12 }} role="status">
+              {t('changePassword.success')}
+            </div>
+          )}
+          {pwQuickUnlock === 'resealed' && (
+            <div style={{ color: 'var(--accent-2)', fontSize: 12 }}>
+              {t('changePassword.quickUnlockResealed')}
+            </div>
+          )}
+          {pwQuickUnlock === 'disabled' && (
+            <div style={{ color: 'var(--warn)', fontSize: 12 }} role="alert">
+              {t('changePassword.quickUnlockDisabled')}
+            </div>
+          )}
+          {pwOldCopies && (
+            <div style={{ color: 'var(--warn)', fontSize: 12 }}>
+              {t('changePassword.oldCopiesWarning')}
+            </div>
+          )}
+          <button className="btn primary" type="submit" disabled={pwBusy || !pwCanSubmit}>
+            {pwBusy ? (
+              <>
+                <span className="spinner" aria-hidden="true" /> {t('changePassword.busy')}
+              </>
+            ) : (
+              t('changePassword.submit')
+            )}
+          </button>
+        </form>
+
         <h2 style={{ fontSize: 18, marginTop: 12 }}>Ručni Cloud Backup</h2>
         <div className="badge-row">
           <span className="badge crypto">Post-kvantno šifrirano prije slanja</span>
@@ -453,6 +662,9 @@ export function SettingsView({ categories, onChanged }: Props) {
         <h3 style={{ fontSize: 14, marginBottom: 0 }}>B) GitHub privatni repozitorij</h3>
         <div className="meta" style={{ color: 'var(--muted)' }}>
           Službeni GitHub Contents API. Token se nikad ne ispisuje ni ne vraća sučelju.
+        </div>
+        <div className="meta" style={{ color: 'var(--warn)' }}>
+          {t('backup.githubHistoryWarning')}
         </div>
         <div className="row">
           <label>
@@ -577,14 +789,45 @@ export function SettingsView({ categories, onChanged }: Props) {
               Token mosta
               <input readOnly value={bridge.token} />
             </label>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button className="btn small" onClick={() => copyBridgeValue('port')}>
                 Kopiraj port
               </button>
               <button className="btn small" onClick={() => copyBridgeValue('token')}>
                 Kopiraj token
               </button>
+              <button className="btn small" onClick={() => void rotateBridgeToken()}>
+                {t('bridge.rotateToken')}
+              </button>
             </div>
+            <label>
+              {t('bridge.portLabel')}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  inputMode="numeric"
+                  value={bridgePortDraft}
+                  onChange={(e) => setBridgePortDraft(e.target.value)}
+                  placeholder="47821"
+                />
+                <button className="btn small" onClick={() => void saveBridgePort()}>
+                  {t('bridge.savePort')}
+                </button>
+              </div>
+            </label>
+            <div className="meta" style={{ color: 'var(--muted)' }}>
+              {t('bridge.portHint')}
+            </div>
+            {bridge.approvedCount > 0 && (
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <span className="meta" style={{ color: 'var(--muted)' }}>
+                  {t('bridge.approvalsCount', { count: bridge.approvedCount })}
+                </span>
+                <button className="btn small" onClick={() => void clearBridgeApprovals()}>
+                  {t('bridge.clearApprovals')}
+                </button>
+              </div>
+            )}
+            {bridgeMsg && <div style={{ color: 'var(--accent-2)', fontSize: 12 }}>{bridgeMsg}</div>}
           </>
         ) : (
           <div className="meta" style={{ color: 'var(--warn)' }}>

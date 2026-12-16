@@ -108,8 +108,10 @@ QPass **non dispone di sincronizzazione in background**. Il trasferimento avvien
 Destinazioni disponibili:
 
 1. **Cartella locale** — scegliere una cartella locale sincronizzata da un servizio come **Google Drive** o **OneDrive**. I nomi dei file seguono lo schema `qpass-backup-AAAA-MM-GG-HHmm.qpass`; in caso di collisione viene aggiunto il suffisso `-2`, `-3`, ecc.
-2. **Repository GitHub privato** — richiede proprietario del repository, nome, percorso del file e un **PAT fine-grained** con autorizzazione di scrittura dei contenuti (`Contents: read and write`). Il token viene inviato come `Authorization: Bearer …` all'API GitHub Contents; durante l'aggiornamento di un file esistente ne viene recuperato automaticamente lo SHA.
-3. **WebDAV** — richiede un URL e, facoltativamente, nome utente e password per l'autenticazione Basic.
+2. **Repository GitHub privato** — usa un repository **privato** e un **PAT fine-grained limitato a quel singolo repository** con autorizzazione `Contents: read and write` (evita token classici con accesso ampio). Richiede proprietario del repository, nome e percorso del file. Il token viene inviato come `Authorization: Bearer …` all'API GitHub Contents; durante l'aggiornamento di un file esistente ne viene recuperato automaticamente lo SHA. Ogni aggiornamento crea un nuovo commit, quindi le versioni cifrate precedenti della cassaforte restano nella cronologia del repository: dopo la modifica della Master Password considera le versioni precedenti ancora apribili con la vecchia password — usa un nuovo repository o pulisci la cronologia se è importante.
+3. **WebDAV** — richiede un **URL `https://`** (`http://` viene rifiutato in validazione e prima dell'invio) e, facoltativamente, nome utente e password per l'autenticazione Basic.
+
+Ripristino da backup: copia/scarica il file `qpass-backup-*.qpass` scelto (o il file configurato) dalla destinazione in una posizione locale sicura, avvia QPass, scegli *Sblocca cassaforte* (seleziona il file `.qpass` esistente) e inserisci la Master Password valida al momento della creazione di quel backup. Conserva una copia della cassaforte attuale prima del ripristino; le istruzioni passo passo per Local, GitHub e WebDAV sono in [`HELP_IT.md`](../HELP_IT.md) sezione 6.
 
 Al di fuori della modalità Portable i segreti sono conservati in un archivio cifrato Electron `safeStorage`. In modalità Portable valgono solo per la sessione corrente. Lo stato dell'ultimo invio e la destinazione sono mostrati nell'interfaccia e i messaggi di errore non contengono mai il token né la password.
 
@@ -119,20 +121,21 @@ La scorciatoia predefinita è **`Ctrl+Alt+A`** (stile KeePass). È possibile sce
 
 ### 🧩 Estensione del browser
 
-Il codice sorgente dell'estensione si trova nella directory [`browser-extension/`](../browser-extension) (Manifest V3, Chrome/Edge/Brave). Va caricata come *unpacked extension* da quella directory.
+Il codice sorgente dell'estensione si trova nella directory [`browser-extension/`](../browser-extension) (Manifest V3, Chromium: Chrome/Edge/Brave). Va caricata come *unpacked extension* da quella directory. Firefox non è supportato (il ponte accetta solo origini `chrome-extension://`).
 
 Procedura di connessione:
 
-1. Avviare QPass e **sbloccare la cassaforte** — il ponte locale avvia quindi il proprio server.
-2. Aprire **Impostazioni → Estensione del browser** e copiare **porta** e **token**.
+1. Avviare QPass — il ponte locale si avvia con l'applicazione; la cassaforte deve essere **sbloccata** prima che il ponte restituisca dati.
+2. Aprire **Impostazioni → Estensione del browser** e copiare **porta** e **token**. Qui è anche possibile impostare una porta fissa (se occupata, viene usata una porta casuale) e ruotare il token.
 3. Nel popup dell'estensione *QPass Bridge* inserire `127.0.0.1`, la porta e il token.
 
 Modello di sicurezza del ponte (`src/main/bridge.ts`):
 
-- ascolta esclusivamente su `127.0.0.1`, su una porta scelta casualmente;
-- ogni richiesta deve avere l'intestazione `Authorization: Bearer <token>` (token di 32 byte generato da CSPRNG, memorizzato in `userData/bridge-token` con permessi `0600`);
-- CORS è limitato esclusivamente alle origini `chrome-extension://` e `moz-extension://`;
+- ascolta esclusivamente su `127.0.0.1` (porta casuale per impostazione predefinita, porta fissa opzionale) e accetta solo l'intestazione esatta `Host: 127.0.0.1:<port>` (protezione dal DNS rebinding);
+- ogni richiesta deve avere l'intestazione `Authorization: Bearer <token>` (token di 32 byte generato da CSPRNG, memorizzato in `userData/bridge-token` con permessi `0600`); il token può essere ruotato nelle Impostazioni e il vecchio token smette subito di funzionare;
+- CORS è limitato esclusivamente alle origini `chrome-extension://`;
 - è disponibile solo la rotta `POST /match` per ottenere nome utente e password in base al nome host;
+- la prima richiesta per un dominio con voci corrispondenti apre una finestra di conferma in QPass (*Consenti una volta / Consenti sempre per questo dominio / Rifiuta*); le approvazioni «sempre» sono salvate in `userData/qpass-bridge-approvals.json` e possono essere revocate nelle Impostazioni; le richieste senza risposta scadono dopo 30 secondi;
 - la cassaforte deve essere sbloccata; il ponte non espone la password master né il DEK e non dispone di rotte di scrittura né di enumerazione di tutte le voci.
 
 ### 📲 2FA TOTP e importazione in blocco

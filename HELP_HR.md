@@ -71,15 +71,29 @@ Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i 
 
 ## 5. Browser ekstenzija (lokalni most)
 
-1. Otključajte sef, zatim u *Postavke → Browser ekstenzija* kopirajte **port** i **token**.
-2. U popupu ekstenzije *QPass Bridge* unesite `127.0.0.1`, port i token.
-3. Most sluša samo na `127.0.0.1`, zahtijeva Bearer token i dopušta samo `chrome-extension://` / `moz-extension://` izvore. Token je lokalni korisnički podatak — ne dijelite ga i ne šaljite ga nigdje.
+1. Pokrenite QPass (most se pokreće s aplikacijom) i **otključajte sef** — dok je sef zaključan, most ne vraća podatke.
+2. U *Postavkama → Browser ekstenzija* kopirajte **port** i **token**; ondje možete postaviti i fiksni port (prazno = slučajan; ako je zauzet, koristi se slučajan port) te **rotirati token** (stari token odmah prestaje vrijediti).
+3. U popupu ekstenzije *QPass Bridge* unesite `127.0.0.1`, port i token. Ekstenzija radi u Chromium preglednicima (Chrome/Edge/Brave); Firefox nije podržan.
+4. Most sluša samo na `127.0.0.1`, prihvaća samo točno zaglavlje `Host: 127.0.0.1:<port>`, zahtijeva Bearer token i dopušta samo `chrome-extension://` izvore. Token je lokalni korisnički podatak — ne dijelite ga i ne šaljite ga nigdje.
+5. Prvi put kada se upita domena s odgovarajućim zapisima, QPass prikaže dijalog za potvrdu (*Dopusti jednom / Uvijek dopusti za ovu domenu / Odbij*). Neodgovoreni zahtjevi istječu nakon 30 sekundi. Domene kojima ste trajno dopustili pristup spremaju se u `userData/qpass-bridge-approvals.json` i mogu se poništiti u *Postavkama → Browser ekstenzija*.
 
 ## 6. Backup i Portable mod
 
 - Backup je **ručni**: *Postavke → Ručni Cloud Backup*. Šalje se već šifrirana `.qpass` datoteka; QPass ne posjeduje server i ne vidi vaše podatke.
+- **GitHub:** koristite **privatni** repozitorij i **fine-grained PAT ograničen na taj jedan repozitorij** (`Contents: read and write`). Svaki backup ažurira istu datoteku i stvara novi commit, pa starije šifrirane verzije ostaju u povijesti repozitorija — nakon promjene Master lozinke smatrajte da se stare verzije još mogu otvoriti starom lozinkom; po potrebi koristite novi repozitorij ili očistite povijest.
+- **WebDAV:** prihvaća se samo **`https://`** URL; `http://` se odbija jer bi Basic autentifikacija poslala lozinku čistim tekstom.
 - GitHub PAT i WebDAV lozinka čuvaju se zaštićene OS mehanizmom (`safeStorage`); u Portable modu ostaju samo u memoriji sesije.
 - Portable mod: stavite `portable.flag` (ili mapu `vault-data\`) pored izvršne datoteke. Sve se sprema na USB medij, a biometrija je isključena kako se ključ ne bi ostavio na tuđem računalu.
+
+### Vraćanje iz backupa
+
+Prije vraćanja kopirajte trenutnu datoteku sefa na sigurno mjesto. Zatim:
+
+1. **Lokalna mapa:** kopirajte željenu datoteku `qpass-backup-GGGG-MM-DD-HHmm.qpass` iz backup mape na sigurnu lokalnu lokaciju (npr. novu mapu). Preskočite kopiranje ako je želite otvoriti na mjestu.
+2. **GitHub:** otvorite privatni repozitorij, dođite do konfigurirane putanje datoteke, otvorite datoteku i upotrijebite *Download raw file* (ili *Raw* → spremi kao) da spremite `.qpass` datoteku lokalno. Za stariju verziju otvorite *History* datoteke, odaberite željeni commit i preuzmite datoteku odande.
+3. **WebDAV:** preuzmite datoteku s konfiguriranog WebDAV URL-a svojim WebDAV klijentom ili preglednikom i spremite je lokalno.
+4. Pokrenite QPass, na ekranu za otključavanje odaberite **Otključaj sef** (*Odaberi postojeću .qpass datoteku*), odaberite vraćenu `.qpass` datoteku i unesite **Master lozinku koja je vrijedila u trenutku stvaranja tog backupa**.
+5. Provjerite da su zapisi prisutni. Ako ste vratili na drugu putanju, po želji odmah napravite novi backup vraćenog sefa (stare backup datoteke i dalje štiti stara lozinka).
 
 ## 7. Ako nešto ne radi
 

@@ -52,6 +52,55 @@ const hr = {
   'about.loading': 'Učitavanje dokumenta…',
   'about.loadError': 'Dokument nije moguće učitati.',
 
+  'backup.githubHistoryWarning':
+    'Svaki backup na GitHub stvara novi commit i stara verzija sefa ostaje u povijesti repozitorija — otvorljiva je starom master lozinkom. Nakon promjene lozinke koristite novi privatni repozitorij ili obrišite stari.',
+
+  'changePassword.title': 'Promjena master lozinke',
+  'changePassword.desc': 'Sef se ponovno šifrira novim ključem (novi DEK, sol i ML-KEM par).',
+  'changePassword.current': 'Trenutna master lozinka',
+  'changePassword.new': 'Nova master lozinka',
+  'changePassword.confirm': 'Potvrda nove master lozinke',
+  'changePassword.rulesLabel': 'Obavezni uvjeti jake master lozinke',
+  'changePassword.ruleMet': 'ispunjeno',
+  'changePassword.ruleUnmet': 'nije ispunjeno',
+  'changePassword.rule.length': 'Najmanje 12 znakova',
+  'changePassword.rule.lowercase': 'Malo slovo (a–z)',
+  'changePassword.rule.uppercase': 'Veliko slovo (A–Z)',
+  'changePassword.rule.digit': 'Broj (0–9)',
+  'changePassword.rule.special': 'Specijalni znak (npr. ? = * ! @ #)',
+  'changePassword.mismatch': 'Lozinke se ne podudaraju.',
+  'changePassword.submit': 'Promijeni lozinku',
+  'changePassword.busy': 'Mijenjam lozinku…',
+  'changePassword.success': 'Master lozinka je promijenjena. Sef je ponovno šifriran novim ključevima.',
+  'changePassword.quickUnlockResealed': 'Brzo otključavanje je ažurirano novim ključem.',
+  'changePassword.quickUnlockDisabled':
+    'Brzo otključavanje nije moglo biti ažurirano i onemogućeno je. Ponovno ga omogućite u Postavkama nakon provjere nove lozinke.',
+  'changePassword.oldCopiesWarning':
+    'Stare kopije sefa (lokalna mapa, GitHub, WebDAV) ostaju otvorljive starom master lozinkom. Nakon promjene pošaljite novi backup i obrišite stare kopije; na GitHubu stara verzija ostaje u povijesti repozitorija.',
+  'changePassword.error.CHANGE_PASSWORD_INVALID_CURRENT': 'Trenutna lozinka nije ispravna.',
+  'changePassword.error.CHANGE_PASSWORD_WEAK_NEW': 'Nova lozinka ne ispunjava sva pravila jake master lozinke.',
+  'changePassword.error.CHANGE_PASSWORD_LOCKED': 'Sef je zaključan. Otključajte sef i pokušajte ponovno.',
+  'changePassword.error.CHANGE_PASSWORD_FAILED': 'Promjena lozinke nije uspjela. Sef nije promijenjen.',
+
+  'bridge.confirmTitle': 'Potvrda pristupa mostu',
+  'bridge.confirmBody': 'Stranica {hostname} traži podatke za prijavu iz QPassa. Dopustiti slanje ovih zapisa?',
+  'bridge.confirmService': 'Zapis',
+  'bridge.confirmUsername': 'Korisničko ime',
+  'bridge.confirmHint': 'Ako ne prepoznajete ovaj zahtjev, odbijte ga.',
+  'bridge.confirmDeny': 'Odbij',
+  'bridge.confirmAllowOnce': 'Dopusti jednom',
+  'bridge.confirmAllowAlways': 'Uvijek dopusti za ovu domenu',
+  'bridge.rotateToken': 'Rotiraj token',
+  'bridge.rotateDone': 'Token je rotiran. Unesite novi token u ekstenziji.',
+  'bridge.portLabel': 'Fiksni port mosta (prazno = slučajan port)',
+  'bridge.portHint': 'Ako je odabrani port zauzet, koristi se slučajan port.',
+  'bridge.savePort': 'Spremi port',
+  'bridge.portSaved': 'Port je spremljen.',
+  'bridge.portInvalid': 'Unesite port između 1024 i 65535 ili ostavite prazno.',
+  'bridge.approvalsCount': 'Odobrene domene: {count}',
+  'bridge.clearApprovals': 'Poništi odobrenja domena',
+  'bridge.approvalsCleared': 'Odobrenja domena su poništena.',
+
   'import.title': 'Uvezi 2FA račune (Google Authenticator QR / JSON / TXT)',
   'import.desc':
     'Podržani su Google Authenticator QR izvoz (slika ili Ctrl+V), Aegis .json, 2FAS .2fas/.json te tekstualne ili JSON datoteke s otpauth:// URI-jevima. Dekodiranje je 100 % lokalno.',
@@ -127,6 +176,55 @@ const en: Dict = {
   'about.loading': 'Loading document…',
   'about.loadError': 'The document could not be loaded.',
 
+  'backup.githubHistoryWarning':
+    'Each GitHub backup creates a new commit, and the previous vault version remains in the repository history — it can still be opened with the old master password. After changing the password, use a new private repository or delete the old one.',
+
+  'changePassword.title': 'Change master password',
+  'changePassword.desc': 'The vault is re-encrypted with new keys (new DEK, salt and ML-KEM key pair).',
+  'changePassword.current': 'Current master password',
+  'changePassword.new': 'New master password',
+  'changePassword.confirm': 'Confirm new master password',
+  'changePassword.rulesLabel': 'Mandatory strong master password rules',
+  'changePassword.ruleMet': 'met',
+  'changePassword.ruleUnmet': 'not met',
+  'changePassword.rule.length': 'At least 12 characters',
+  'changePassword.rule.lowercase': 'Lowercase letter (a–z)',
+  'changePassword.rule.uppercase': 'Uppercase letter (A–Z)',
+  'changePassword.rule.digit': 'Digit (0–9)',
+  'changePassword.rule.special': 'Special character (e.g. ? = * ! @ #)',
+  'changePassword.mismatch': 'Passwords do not match.',
+  'changePassword.submit': 'Change password',
+  'changePassword.busy': 'Changing password…',
+  'changePassword.success': 'Master password changed. The vault has been re-encrypted with new keys.',
+  'changePassword.quickUnlockResealed': 'Quick unlock has been updated with the new key.',
+  'changePassword.quickUnlockDisabled':
+    'Quick unlock could not be updated and has been disabled. Re-enable it in Settings after verifying the new password.',
+  'changePassword.oldCopiesWarning':
+    'Old vault copies (local folder, GitHub, WebDAV) remain openable with the old master password. After the change, send a new backup and delete the old copies; on GitHub the old version stays in the repository history.',
+  'changePassword.error.CHANGE_PASSWORD_INVALID_CURRENT': 'The current password is incorrect.',
+  'changePassword.error.CHANGE_PASSWORD_WEAK_NEW': 'The new password does not meet all strong master password rules.',
+  'changePassword.error.CHANGE_PASSWORD_LOCKED': 'The vault is locked. Unlock the vault and try again.',
+  'changePassword.error.CHANGE_PASSWORD_FAILED': 'Password change failed. The vault has not been changed.',
+
+  'bridge.confirmTitle': 'Bridge access confirmation',
+  'bridge.confirmBody': 'The page {hostname} is requesting login data from QPass. Allow sending these entries?',
+  'bridge.confirmService': 'Entry',
+  'bridge.confirmUsername': 'Username',
+  'bridge.confirmHint': 'If you do not recognize this request, deny it.',
+  'bridge.confirmDeny': 'Deny',
+  'bridge.confirmAllowOnce': 'Allow once',
+  'bridge.confirmAllowAlways': 'Always allow for this domain',
+  'bridge.rotateToken': 'Rotate token',
+  'bridge.rotateDone': 'Token rotated. Enter the new token in the extension.',
+  'bridge.portLabel': 'Fixed bridge port (empty = random port)',
+  'bridge.portHint': 'If the chosen port is busy, a random port is used.',
+  'bridge.savePort': 'Save port',
+  'bridge.portSaved': 'Port saved.',
+  'bridge.portInvalid': 'Enter a port between 1024 and 65535 or leave empty.',
+  'bridge.approvalsCount': 'Approved domains: {count}',
+  'bridge.clearApprovals': 'Revoke domain approvals',
+  'bridge.approvalsCleared': 'Domain approvals revoked.',
+
   'import.title': 'Import 2FA accounts (Google Authenticator QR / JSON / TXT)',
   'import.desc':
     'Supports Google Authenticator export QR (image or Ctrl+V), Aegis .json, 2FAS .2fas/.json, and text or JSON files containing otpauth:// URIs. Decoding is 100% local.',
@@ -198,6 +296,55 @@ const de: Dict = {
   'about.language': 'Anwendungssprache',
   'about.loading': 'Dokument wird geladen…',
   'about.loadError': 'Das Dokument konnte nicht geladen werden.',
+
+  'backup.githubHistoryWarning':
+    'Jede Sicherung auf GitHub erstellt einen neuen Commit, und die vorherige Version des Tresors bleibt in der Repository-Historie — sie lässt sich weiterhin mit dem alten Master-Passwort öffnen. Verwenden Sie nach einer Passwortänderung ein neues privates Repository oder löschen Sie das alte.',
+
+  'changePassword.title': 'Master-Passwort ändern',
+  'changePassword.desc': 'Der Tresor wird mit neuen Schlüsseln neu verschlüsselt (neuer DEK, Salt und ML-KEM-Schlüsselpaar).',
+  'changePassword.current': 'Aktuelles Master-Passwort',
+  'changePassword.new': 'Neues Master-Passwort',
+  'changePassword.confirm': 'Neues Master-Passwort bestätigen',
+  'changePassword.rulesLabel': 'Verpflichtende Regeln für ein starkes Master-Passwort',
+  'changePassword.ruleMet': 'erfüllt',
+  'changePassword.ruleUnmet': 'nicht erfüllt',
+  'changePassword.rule.length': 'Mindestens 12 Zeichen',
+  'changePassword.rule.lowercase': 'Kleinbuchstabe (a–z)',
+  'changePassword.rule.uppercase': 'Großbuchstabe (A–Z)',
+  'changePassword.rule.digit': 'Ziffer (0–9)',
+  'changePassword.rule.special': 'Sonderzeichen (z. B. ? = * ! @ #)',
+  'changePassword.mismatch': 'Die Passwörter stimmen nicht überein.',
+  'changePassword.submit': 'Passwort ändern',
+  'changePassword.busy': 'Passwort wird geändert…',
+  'changePassword.success': 'Master-Passwort geändert. Der Tresor wurde mit neuen Schlüsseln neu verschlüsselt.',
+  'changePassword.quickUnlockResealed': 'Die Schnellentsperrung wurde mit dem neuen Schlüssel aktualisiert.',
+  'changePassword.quickUnlockDisabled':
+    'Die Schnellentsperrung konnte nicht aktualisiert werden und wurde deaktiviert. Aktivieren Sie sie in den Einstellungen erneut, nachdem Sie das neue Passwort überprüft haben.',
+  'changePassword.oldCopiesWarning':
+    'Alte Tresorkopien (lokaler Ordner, GitHub, WebDAV) bleiben mit dem alten Master-Passwort öffnenbar. Senden Sie nach der Änderung eine neue Sicherung und löschen Sie die alten Kopien; auf GitHub bleibt die alte Version in der Repository-Historie erhalten.',
+  'changePassword.error.CHANGE_PASSWORD_INVALID_CURRENT': 'Das aktuelle Passwort ist falsch.',
+  'changePassword.error.CHANGE_PASSWORD_WEAK_NEW': 'Das neue Passwort erfüllt nicht alle Regeln für ein starkes Master-Passwort.',
+  'changePassword.error.CHANGE_PASSWORD_LOCKED': 'Der Tresor ist gesperrt. Entsperren Sie den Tresor und versuchen Sie es erneut.',
+  'changePassword.error.CHANGE_PASSWORD_FAILED': 'Die Passwortänderung ist fehlgeschlagen. Der Tresor wurde nicht geändert.',
+
+  'bridge.confirmTitle': 'Bestätigung des Bridge-Zugriffs',
+  'bridge.confirmBody': 'Die Seite {hostname} fordert Anmeldedaten aus QPass an. Das Senden dieser Einträge erlauben?',
+  'bridge.confirmService': 'Eintrag',
+  'bridge.confirmUsername': 'Benutzername',
+  'bridge.confirmHint': 'Wenn Sie diese Anfrage nicht kennen, lehnen Sie sie ab.',
+  'bridge.confirmDeny': 'Ablehnen',
+  'bridge.confirmAllowOnce': 'Einmal erlauben',
+  'bridge.confirmAllowAlways': 'Für diese Domain immer erlauben',
+  'bridge.rotateToken': 'Token rotieren',
+  'bridge.rotateDone': 'Token rotiert. Geben Sie den neuen Token in der Erweiterung ein.',
+  'bridge.portLabel': 'Fester Bridge-Port (leer = zufälliger Port)',
+  'bridge.portHint': 'Ist der gewählte Port belegt, wird ein zufälliger Port verwendet.',
+  'bridge.savePort': 'Port speichern',
+  'bridge.portSaved': 'Port gespeichert.',
+  'bridge.portInvalid': 'Geben Sie einen Port zwischen 1024 und 65535 ein oder lassen Sie das Feld leer.',
+  'bridge.approvalsCount': 'Genehmigte Domains: {count}',
+  'bridge.clearApprovals': 'Domain-Genehmigungen widerrufen',
+  'bridge.approvalsCleared': 'Domain-Genehmigungen widerrufen.',
 
   'import.title': '2FA-Konten importieren (Google Authenticator QR / JSON / TXT)',
   'import.desc':
@@ -271,6 +418,55 @@ const fr: Dict = {
   'about.loading': 'Chargement du document…',
   'about.loadError': 'Impossible de charger le document.',
 
+  'backup.githubHistoryWarning':
+    'Chaque sauvegarde sur GitHub crée un nouveau commit et la version précédente du coffre reste dans l’historique du dépôt — elle peut toujours être ouverte avec l’ancien mot de passe maître. Après avoir changé le mot de passe, utilisez un nouveau dépôt privé ou supprimez l’ancien.',
+
+  'changePassword.title': 'Changer le mot de passe maître',
+  'changePassword.desc': 'Le coffre est rechiffré avec de nouvelles clés (nouveau DEK, sel et paire de clés ML-KEM).',
+  'changePassword.current': 'Mot de passe maître actuel',
+  'changePassword.new': 'Nouveau mot de passe maître',
+  'changePassword.confirm': 'Confirmer le nouveau mot de passe maître',
+  'changePassword.rulesLabel': 'Règles obligatoires d’un mot de passe maître fort',
+  'changePassword.ruleMet': 'respectée',
+  'changePassword.ruleUnmet': 'non respectée',
+  'changePassword.rule.length': 'Au moins 12 caractères',
+  'changePassword.rule.lowercase': 'Lettre minuscule (a–z)',
+  'changePassword.rule.uppercase': 'Lettre majuscule (A–Z)',
+  'changePassword.rule.digit': 'Chiffre (0–9)',
+  'changePassword.rule.special': 'Caractère spécial (p. ex. ? = * ! @ #)',
+  'changePassword.mismatch': 'Les mots de passe ne correspondent pas.',
+  'changePassword.submit': 'Changer le mot de passe',
+  'changePassword.busy': 'Changement du mot de passe…',
+  'changePassword.success': 'Mot de passe maître changé. Le coffre a été rechiffré avec de nouvelles clés.',
+  'changePassword.quickUnlockResealed': 'Le déverrouillage rapide a été mis à jour avec la nouvelle clé.',
+  'changePassword.quickUnlockDisabled':
+    'Le déverrouillage rapide n’a pas pu être mis à jour et a été désactivé. Réactivez-le dans les Paramètres après avoir vérifié le nouveau mot de passe.',
+  'changePassword.oldCopiesWarning':
+    'Les anciennes copies du coffre (dossier local, GitHub, WebDAV) restent ouvrables avec l’ancien mot de passe maître. Après le changement, envoyez une nouvelle sauvegarde et supprimez les anciennes copies ; sur GitHub, l’ancienne version reste dans l’historique du dépôt.',
+  'changePassword.error.CHANGE_PASSWORD_INVALID_CURRENT': 'Le mot de passe actuel est incorrect.',
+  'changePassword.error.CHANGE_PASSWORD_WEAK_NEW': 'Le nouveau mot de passe ne respecte pas toutes les règles d’un mot de passe maître fort.',
+  'changePassword.error.CHANGE_PASSWORD_LOCKED': 'Le coffre est verrouillé. Déverrouillez-le et réessayez.',
+  'changePassword.error.CHANGE_PASSWORD_FAILED': 'Le changement de mot de passe a échoué. Le coffre n’a pas été modifié.',
+
+  'bridge.confirmTitle': 'Confirmation d’accès au pont',
+  'bridge.confirmBody': 'La page {hostname} demande des identifiants depuis QPass. Autoriser l’envoi de ces entrées ?',
+  'bridge.confirmService': 'Entrée',
+  'bridge.confirmUsername': 'Nom d’utilisateur',
+  'bridge.confirmHint': 'Si vous ne reconnaissez pas cette demande, refusez-la.',
+  'bridge.confirmDeny': 'Refuser',
+  'bridge.confirmAllowOnce': 'Autoriser une fois',
+  'bridge.confirmAllowAlways': 'Toujours autoriser pour ce domaine',
+  'bridge.rotateToken': 'Renouveler le jeton',
+  'bridge.rotateDone': 'Jeton renouvelé. Saisissez le nouveau jeton dans l’extension.',
+  'bridge.portLabel': 'Port fixe du pont (vide = port aléatoire)',
+  'bridge.portHint': 'Si le port choisi est occupé, un port aléatoire est utilisé.',
+  'bridge.savePort': 'Enregistrer le port',
+  'bridge.portSaved': 'Port enregistré.',
+  'bridge.portInvalid': 'Saisissez un port entre 1024 et 65535 ou laissez vide.',
+  'bridge.approvalsCount': 'Domaines approuvés : {count}',
+  'bridge.clearApprovals': 'Révoquer les approbations de domaine',
+  'bridge.approvalsCleared': 'Approbations de domaine révoquées.',
+
   'import.title': 'Importer des comptes 2FA (Google Authenticator QR / JSON / TXT)',
   'import.desc':
     'Prend en charge l’export QR de Google Authenticator (image ou Ctrl+V), Aegis .json, 2FAS .2fas/.json ainsi que les fichiers texte ou JSON contenant des URI otpauth://. Le décodage est 100 % local.',
@@ -342,6 +538,55 @@ const it: Dict = {
   'about.language': 'Lingua dell\'applicazione',
   'about.loading': 'Caricamento del documento…',
   'about.loadError': 'Impossibile caricare il documento.',
+
+  'backup.githubHistoryWarning':
+    'Ogni backup su GitHub crea un nuovo commit e la versione precedente della cassaforte resta nella cronologia del repository — può ancora essere aperta con la vecchia password master. Dopo aver cambiato la password, usa un nuovo repository privato o elimina quello vecchio.',
+
+  'changePassword.title': 'Cambia password master',
+  'changePassword.desc': 'La cassaforte viene ricifrata con nuove chiavi (nuovo DEK, salt e coppia di chiavi ML-KEM).',
+  'changePassword.current': 'Password master attuale',
+  'changePassword.new': 'Nuova password master',
+  'changePassword.confirm': 'Conferma nuova password master',
+  'changePassword.rulesLabel': 'Regole obbligatorie per una password master forte',
+  'changePassword.ruleMet': 'soddisfatta',
+  'changePassword.ruleUnmet': 'non soddisfatta',
+  'changePassword.rule.length': 'Almeno 12 caratteri',
+  'changePassword.rule.lowercase': 'Lettera minuscola (a–z)',
+  'changePassword.rule.uppercase': 'Lettera maiuscola (A–Z)',
+  'changePassword.rule.digit': 'Cifra (0–9)',
+  'changePassword.rule.special': 'Carattere speciale (es. ? = * ! @ #)',
+  'changePassword.mismatch': 'Le password non coincidono.',
+  'changePassword.submit': 'Cambia password',
+  'changePassword.busy': 'Cambio password…',
+  'changePassword.success': 'Password master cambiata. La cassaforte è stata ricifrata con nuove chiavi.',
+  'changePassword.quickUnlockResealed': 'Lo sblocco rapido è stato aggiornato con la nuova chiave.',
+  'changePassword.quickUnlockDisabled':
+    'Lo sblocco rapido non può essere aggiornato ed è stato disabilitato. Riabilitalo nelle Impostazioni dopo aver verificato la nuova password.',
+  'changePassword.oldCopiesWarning':
+    'Le vecchie copie della cassaforte (cartella locale, GitHub, WebDAV) restano apribili con la vecchia password master. Dopo la modifica invia un nuovo backup ed elimina le vecchie copie; su GitHub la vecchia versione resta nella cronologia del repository.',
+  'changePassword.error.CHANGE_PASSWORD_INVALID_CURRENT': 'La password attuale non è corretta.',
+  'changePassword.error.CHANGE_PASSWORD_WEAK_NEW': 'La nuova password non soddisfa tutte le regole per una password master forte.',
+  'changePassword.error.CHANGE_PASSWORD_LOCKED': 'La cassaforte è bloccata. Sbloccala e riprova.',
+  'changePassword.error.CHANGE_PASSWORD_FAILED': 'Cambio password non riuscito. La cassaforte non è stata modificata.',
+
+  'bridge.confirmTitle': 'Conferma accesso al bridge',
+  'bridge.confirmBody': 'La pagina {hostname} richiede i dati di accesso da QPass. Consentire l’invio di queste voci?',
+  'bridge.confirmService': 'Voce',
+  'bridge.confirmUsername': 'Nome utente',
+  'bridge.confirmHint': 'Se non riconosci questa richiesta, rifiutala.',
+  'bridge.confirmDeny': 'Rifiuta',
+  'bridge.confirmAllowOnce': 'Consenti una volta',
+  'bridge.confirmAllowAlways': 'Consenti sempre per questo dominio',
+  'bridge.rotateToken': 'Ruota token',
+  'bridge.rotateDone': 'Token ruotato. Inserisci il nuovo token nell’estensione.',
+  'bridge.portLabel': 'Porta fissa del bridge (vuoto = porta casuale)',
+  'bridge.portHint': 'Se la porta scelta è occupata, viene usata una porta casuale.',
+  'bridge.savePort': 'Salva porta',
+  'bridge.portSaved': 'Porta salvata.',
+  'bridge.portInvalid': 'Inserisci una porta tra 1024 e 65535 o lascia vuoto.',
+  'bridge.approvalsCount': 'Domini approvati: {count}',
+  'bridge.clearApprovals': 'Revoca approvazioni domini',
+  'bridge.approvalsCleared': 'Approvazioni domini revocate.',
 
   'import.title': 'Importa account 2FA (Google Authenticator QR / JSON / TXT)',
   'import.desc':
@@ -449,6 +694,13 @@ export function translateErrorCode(lang: Lang, code: TotpImportErrorCode | strin
   const key = `error.${code}` as I18nKey;
   if (key in DICTS[lang]) return DICTS[lang][key];
   return DICTS[lang]['error.IMPORT_FAILED'];
+}
+
+/** Prevod stabilnog koda greške promjene lozinke; nepoznat kod → opća greška. */
+export function translateChangePasswordError(lang: Lang, code: string): string {
+  const key = `changePassword.error.${code}` as I18nKey;
+  if (key in DICTS[lang]) return DICTS[lang][key];
+  return DICTS[lang]['changePassword.error.CHANGE_PASSWORD_FAILED'];
 }
 
 export interface I18n {

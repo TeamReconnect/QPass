@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { BridgeConfirmDecision, BridgeConfirmRequest } from '../shared/ipc.js';
 import { LockScreen } from './components/LockScreen.js';
 import { VaultView } from './components/VaultView.js';
+import { BridgeConfirmModal } from './components/BridgeConfirmModal.js';
 import type { View } from './types.js';
 
 export type { View };
@@ -8,18 +10,37 @@ export type { View };
 export function App() {
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
   const [view, setView] = useState<View>('vault');
+  const [bridgeRequests, setBridgeRequests] = useState<BridgeConfirmRequest[]>([]);
 
   useEffect(() => {
     window.qvault.vaultState().then((r) => setUnlocked(r.ok ? r.data.unlocked : false));
     const off1 = window.qvault.onUnlocked(() => setUnlocked(true));
-    const off2 = window.qvault.onLocked(() => setUnlocked(false));
+    const off2 = window.qvault.onLocked(() => {
+      setUnlocked(false);
+      setBridgeRequests([]);
+    });
     const off3 = window.qvault.onAutoType(() => {
       setView('vault');
     });
-    return () => { off1(); off2(); off3(); };
+    const off4 = window.qvault.onBridgeConfirmRequest((req) => {
+      setBridgeRequests((queue) => [...queue, req]);
+    });
+    const off5 = window.qvault.onBridgeConfirmCancel((id) => {
+      setBridgeRequests((queue) => queue.filter((req) => req.id !== id));
+    });
+    return () => { off1(); off2(); off3(); off4(); off5(); };
   }, []);
 
   const handleUnlocked = useCallback(() => setUnlocked(true), []);
+  const handleLocked = useCallback(() => {
+    setUnlocked(false);
+    setBridgeRequests([]);
+  }, []);
+
+  async function decideBridgeRequest(id: string, decision: BridgeConfirmDecision): Promise<void> {
+    setBridgeRequests((queue) => queue.filter((req) => req.id !== id));
+    await window.qvault.bridgeConfirmResponse(id, decision);
+  }
 
   if (unlocked === null) return null;
 
@@ -27,5 +48,17 @@ export function App() {
     return <LockScreen onUnlocked={handleUnlocked} />;
   }
 
-  return <VaultView view={view} setView={setView} onLocked={() => setUnlocked(false)} />;
+  const currentRequest = bridgeRequests[0] ?? null;
+
+  return (
+    <>
+      <VaultView view={view} setView={setView} onLocked={handleLocked} />
+      {currentRequest && (
+        <BridgeConfirmModal
+          request={currentRequest}
+          onDecision={(decision) => void decideBridgeRequest(currentRequest.id, decision)}
+        />
+      )}
+    </>
+  );
 }

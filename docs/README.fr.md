@@ -108,8 +108,10 @@ QPass **n'a pas de synchronisation en arrière-plan**. Le transfert n'a lieu que
 Destinations disponibles :
 
 1. **Dossier local** — choisissez un dossier local synchronisé par un service tel que **Google Drive** ou **OneDrive**. Les noms de fichiers suivent le modèle `qpass-backup-AAAA-MM-JJ-HHmm.qpass` ; en cas de collision, un suffixe `-2`, `-3`, etc. est ajouté.
-2. **Dépôt GitHub privé** — nécessite le propriétaire du dépôt, son nom, le chemin du fichier et un **PAT fine-grained** disposant de l'autorisation d'écriture du contenu (`Contents: read and write`). Le jeton est envoyé en tant que `Authorization: Bearer …` à l'API GitHub Contents ; lors de la mise à jour d'un fichier existant, son SHA est récupéré automatiquement.
-3. **WebDAV** — nécessite une URL et, en option, un nom d'utilisateur et un mot de passe pour l'authentification Basic.
+2. **Dépôt GitHub privé** — utilisez un dépôt **privé** et un **PAT fine-grained limité à ce seul dépôt** avec l'autorisation `Contents: read and write` (évitez les jetons classiques à accès large). Nécessite le propriétaire du dépôt, son nom et le chemin du fichier. Le jeton est envoyé en tant que `Authorization: Bearer …` à l'API GitHub Contents ; lors de la mise à jour d'un fichier existant, son SHA est récupéré automatiquement. Chaque mise à jour crée un nouveau commit : les anciennes versions chiffrées du coffre restent donc dans l'historique du dépôt. Après un changement du mot de passe maître, considérez que les anciennes versions restent ouvrables avec l'ancien mot de passe — utilisez un nouveau dépôt ou nettoyez l'historique si cela compte.
+3. **WebDAV** — nécessite une **URL `https://`** (`http://` est refusé à la validation et avant l'envoi) et, en option, un nom d'utilisateur et un mot de passe pour l'authentification Basic.
+
+Restauration depuis une sauvegarde : copiez/téléchargez le fichier `qpass-backup-*.qpass` choisi (ou le fichier configuré) depuis la destination vers un emplacement local sûr, lancez QPass, choisissez *Déverrouiller le coffre* (sélectionnez le fichier `.qpass` existant) et saisissez le mot de passe maître valable lors de la création de cette sauvegarde. Conservez une copie du coffre actuel avant de restaurer ; les étapes détaillées pour Local, GitHub et WebDAV figurent dans [`HELP_FR.md`](../HELP_FR.md) section 6.
 
 Hors mode Portable, les secrets sont conservés dans un stockage chiffré Electron `safeStorage`. En mode Portable, ils ne sont valables que pour la session en cours. L'état du dernier envoi et la destination sont affichés dans l'interface, et les messages d'erreur ne contiennent jamais le jeton ni le mot de passe.
 
@@ -119,20 +121,21 @@ Le raccourci par défaut est **`Ctrl+Alt+A`** (style KeePass). Vous pouvez chois
 
 ### 🧩 Extension de navigateur
 
-Le code source de l'extension se trouve dans le répertoire [`browser-extension/`](../browser-extension) (Manifest V3, Chrome/Edge/Brave). Elle se charge en tant qu'*unpacked extension* depuis ce répertoire.
+Le code source de l'extension se trouve dans le répertoire [`browser-extension/`](../browser-extension) (Manifest V3, Chromium : Chrome/Edge/Brave). Elle se charge en tant qu'*unpacked extension* depuis ce répertoire. Firefox n'est pas pris en charge (le pont n'accepte que les origines `chrome-extension://`).
 
 Étapes de connexion :
 
-1. Lancez QPass et **déverrouillez le coffre** — le pont local démarre alors son serveur.
-2. Ouvrez **Paramètres → Extension de navigateur** et copiez le **port** et le **jeton**.
+1. Lancez QPass — le pont local démarre avec l'application ; le coffre doit être **déverrouillé** avant que le pont ne renvoie des données.
+2. Ouvrez **Paramètres → Extension de navigateur** et copiez le **port** et le **jeton**. Vous pouvez aussi y définir un port fixe (s'il est occupé, un port aléatoire est utilisé) et renouveler le jeton.
 3. Dans le popup de l'extension *QPass Bridge*, saisissez `127.0.0.1`, le port et le jeton.
 
 Modèle de sécurité du pont (`src/main/bridge.ts`) :
 
-- écoute exclusivement sur `127.0.0.1`, sur un port choisi aléatoirement ;
-- chaque requête doit porter l'en-tête `Authorization: Bearer <token>` (jeton de 32 octets généré par CSPRNG, stocké dans `userData/bridge-token` avec les droits `0600`) ;
-- CORS est restreint exclusivement aux origines `chrome-extension://` et `moz-extension://` ;
+- écoute exclusivement sur `127.0.0.1` (port aléatoire par défaut, port fixe en option) et n'accepte que l'en-tête exact `Host: 127.0.0.1:<port>` (protection contre le DNS rebinding) ;
+- chaque requête doit porter l'en-tête `Authorization: Bearer <token>` (jeton de 32 octets généré par CSPRNG, stocké dans `userData/bridge-token` avec les droits `0600`) ; le jeton peut être renouvelé dans les Paramètres et l'ancien jeton cesse immédiatement de fonctionner ;
+- CORS est restreint exclusivement aux origines `chrome-extension://` ;
 - seule la route `POST /match` est disponible pour récupérer le nom d'utilisateur et le mot de passe associés à un nom d'hôte ;
+- la première requête pour un domaine ayant des entrées correspondantes ouvre une boîte de confirmation dans QPass (*Autoriser une fois / Toujours autoriser pour ce domaine / Refuser*) ; les approbations « toujours » sont stockées dans `userData/qpass-bridge-approvals.json` et peuvent être révoquées dans les Paramètres ; les requêtes sans réponse expirent après 30 secondes ;
 - le coffre doit être déverrouillé ; le pont n'expose ni le mot de passe maître ni le DEK et ne propose aucune route d'écriture ni d'énumération de toutes les entrées.
 
 ### 📲 2FA TOTP et import groupé

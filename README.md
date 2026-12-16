@@ -108,8 +108,10 @@ QPass has **no background synchronization**. A transfer runs only when the user 
 Available destinations:
 
 1. **Local folder** — choose a local folder synced by a service such as **Google Drive** or **OneDrive**. File names follow the pattern `qpass-backup-YYYY-MM-DD-HHmm.qpass`; on collision, a `-2`, `-3`, … suffix is appended.
-2. **Private GitHub repository** — requires the repository owner, name, file path and a **fine-grained PAT** with `Contents: read and write` permission. The token is sent as `Authorization: Bearer …` to the GitHub Contents API; when updating an existing file, its SHA is fetched automatically.
-3. **WebDAV** — requires a URL and, optionally, a username and password for Basic authentication.
+2. **Private GitHub repository** — use a **private** repository and a **fine-grained PAT scoped to that single repository** with `Contents: read and write` permission (avoid classic tokens with broad access). Requires the repository owner, name and file path. The token is sent as `Authorization: Bearer …` to the GitHub Contents API; when updating an existing file, its SHA is fetched automatically. Each update creates a new commit, so older encrypted vault versions stay in the repository history: after you change the Master password, treat older versions as still openable with the old password — use a new repository or clean the history if that matters.
+3. **WebDAV** — requires an **`https://` URL** (`http://` is rejected by validation and before sending) and, optionally, a username and password for Basic authentication.
+
+Restoring from a backup: copy/download the chosen `qpass-backup-*.qpass` (or the configured file) from the destination to a safe local location, start QPass, choose *Unlock vault* (pick the existing `.qpass` file) and enter the Master password that was valid when that backup was created. Keep a copy of the current vault before restoring; see [`HELP.md`](./HELP.md) section 6 for step-by-step instructions for Local, GitHub and WebDAV.
 
 Outside Portable mode, secrets are kept in an Electron `safeStorage` encrypted store. In Portable mode they are valid for the current session only. The status of the last transfer and the destination are shown in the UI, and error messages never contain the token or password.
 
@@ -119,20 +121,21 @@ The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of th
 
 ### 🧩 Browser Extension
 
-The extension source is located in the [`browser-extension/`](./browser-extension) directory (Manifest V3, Chrome/Edge/Brave). Load it as an *unpacked extension* from that directory.
+The extension source is located in the [`browser-extension/`](./browser-extension) directory (Manifest V3, Chromium: Chrome/Edge/Brave). Load it as an *unpacked extension* from that directory. Firefox is not supported (the bridge accepts only `chrome-extension://` origins).
 
 Connection steps:
 
-1. Start QPass and **unlock the vault** — the local bridge then starts its server.
-2. Open **Settings → Browser Extension** and copy the **port** and **token**.
+1. Start QPass — the local bridge starts with the app; the vault must be **unlocked** before the bridge returns data.
+2. Open **Settings → Browser Extension** and copy the **port** and **token**. You can also set a fixed port here (if the chosen port is busy, a random port is used) and rotate the token.
 3. In the *QPass Bridge* extension popup, enter `127.0.0.1`, the port and the token.
 
 Security model of the bridge (`src/main/bridge.ts`):
 
-- listens exclusively on `127.0.0.1`, on a randomly chosen port;
-- every request must carry the header `Authorization: Bearer <token>` (a 32-byte CSPRNG-generated token stored in `userData/bridge-token` with `0600` permissions);
-- CORS is restricted exclusively to `chrome-extension://` and `moz-extension://` origins;
+- listens exclusively on `127.0.0.1` (random port by default, optional fixed port) and accepts only the exact `Host: 127.0.0.1:<port>` header (DNS rebinding protection);
+- every request must carry the header `Authorization: Bearer <token>` (a 32-byte CSPRNG-generated token stored in `userData/bridge-token` with `0600` permissions); the token can be rotated in Settings and the old token stops working immediately;
+- CORS is restricted exclusively to `chrome-extension://` origins;
 - the only route available is `POST /match`, returning the username and password for a hostname;
+- the first request for a domain that has matching entries opens a confirmation dialog in QPass (*Allow once / Always allow for this domain / Deny*); "always" approvals are stored in `userData/qpass-bridge-approvals.json` and can be revoked in Settings; unanswered requests expire after 30 seconds;
 - the vault must be unlocked; the bridge never exposes the Master password or DEK and has no write or entry-enumeration routes.
 
 ### 📲 2FA TOTP & Bulk Import

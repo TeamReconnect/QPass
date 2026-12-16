@@ -71,15 +71,29 @@ Remarque : les enregistrements HOTP (compteurs non basés sur le temps) ne sont 
 
 ## 5. Extension de navigateur (pont local)
 
-1. Déverrouillez le coffre, puis dans *Paramètres → Extension de navigateur* copiez le **port** et le **jeton**.
-2. Dans la fenêtre de l'extension *QPass Bridge*, saisissez `127.0.0.1`, le port et le jeton.
-3. Le pont écoute uniquement sur `127.0.0.1`, exige un jeton Bearer et n'autorise que les origines `chrome-extension://` / `moz-extension://`. Le jeton est une donnée locale de l'utilisateur — ne le partagez pas et ne l'envoyez nulle part.
+1. Lancez QPass (le pont démarre avec l'application) et **déverrouillez le coffre** — tant que le coffre est verrouillé, le pont ne renvoie aucune donnée.
+2. Dans *Paramètres → Extension de navigateur*, copiez le **port** et le **jeton** ; vous pouvez aussi y définir un port fixe (vide = aléatoire ; s'il est occupé, un port aléatoire est utilisé) et **renouveler le jeton** (l'ancien jeton cesse immédiatement de fonctionner).
+3. Dans la fenêtre de l'extension *QPass Bridge*, saisissez `127.0.0.1`, le port et le jeton. L'extension fonctionne dans les navigateurs Chromium (Chrome/Edge/Brave) ; Firefox n'est pas pris en charge.
+4. Le pont écoute uniquement sur `127.0.0.1`, n'accepte que l'en-tête exact `Host: 127.0.0.1:<port>`, exige un jeton Bearer et n'autorise que les origines `chrome-extension://`. Le jeton est une donnée locale de l'utilisateur — ne le partagez pas et ne l'envoyez nulle part.
+5. La première fois qu'un domaine avec des entrées correspondantes est demandé, QPass affiche une boîte de confirmation (*Autoriser une fois / Toujours autoriser pour ce domaine / Refuser*). Les requêtes sans réponse expirent après 30 secondes. Les domaines autorisés de façon permanente sont stockés dans `userData/qpass-bridge-approvals.json` et peuvent être révoqués dans *Paramètres → Extension de navigateur*.
 
 ## 6. Sauvegarde et mode Portable
 
 - La sauvegarde est **manuelle** : *Paramètres → Sauvegarde cloud manuelle*. Le fichier `.qpass` déjà chiffré est envoyé ; QPass ne possède aucun serveur et ne voit pas vos données.
+- **GitHub :** utilisez un dépôt **privé** et un **PAT fine-grained limité à ce seul dépôt** (`Contents: read and write`). Chaque sauvegarde met à jour le même fichier et crée un nouveau commit : les anciennes versions chiffrées restent donc dans l'historique du dépôt — après un changement du mot de passe maître, considérez que les anciennes versions restent ouvrables avec l'ancien mot de passe ; utilisez un nouveau dépôt ou nettoyez l'historique si nécessaire.
+- **WebDAV :** seules les URL **`https://`** sont acceptées ; `http://` est refusé car l'authentification Basic enverrait le mot de passe en clair.
 - Le PAT GitHub et le mot de passe WebDAV sont conservés protégés par le mécanisme du système d'exploitation (`safeStorage`) ; en mode Portable, ils restent uniquement en mémoire de session.
 - Mode Portable : placez `portable.flag` (ou un dossier `vault-data\`) à côté de l'exécutable. Tout est enregistré sur le support USB et la biométrie est désactivée afin qu'aucune clé ne reste sur l'ordinateur d'autrui.
+
+### Restauration depuis une sauvegarde
+
+Avant de restaurer, copiez le fichier de coffre actuel dans un endroit sûr. Ensuite :
+
+1. **Dossier local :** copiez le fichier `qpass-backup-AAAA-MM-JJ-HHmm.qpass` souhaité depuis le dossier de sauvegarde vers un emplacement local sûr (par ex. un nouveau dossier). Ignorez cette copie si vous voulez l'ouvrir sur place.
+2. **GitHub :** ouvrez le dépôt privé, allez au chemin de fichier configuré, ouvrez le fichier et utilisez *Download raw file* (ou *Raw* → Enregistrer sous) pour enregistrer le fichier `.qpass` localement. Pour une version plus ancienne, ouvrez *History* du fichier, choisissez le commit souhaité et téléchargez le fichier depuis celui-ci.
+3. **WebDAV :** téléchargez le fichier depuis l'URL WebDAV configurée avec votre client WebDAV ou votre navigateur et enregistrez-le localement.
+4. Lancez QPass, sur l'écran de verrouillage choisissez **Déverrouiller le coffre** (*Sélectionner un fichier .qpass existant*), sélectionnez le fichier `.qpass` restauré et saisissez le **mot de passe maître valable lors de la création de cette sauvegarde**.
+5. Vérifiez que les entrées sont présentes. Si vous avez restauré vers un autre chemin, créez éventuellement immédiatement une nouvelle sauvegarde du coffre restauré (les anciennes sauvegardes restent protégées par l'ancien mot de passe).
 
 ## 7. En cas de problème
 

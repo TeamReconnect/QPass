@@ -22,6 +22,7 @@ QPass je **offline-first, zero-knowledge** upravitelj lozinkama. Aplikacija ne p
 | Postavke aplikacije | Mapa `userData` (ili `vault-data` u Portable modu) | Jezik, sigurnosne opcije, ponašanje sučelja |
 | Konfiguracija Auto-Typea | `auto-type.json` u mapi `userData` | Prečac i ponašanje automatskog upisa |
 | Token lokalnog mosta | `userData/bridge-token` (prava `0600`) | Autentifikacija browser ekstenzije prema `127.0.0.1` |
+| Konfiguracija i odobrenja mosta | `userData/qpass-bridge.json`, `userData/qpass-bridge-approvals.json` | Fiksni port i domene kojima je korisnik trajno dopustio pristup |
 | Tajne za backup (GitHub PAT, WebDAV lozinka) | Šifrirani spremnik Electron `safeStorage`; u Portable modu samo memorija sesije | Pristup odabranom backup odredištu |
 | DEK i dekriptirani zapisi | Samo radna memorija procesa dok je sef otključan | Rad aplikacije; brišu se pri zaključavanju sefa |
 
@@ -39,7 +40,7 @@ Svi navedeni podaci pohranjuju se isključivo na vašem računalu odnosno na USB
 QPass koristi mrežu isključivo u sljedećim slučajevima:
 
 1. **Ručni Cloud Backup** — samo kada korisnik izričito klikne *Pošalji backup*. Šalje se već šifrirana `.qpass` datoteka na odredište koje odabere korisnik: lokalna sinkronizirana mapa (npr. Google Drive ili OneDrive), privatni GitHub repozitorij ili WebDAV poslužitelj. Na tim odredištima vrijede pravila privatnosti odgovarajućeg pružatelja usluge.
-2. **Lokalni most za browser ekstenziju** — sluša isključivo na `127.0.0.1` i prima zahtjeve samo od ekstenzija podrijetla `chrome-extension://` ili `moz-extension://` uz Bearer token. Promet ne napušta računalo.
+2. **Lokalni most za browser ekstenziju** — sluša isključivo na `127.0.0.1`, prihvaća samo točan `Host: 127.0.0.1:<port>`, prima zahtjeve samo od ekstenzija podrijetla `chrome-extension://` uz Bearer token i za novu domenu traži potvrdu u QPass prozoru. Promet ne napušta računalo.
 
 Nema pozadinske sinkronizacije, automatskog slanja podataka ni provjere ažurnosti putem vanjskih servisa.
 
@@ -85,7 +86,7 @@ QPass processes only the data required for its operation, stored locally on your
 
 - the encrypted vault file (`.qpass`) you choose when creating the vault;
 - application settings in the `userData` folder (or `vault-data` in Portable mode);
-- Auto-Type configuration (`auto-type.json`) and the local bridge token (`userData/bridge-token`, permissions `0600`);
+- Auto-Type configuration (`auto-type.json`), the local bridge token (`userData/bridge-token`, permissions `0600`), bridge configuration (`userData/qpass-bridge.json` — fixed port) and permanently approved bridge domains (`userData/qpass-bridge-approvals.json`);
 - backup credentials (GitHub PAT, WebDAV password), stored in the Electron `safeStorage` encrypted store — or in session memory only in Portable mode;
 - the DEK and decrypted records in process memory only while the vault is unlocked; they are wiped on lock.
 
@@ -98,7 +99,7 @@ No telemetry, analytics or crash reports. No user accounts, servers or cloud syn
 QPass uses the network only for:
 
 1. **Manual Cloud Backup** — only when the user explicitly clicks *Send backup*; the already-encrypted `.qpass` file is sent to a destination chosen by the user (local synced folder such as Google Drive or OneDrive, private GitHub repository or WebDAV server). The privacy policy of the respective provider applies at that destination.
-2. **Local bridge for the browser extension** — listens only on `127.0.0.1` and accepts requests only from `chrome-extension://` or `moz-extension://` origins with a Bearer token. Traffic never leaves the computer.
+2. **Local bridge for the browser extension** — listens only on `127.0.0.1`, accepts only the exact `Host: 127.0.0.1:<port>` header, accepts requests only from `chrome-extension://` origins with a Bearer token and asks for confirmation in the QPass window for a new domain. Traffic never leaves the computer.
 
 There is no background synchronization, automatic data transfer or update check against external services.
 

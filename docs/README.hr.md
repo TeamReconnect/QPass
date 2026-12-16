@@ -108,8 +108,10 @@ QPass **nema pozadinsku sinkronizaciju**. Prijenos se izvršava isključivo izri
 Dostupna odredišta:
 
 1. **Lokalna mapa** — odaberite lokalnu sinkroniziranu mapu servisa kao što su **Google Drive** ili **OneDrive**. Naziv datoteke oblika je `qpass-backup-GGGG-MM-DD-HHmm.qpass`; kod sudara dodaje se sufiks `-2`, `-3` itd.
-2. **Privatni GitHub repozitorij** — potrebni su vlasnik repozitorija, naziv, putanja datoteke i **fine-grained PAT** s pravom zapisa sadržaja (`Contents: read and write`). Token se šalje kao `Authorization: Bearer …` na GitHub Contents API; kod ažuriranja postojeće datoteke automatski se dohvaća njezin SHA.
-3. **WebDAV** — potrebni su URL i, opcionalno, korisničko ime i lozinka za Basic autentifikaciju.
+2. **Privatni GitHub repozitorij** — koristite **privatni** repozitorij i **fine-grained PAT ograničen na taj jedan repozitorij** s pravom `Contents: read and write` (izbjegavajte klasične tokene sa širokim pristupom). Potrebni su vlasnik repozitorija, naziv i putanja datoteke. Token se šalje kao `Authorization: Bearer …` na GitHub Contents API; kod ažuriranja postojeće datoteke automatski se dohvaća njezin SHA. Svako slanje stvara novi commit, pa starije šifrirane verzije sefa ostaju u povijesti repozitorija: nakon promjene Master lozinke smatrajte da se starije verzije još mogu otvoriti starom lozinkom — koristite novi repozitorij ili očistite povijest ako je to važno.
+3. **WebDAV** — potreban je **`https://` URL** (`http://` se odbija pri validaciji i prije slanja) i, opcionalno, korisničko ime i lozinka za Basic autentifikaciju.
+
+Vraćanje iz backupa: kopirajte/preuzmite odabranu `qpass-backup-*.qpass` (ili konfiguriranu datoteku) s odredišta na sigurnu lokalnu lokaciju, pokrenite QPass, odaberite *Otključaj sef* (odaberite postojeću `.qpass` datoteku) i unesite Master lozinku koja je vrijedila u trenutku stvaranja tog backupa. Prije vraćanja sačuvajte kopiju trenutnog sefa; korak-po-korak upute za Local, GitHub i WebDAV nalaze se u [`HELP_HR.md`](../HELP_HR.md) u poglavlju 6.
 
 Izvan Portable moda tajne se čuvaju putem Electron `safeStorage` šifriranog spremnika. U Portable modu vrijede samo za tekuću sesiju. Status zadnjeg slanja i odredište prikazuju se u sučelju, a poruke grešaka nikad ne sadrže token ni lozinku.
 
@@ -119,20 +121,21 @@ Zadani prečac je **`Ctrl+Alt+A`** (KeePass stil). Moguće je odabrati jednu od 
 
 ### 🧩 Browser ekstenzija
 
-Izvor ekstenzije nalazi se u direktoriju [`browser-extension/`](../browser-extension) (Manifest V3, Chrome/Edge/Brave). Učita se kao *unpacked extension* iz tog direktorija.
+Izvor ekstenzije nalazi se u direktoriju [`browser-extension/`](../browser-extension) (Manifest V3, Chromium: Chrome/Edge/Brave). Učita se kao *unpacked extension* iz tog direktorija. Firefox nije podržan (most prihvaća samo `chrome-extension://` izvore).
 
 Postupak povezivanja:
 
-1. Pokrenite QPass i **otključajte sef** — lokalni most tada pokreće poslužitelj.
-2. Otvorite **Postavke → Browser ekstenzija** i kopirajte **port** i **token**.
+1. Pokrenite QPass — lokalni most se pokreće s aplikacijom; sef mora biti **otključan** prije nego most vrati podatke.
+2. Otvorite **Postavke → Browser ekstenzija** i kopirajte **port** i **token**. Ondje možete postaviti i fiksni port (ako je zauzet, koristi se slučajan port) te rotirati token.
 3. U popupu ekstenzije *QPass Bridge* unesite `127.0.0.1`, port i token.
 
 Sigurnosni model mosta (`src/main/bridge.ts`):
 
-- sluša isključivo na `127.0.0.1`, na nasumično odabranom portu;
-- svaki zahtjev mora imati zaglavlje `Authorization: Bearer <token>` (token od 32 bajta generiran CSPRNG-om, pohranjen u `userData/bridge-token` s pravima `0600`);
-- CORS je ograničen isključivo na `chrome-extension://` i `moz-extension://` origine;
+- sluša isključivo na `127.0.0.1` (zadano slučajan port, opcionalno fiksni) i prihvaća samo točno zaglavlje `Host: 127.0.0.1:<port>` (zaštita od DNS rebindinga);
+- svaki zahtjev mora imati zaglavlje `Authorization: Bearer <token>` (token od 32 bajta generiran CSPRNG-om, pohranjen u `userData/bridge-token` s pravima `0600`); token se može rotirati u Postavkama i stari token odmah prestaje vrijediti;
+- CORS je ograničen isključivo na `chrome-extension://` izvore;
 - dostupna je samo ruta `POST /match` za dohvat korisničkog imena i lozinke po hostname-u;
+- prvi zahtjev za domenu koja ima odgovarajuće zapise otvara dijalog za potvrdu u QPassu (*Dopusti jednom / Uvijek dopusti za ovu domenu / Odbij*); trajna odobrenja spremaju se u `userData/qpass-bridge-approvals.json` i mogu se poništiti u Postavkama; neodgovoreni zahtjevi istječu nakon 30 sekundi;
 - sef mora biti otključan; most ne izlaže Master lozinku ni DEK i nema ruta za pisanje ni enumeraciju svih unosa.
 
 ### 📲 2FA TOTP i skupni uvoz

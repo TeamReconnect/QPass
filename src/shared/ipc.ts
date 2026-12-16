@@ -42,6 +42,12 @@ export const IPC = {
   appInfo: 'app:info',
   appDoc: 'app:doc',
   bridgeInfo: 'bridge:info',
+  bridgeRotateToken: 'bridge:rotate-token',
+  bridgeConfigure: 'bridge:configure',
+  bridgeClearApprovals: 'bridge:clear-approvals',
+  bridgeConfirmRequest: 'bridge:confirm-request',
+  bridgeConfirmCancel: 'bridge:confirm-cancel',
+  bridgeConfirmResponse: 'bridge:confirm-response',
 } as const;
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC];
@@ -56,6 +62,50 @@ export const VaultUnlockArgs = z.object({ filePath: z.string().min(1).max(4096),
 export const VaultChangePasswordArgs = z
   .object({ current: password, next: strongMasterPassword })
   .strict();
+
+/** Most za browser ekstenziju: konfiguracija fiksnog porta (null = slučajan port). */
+export const BridgeConfigureArgs = z
+  .object({ port: z.number().int().min(1024).max(65535).nullable() })
+  .strict();
+
+export const BRIDGE_CONFIRM_DECISIONS = ['allow-once', 'allow-always', 'deny'] as const;
+export type BridgeConfirmDecision = (typeof BRIDGE_CONFIRM_DECISIONS)[number];
+
+export const BridgeConfirmResponseArgs = z
+  .object({
+    id: z.string().min(1).max(128),
+    decision: z.enum(BRIDGE_CONFIRM_DECISIONS),
+  })
+  .strict();
+
+export interface BridgeConfirmEntry {
+  id: string;
+  title: string;
+  username: string;
+}
+
+export interface BridgeConfirmRequest {
+  id: string;
+  hostname: string;
+  entries: BridgeConfirmEntry[];
+}
+
+/** Ishod obrade spremnika za brzo otključavanje nakon uspješnog rekey-a (N12). */
+export type QuickUnlockRekeyResult = 'not-enabled' | 'resealed' | 'disabled';
+
+export interface VaultChangePasswordResult {
+  quickUnlock: QuickUnlockRekeyResult;
+}
+
+/** Stabilni kodovi grešaka za promjenu lozinke — nikad ne sadrže lozinku. */
+export const CHANGE_PASSWORD_ERRORS = {
+  invalidCurrent: 'CHANGE_PASSWORD_INVALID_CURRENT',
+  weakNew: 'CHANGE_PASSWORD_WEAK_NEW',
+  locked: 'CHANGE_PASSWORD_LOCKED',
+  failed: 'CHANGE_PASSWORD_FAILED',
+} as const;
+export type ChangePasswordErrorCode =
+  (typeof CHANGE_PASSWORD_ERRORS)[keyof typeof CHANGE_PASSWORD_ERRORS];
 
 export const EntryInputArgs = z
   .object({
@@ -111,14 +161,21 @@ const repoFilePath = z
   .refine((p) => !p.startsWith('/') && !p.split('/').includes('..') && !p.includes('\\'), {
     message: 'Putanja datoteke mora biti relativna unutar repozitorija.',
   });
-const httpUrl = z
+/** WebDAV URL mora koristiti https://; poruka je zajednička za IPC validaciju i slanje. */
+export const WEBDAV_URL_ERROR = 'WebDAV URL mora koristiti https:// (http:// nije dopušten).';
+export function isHttpsWebdavUrl(value: string): boolean {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+const httpsUrl = z
   .string()
   .trim()
   .url()
   .max(4096)
-  .refine((u) => u.startsWith('https://') || u.startsWith('http://'), {
-    message: 'Dopušteni su samo http:// i https:// URL-ovi.',
-  });
+  .refine(isHttpsWebdavUrl, { message: WEBDAV_URL_ERROR });
 
 export const BackupConfigureArgs = z
   .object({
@@ -126,7 +183,7 @@ export const BackupConfigureArgs = z
     githubOwner: githubName.optional(),
     githubRepo: githubName.optional(),
     githubPath: repoFilePath.optional(),
-    webdavUrl: httpUrl.optional(),
+    webdavUrl: httpsUrl.optional(),
     webdavUser: z.string().trim().max(512).optional(),
   })
   .strict()

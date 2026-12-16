@@ -71,15 +71,29 @@ Note: HOTP records (counter-based rather than time-based) are not supported and 
 
 ## 5. Browser extension (local bridge)
 
-1. Unlock the vault, then in *Settings → Browser extension* copy the **port** and **token**.
-2. In the *QPass Bridge* extension popup, enter `127.0.0.1`, the port and the token.
-3. The bridge listens only on `127.0.0.1`, requires a Bearer token and allows only `chrome-extension://` / `moz-extension://` origins. The token is a local user secret — do not share it or send it anywhere.
+1. Start QPass (the bridge starts with the app) and **unlock the vault** — while the vault is locked, the bridge returns no data.
+2. In *Settings → Browser extension* copy the **port** and **token**; there you can also set a fixed port (empty = random; if busy, a random port is used) and **rotate the token** (the old token stops working immediately).
+3. In the *QPass Bridge* extension popup, enter `127.0.0.1`, the port and the token. The extension works in Chromium browsers (Chrome/Edge/Brave); Firefox is not supported.
+4. The bridge listens only on `127.0.0.1`, accepts only the exact `Host: 127.0.0.1:<port>` header, requires a Bearer token and allows only `chrome-extension://` origins. The token is a local user secret — do not share it or send it anywhere.
+5. The first time a domain with matching entries is queried, QPass shows a confirmation dialog (*Allow once / Always allow for this domain / Deny*). Unanswered requests expire after 30 seconds. Domains you allowed permanently are stored in `userData/qpass-bridge-approvals.json` and can be revoked in *Settings → Browser extension*.
 
 ## 6. Backup and Portable mode
 
 - Backup is **manual**: *Settings → Manual Cloud Backup*. The already-encrypted `.qpass` file is sent; QPass has no server and does not see your data.
+- **GitHub:** use a **private** repository and a **fine-grained PAT scoped to that single repository** (`Contents: read and write`). Every backup updates the same file and creates a new commit, so older encrypted versions remain in the repository history — after changing the Master password, assume old versions can still be opened with the old password; use a fresh repository or clean the history if needed.
+- **WebDAV:** only **`https://`** URLs are accepted; `http://` is rejected because Basic authentication would send the password in clear text.
 - The GitHub PAT and WebDAV password are stored protected by the OS mechanism (`safeStorage`); in Portable mode they remain only in session memory.
 - Portable mode: place `portable.flag` (or a `vault-data\` folder) next to the executable. Everything is stored on the USB medium, and biometrics are disabled so that no key is left on someone else's computer.
+
+### Restoring from a backup
+
+Before restoring, copy the current vault file to a safe place. Then:
+
+1. **Local folder:** copy the desired `qpass-backup-YYYY-MM-DD-HHmm.qpass` file from the backup folder to a safe local location (e.g. a new folder). Skip this copy if you want to open it in place.
+2. **GitHub:** open the private repository, go to the configured file path, open the file and use *Download raw file* (or *Raw* → save as) to save the `.qpass` file locally. To restore an older version, open the file's *History*, pick the desired commit and download the file from there.
+3. **WebDAV:** download the file from the configured WebDAV URL with your WebDAV client or browser and save it locally.
+4. Start QPass, on the lock screen choose **Unlock vault** (*Pick an existing .qpass file*), select the restored `.qpass` file and enter the **Master password that was valid when that backup was created**.
+5. Verify that the entries are present. If you restored to a different path, optionally create a new backup from the restored vault (old backups remain protected by the old password).
 
 ## 7. If something does not work
 

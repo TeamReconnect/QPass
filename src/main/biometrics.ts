@@ -9,7 +9,7 @@
  *
  * U portable modu biometrija je UVIJEK onemogućena (bez traga na host računalu).
  */
-import { readFileSync, existsSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs';
+import { readFileSync, existsSync, unlinkSync, writeFileSync, chmodSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { safeStorage, systemPreferences } from 'electron';
 import { randomBytes } from './crypto/random.js';
@@ -62,18 +62,31 @@ export async function promptBiometric(): Promise<boolean> {
  */
 export function enableBiometric(userDataDir: string, dek: Uint8Array): boolean {
   if (!biometricsAllowed() || dek.byteLength !== KEY_LEN) return false;
+  const target = storePath(userDataDir);
+  const tmp = `${target}.${Buffer.from(randomBytes(6)).toString('hex')}.tmp`;
   try {
     const enc = safeStorage.encryptString(JSON.stringify({ v: STORE_VERSION, ct: Buffer.from(dek).toString('base64') }));
-    writeFileSync(storePath(userDataDir), enc, { mode: 0o600 });
+    writeFileSync(tmp, enc, { mode: 0o600 });
     try {
-      chmodSync(storePath(userDataDir), 0o600);
+      chmodSync(tmp, 0o600);
     } catch {
       /* Windows ne podržava chmod */
     }
+    renameSync(tmp, target);
     return true;
   } catch {
+    try {
+      if (existsSync(tmp)) unlinkSync(tmp);
+    } catch {
+      /* ignore */
+    }
     return false;
   }
+}
+
+/** Postoji li spremnik za brzo otključavanje na disku (bez čitanja sadržaja). */
+export function hasBiometricStore(userDataDir: string): boolean {
+  return existsSync(storePath(userDataDir));
 }
 
 /** Čita i dešifrira spremljeni DEK; vraća null ako nema spremljenog ključa. */

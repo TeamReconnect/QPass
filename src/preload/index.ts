@@ -14,7 +14,10 @@ import {
   type BackupDestination,
   type BackupSendRecord,
   type BackupStatus,
+  type BridgeConfirmDecision,
+  type BridgeConfirmRequest,
   type IpcResult,
+  type VaultChangePasswordResult,
   type VaultState,
 } from '../shared/ipc.js';
 import type { BridgeInfo } from '../main/bridge.js';
@@ -29,7 +32,7 @@ export interface QVaultApi {
   vaultPickSaveFile(): Promise<IpcResult<{ filePath: string | null }>>;
   /** Pretvara drop-anu File u stazu bez izlaganja File.path rendereru. */
   pathForFile(file: File): string;
-  vaultChangePassword(current: string, next: string): Promise<IpcResult<Record<string, never>>>;
+  vaultChangePassword(current: string, next: string): Promise<IpcResult<VaultChangePasswordResult>>;
   entryList(query?: string, category?: string): Promise<IpcResult<{ entries: unknown[]; categories: string[] }>>;
   entryAdd(entry: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;
   entryUpdate(id: string, patch: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;
@@ -58,6 +61,12 @@ export interface QVaultApi {
   appInfo(): Promise<IpcResult<AppInfo>>;
   appDoc(kind: AppDocKind, lang: AppDocLang): Promise<IpcResult<AppDoc>>;
   bridgeInfo(): Promise<IpcResult<BridgeInfo>>;
+  bridgeRotateToken(): Promise<IpcResult<BridgeInfo>>;
+  bridgeConfigure(port: number | null): Promise<IpcResult<BridgeInfo>>;
+  bridgeClearApprovals(): Promise<IpcResult<BridgeInfo>>;
+  bridgeConfirmResponse(id: string, decision: BridgeConfirmDecision): Promise<IpcResult<Record<string, never>>>;
+  onBridgeConfirmRequest(cb: (req: BridgeConfirmRequest) => void): () => void;
+  onBridgeConfirmCancel(cb: (id: string) => void): () => void;
   onLocked(cb: (reason: string) => void): () => void;
   onUnlocked(cb: () => void): () => void;
   onAutoType(cb: () => void): () => void;
@@ -121,6 +130,15 @@ contextBridge.exposeInMainWorld('qvault', {
   appInfo: () => invoke<AppInfo>(IPC.appInfo),
   appDoc: (kind: AppDocKind, lang: AppDocLang) => invoke<AppDoc>(IPC.appDoc, { kind, lang }),
   bridgeInfo: () => invoke<BridgeInfo>(IPC.bridgeInfo),
+  bridgeRotateToken: () => invoke<BridgeInfo>(IPC.bridgeRotateToken),
+  bridgeConfigure: (port: number | null) => invoke<BridgeInfo>(IPC.bridgeConfigure, { port }),
+  bridgeClearApprovals: () => invoke<BridgeInfo>(IPC.bridgeClearApprovals),
+  bridgeConfirmResponse: (id: string, decision: BridgeConfirmDecision) =>
+    invoke<Record<string, never>>(IPC.bridgeConfirmResponse, { id, decision }),
+  onBridgeConfirmRequest: (cb: (req: BridgeConfirmRequest) => void) =>
+    subscribe(IPC.bridgeConfirmRequest, cb as (...args: unknown[]) => void),
+  onBridgeConfirmCancel: (cb: (id: string) => void) =>
+    subscribe(IPC.bridgeConfirmCancel, cb as (...args: unknown[]) => void),
   onLocked: (cb: (reason: string) => void) => subscribe('vault:locked', cb as (...args: unknown[]) => void),
   onUnlocked: (cb: () => void) => subscribe('vault:unlocked', cb as (...args: unknown[]) => void),
   onAutoType: (cb: () => void) => subscribe('autotype:request', cb as (...args: unknown[]) => void),
