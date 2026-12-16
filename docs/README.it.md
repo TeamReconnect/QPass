@@ -150,8 +150,9 @@ QPass include un **autenticatore TOTP integrato**: i codici vengono generati da 
 
 ### 🛡️ Appunti e blocco automatico
 
-- La copia di nome utente, password o codice TOTP avvia la cancellazione automatica degli appunti dopo **20 secondi** (predefinito).
-- Il tempo di cancellazione è configurabile tra **10 e 120 secondi**; è disponibile anche la cancellazione manuale.
+- La copia di nome utente, password o codice TOTP avvia la cancellazione automatica degli appunti dopo **20 secondi** (predefinito). Gli appunti vengono svuotati solo se contengono ancora il valore copiato — il contenuto estraneo resta intatto. Il blocco della cassaforte cancella anch'esso il valore copiato se è ancora negli appunti.
+- Il tempo di cancellazione è configurabile tra **10 e 120 secondi**; il pulsante **Svuota appunti** nelle Impostazioni svuota subito gli appunti e annulla il timer.
+- Su Windows, QPass contrassegna il valore copiato come escluso dalla cronologia degli appunti (Win+V) e dal caricamento nel cloud, così Win+V non dovrebbe mostrarlo. **Limitazioni:** questo non vale per le voci già salvate in Win+V, non influisce sui gestori di appunti di terze parti e non si applica a macOS/Linux.
 - La cassaforte si blocca automaticamente dopo **5 minuti** di inattività e quando il sistema va in sospensione o blocca lo schermo.
 
 ---

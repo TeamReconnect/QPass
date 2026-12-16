@@ -61,7 +61,9 @@ Note: HOTP records (counter-based rather than time-based) are not supported and 
 ## 4. Passwords, clipboard and Auto-Type
 
 - Use the built-in password generator (default 24 characters, all character classes); use a separate password for each account.
-- A copied password, username or TOTP code is automatically cleared from the clipboard after 20 seconds (adjustable from 10–120 s in Settings).
+- A copied password, username or TOTP code is automatically cleared from the clipboard after 20 seconds (adjustable from 10–120 s in Settings). The clipboard is cleared only if it still holds the copied value (foreign content is left untouched); locking the vault also clears the copied value if it is still in the clipboard.
+- The **Clear clipboard** button in Settings clears the clipboard immediately and cancels the timer.
+- On Windows, a copied value is excluded from clipboard history (Win+V) and cloud clipboard upload. This does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux.
 - The global shortcut **`Ctrl+Alt+A`** (changeable in Settings) types the username → `Tab` → password into the active window; the final `Enter` is optional (*Press Enter automatically after password* in Settings, off by default).
 - Before typing, make sure the focus is on the right window. Auto-Type checks before every character (and before `Tab`/`Enter`) that the target window is still active (same window and process); if the focus changes, typing stops immediately without pressing `Enter`, and QPass shows a notification.
 - Auto-Type cannot type into elevated (administrator) windows — Windows UIPI blocks synthetic input there.

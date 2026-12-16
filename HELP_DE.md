@@ -61,7 +61,9 @@ Hinweis: HOTP-Einträge (zählerbasiert statt zeitbasiert) werden nicht unterst�
 ## 4. Passwörter, Zwischenablage und Auto-Type
 
 - Verwenden Sie den integrierten Passwortgenerator (standardmäßig 24 Zeichen, alle Zeichenklassen); verwenden Sie für jedes Konto ein eigenes Passwort.
-- Ein kopiertes Passwort, ein kopierter Benutzername oder TOTP-Code wird nach 20 Sekunden automatisch aus der Zwischenablage gelöscht (in den Einstellungen von 10–120 s einstellbar).
+- Ein kopiertes Passwort, ein kopierter Benutzername oder TOTP-Code wird nach 20 Sekunden automatisch aus der Zwischenablage gelöscht (in den Einstellungen von 10–120 s einstellbar). Die Zwischenablage wird nur geleert, wenn sie noch den kopierten Wert enthält (fremde Inhalte bleiben unberührt); das Sperren des Tresors löscht den kopierten Wert ebenfalls, sofern er noch in der Zwischenablage liegt.
+- Die Schaltfläche **Zwischenablage leeren** in den Einstellungen leert die Zwischenablage sofort und bricht den Timer ab.
+- Unter Windows wird ein kopierter Wert von der Zwischenablageverlaufsliste (Win+V) und vom Cloud-Upload ausgeschlossen. Das gilt nicht für bereits in Win+V gespeicherte Einträge, hat keine Auswirkung auf Zwischenablage-Manager von Drittanbietern und gilt nicht für macOS/Linux.
 - Der globale Kurzbefehl **`Ctrl+Alt+A`** (in den Einstellungen änderbar) tippt Benutzername → `Tab` → Passwort in das aktive Fenster; das abschließende `Enter` ist optional (*Nach dem Passwort automatisch Enter drücken* in den Einstellungen, standardmäßig aus).
 - Prüfen Sie vor dem Tippen, ob der Fokus auf dem richtigen Fenster liegt. Auto-Type prüft vor jedem Zeichen (sowie vor `Tab` und `Enter`), ob das Zielfenster noch aktiv ist (gleiches Fenster und gleicher Prozess); ändert sich der Fokus, wird die Eingabe sofort ohne `Enter` abgebrochen und QPass zeigt eine Benachrichtigung an.
 - Auto-Type kann nicht in erhöhte (Administrator-)Fenster tippen — Windows UIPI blockiert dort synthetische Eingaben.

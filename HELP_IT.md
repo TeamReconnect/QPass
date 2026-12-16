@@ -61,7 +61,9 @@ Nota: i record HOTP (contatori non basati sul tempo) non sono supportati e vengo
 ## 4. Password, appunti e Auto-Type
 
 - Usa il generatore di password integrato (24 caratteri per impostazione predefinita, tutte le classi di caratteri); una password distinta per ogni account.
-- La password, il nome utente o il codice TOTP copiati vengono cancellati automaticamente dagli appunti dopo 20 secondi (regolabile da 10 a 120 s nelle Impostazioni).
+- La password, il nome utente o il codice TOTP copiati vengono cancellati automaticamente dagli appunti dopo 20 secondi (regolabile da 10 a 120 s nelle Impostazioni). Gli appunti vengono svuotati solo se contengono ancora il valore copiato (il contenuto estraneo resta intatto); il blocco della cassaforte cancella anch'esso il valore copiato se è ancora negli appunti.
+- Il pulsante **Svuota appunti** nelle Impostazioni svuota subito gli appunti e annulla il timer.
+- Su Windows, un valore copiato è escluso dalla cronologia degli appunti (Win+V) e dal caricamento nel cloud. Questo non vale per le voci già salvate in Win+V, non influisce sui gestori di appunti di terze parti e non si applica a macOS/Linux.
 - La scorciatoia globale **`Ctrl+Alt+A`** (modificabile nelle Impostazioni) digita nome utente → `Tab` → password nella finestra attiva; l'`Invio` finale è facoltativo (*Premi Invio automaticamente dopo la password* nelle Impostazioni, disattivato per impostazione predefinita).
 - Prima di digitare, verifica che il focus sia sulla finestra corretta. Auto-Type controlla prima di ogni carattere (e prima di `Tab`/`Invio`) che la finestra di destinazione sia ancora attiva (stessa finestra e stesso processo); se il focus cambia, la digitazione si interrompe subito senza premere `Invio` e QPass mostra una notifica.
 - Auto-Type non può digitare nelle finestre elevate (amministratore) — UIPI di Windows blocca lì gli input sintetici.

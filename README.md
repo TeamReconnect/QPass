@@ -150,8 +150,9 @@ QPass includes a **built-in TOTP authenticator**: codes are generated from a sec
 
 ### 🛡️ Clipboard & Auto-Lock
 
-- Copying a username, password or TOTP code triggers automatic clipboard clearing after **20 seconds** (default).
-- The clearing time is configurable between **10 and 120 seconds**; a manual clear action is also available.
+- Copying a username, password or TOTP code triggers automatic clipboard clearing after **20 seconds** (default). The clipboard is cleared only if it still holds the copied value — foreign content is left untouched. Locking the vault also clears the copied value if it is still in the clipboard.
+- The clearing time is configurable between **10 and 120 seconds**; the **Clear clipboard** button in Settings clears the clipboard immediately and cancels the timer.
+- On Windows, QPass marks the copied value as excluded from clipboard history (Win+V) and cloud clipboard upload, so Win+V should not show it. **Limitations:** this does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux.
 - The vault locks automatically after **5 minutes** of inactivity and when the system goes to sleep or locks the screen.
 
 ---

@@ -8,7 +8,7 @@
  *  - lozinka se prima kao string samo jednom, pretvara u Uint8Array i nulira
  *  - DEK nikad ne napušta main proces
  */
-import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
 import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
@@ -23,6 +23,7 @@ import { generatePassword, DEFAULT_PASSWORD_OPTIONS } from './generator/password
 import { passwordToBytes, wipe } from './crypto/memory.js';
 import { enableBiometric, hasBiometricStore, isBiometricAvailable, promptBiometric, readBiometricDek, disableBiometric } from './biometrics.js';
 import { disableQuickUnlockIfPresent, resealQuickUnlockAfterRekey, type QuickUnlockStore } from './quick-unlock.js';
+import { ClipboardGuard, buildSensitiveClipboardItems } from './clipboard-guard.js';
 import { changePasswordErrorCode } from './change-password.js';
 import { backupSend, configureBackup, getBackupStatus, initBackup, saveBackupSecret } from './sync.js';
 import {
@@ -64,6 +65,19 @@ import {
 
 let portable = { enabled: false, dir: null as string | null };
 const vault = new VaultSession();
+/** Sadržajno svjesno brisanje međuspremnika (N6); timer ne dira sef. */
+const clipboardGuard = new ClipboardGuard({
+  backend: {
+    writeText: (text) => clipboard.writeText(text),
+    writeSensitive: (text) => clipboard.write([new ClipboardItem(buildSensitiveClipboardItems(text))]),
+    readText: () => clipboard.readText(),
+    clear: () => clipboard.clear(),
+  },
+});
+// Zaključavanje (ručno, idle, sleep, quit): otkaži timer i briši kopirani sadržaj.
+vault.on('locked', () => {
+  void clipboardGuard.onVaultLock();
+});
 
 /**
  * Whitelist datoteka dokumentacije — jedini način da renderer dobije HELP/EULA.
@@ -86,7 +100,6 @@ const APP_DOC_FILES: Record<AppDocKind, Record<AppDocLang, string>> = {
   },
 };
 let win: BrowserWindow | null = null;
-let clipboardTimer: NodeJS.Timeout | null = null;
 let lastError: string | null = null;
 let autoTypeConfig: AutoTypeConfig = { ...DEFAULT_AUTO_TYPE_CONFIG };
 /** Prečac koji je registrirala ova aplikacija (null = nijedan). */
@@ -161,19 +174,6 @@ function createWindow(): void {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   void win.loadURL(rendererUrl());
-}
-
-// ---------- Clipboard auto-clear (15–30 s, po postavkama) ----------
-function scheduleClipboardClear(): void {
-  if (clipboardTimer) clearTimeout(clipboardTimer);
-  const seconds = vault.isUnlocked ? vault.read((d) => d.settings.clipboardClearSeconds) : 20;
-  clipboardTimer = setTimeout(() => {
-    clipboardTimer = null;
-    void Promise.resolve(clipboard.readText()).then((text) => {
-      if (typeof text === 'string' && text.length > 0) clipboard.clear();
-    });
-  }, seconds * 1000);
-  clipboardTimer.unref();
 }
 
 // ---------- Zaključavanje na sleep/lock ----------
@@ -359,22 +359,19 @@ function registerIpc(): void {
   );
 
   ipcMain.handle(IPC.clipboardCopy, (_e, args) =>
-    wrap(() => {
+    wrap(async () => {
       const a = parse(z.object({ id: z.string().uuid(), field: z.enum(['password', 'username', 'totp']) }).strict(), args);
-      const value = vault.read((d) => {
+      const { value, seconds } = vault.read((d) => {
         const e = d.entries.find((x) => x.id === a.id);
         if (!e) throw new VaultLockedError();
-        if (a.field === 'password') return e.password;
-        if (a.field === 'username') return e.username;
-        return e.totpSecret ?? '';
+        const v = a.field === 'password' ? e.password : a.field === 'username' ? e.username : (e.totpSecret ?? '');
+        return { value: v, seconds: d.settings.clipboardClearSeconds };
       });
-      clipboard.writeText(value);
-      scheduleClipboardClear();
-      return { clearedIn: vault.read((d) => d.settings.clipboardClearSeconds) };
+      return clipboardGuard.copy(value, seconds);
     }),
   );
 
-  ipcMain.handle(IPC.clipboardClear, () => wrap(() => { clipboard.clear(); return {}; }));
+  ipcMain.handle(IPC.clipboardClear, () => wrap(() => { clipboardGuard.clearManual(); return {}; }));
 
   ipcMain.handle(IPC.generatePassword, (_e, args) =>
     wrap(() => {

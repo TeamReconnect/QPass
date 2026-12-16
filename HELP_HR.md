@@ -61,7 +61,9 @@ Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i 
 ## 4. Lozinke, međuspremnik i Auto-Type
 
 - Koristite ugrađeni generator lozinki (zadano 24 znaka, sve klase znakova); za svaki račun posebna lozinka.
-- Kopirana lozinka, korisničko ime ili TOTP kod automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 s u Postavkama).
+- Kopirana lozinka, korisničko ime ili TOTP kod automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 s u Postavkama). Međuspremnik se briše samo ako u njemu još uvijek stoji kopirana vrijednost (tuđi sadržaj ostaje netaknut); zaključavanje sefa također briše kopiranu vrijednost ako je još u međuspremniku.
+- Gumb **Očisti međuspremnik** u Postavkama odmah briše međuspremnik i otkazuje timer.
+- Na Windowsu kopirani unos ne ulazi u povijest međuspremnika (Win+V) ni u slanje u oblak. To ne vrijedi za stavke već spremljene u Win+V, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux.
 - Globalni prečac **`Ctrl+Alt+A`** (promjenjiv u Postavkama) tipka korisničko ime → `Tab` → lozinku u aktivnom prozoru; završni `Enter` je opcionalan (*Automatski pritisni Enter nakon lozinke* u Postavkama, zadano isključeno).
 - Prije tipkanja provjerite je li fokus na pravom prozoru. Auto-Type prije svakog znaka (te prije `Tab` i `Enter`) provjerava je li ciljni prozor još aktivan (isti identitet prozora i procesa); ako se fokus promijeni, unos se odmah prekida bez pritiska na `Enter` i QPass prikaže obavijest.
 - Auto-Type ne može tipkati u povišene (administratorske) prozore — Windows UIPI blokira sintetski unos u njima.

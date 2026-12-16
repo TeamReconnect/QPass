@@ -150,8 +150,9 @@ QPass ima **ugrađeni TOTP autentifikator**: kodovi se generiraju iz tajnog klju
 
 ### 🛡️ Međuspremnik i zaključavanje
 
-- Kopiranje korisničkog imena, lozinke ili TOTP koda pokreće automatsko čišćenje međuspremnika nakon **20 sekundi** (zadano).
-- Vrijeme čišćenja moguće je postaviti u rasponu **10–120 sekundi**; dostupna je i ručna naredba čišćenja.
+- Kopiranje korisničkog imena, lozinke ili TOTP koda pokreće automatsko čišćenje međuspremnika nakon **20 sekundi** (zadano). Međuspremnik se briše samo ako u njemu još uvijek stoji kopirana vrijednost — tuđi sadržaj ostaje netaknut. Zaključavanje sefa također briše kopiranu vrijednost ako je još u međuspremniku.
+- Vrijeme čišćenja moguće je postaviti u rasponu **10–120 sekundi**; gumb **Očisti međuspremnik** u Postavkama odmah briše međuspremnik i otkazuje timer.
+- Na Windowsu QPass kopirani unos označava kao izuzet od povijesti međuspremnika (Win+V) i slanja u oblak, pa ga Win+V ne bi trebao prikazati. **Ograničenja:** to ne vrijedi za stavke već spremljene u Win+V, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux.
 - Sef se automatski zaključava nakon **5 minuta** neaktivnosti i pri prelasku sustava u stanje mirovanja ili zaključavanja zaslona.
 
 ---

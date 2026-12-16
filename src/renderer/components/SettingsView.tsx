@@ -85,6 +85,7 @@ export function SettingsView({ categories, onChanged }: Props) {
   const [autoType, setAutoType] = useState<AutoTypeSettings | null>(null);
   const [shortcutDraft, setShortcutDraft] = useState('');
   const [saved, setSaved] = useState<string | null>(null);
+  const [clipboardMsg, setClipboardMsg] = useState<string | null>(null);
 
   // --- Promjena master lozinke (N12) ---
   const [pwCurrent, setPwCurrent] = useState('');
@@ -235,6 +236,13 @@ export function SettingsView({ categories, onChanged }: Props) {
     const r = await window.qvault.settingsUpdate(patch);
     setSaved(r.ok ? 'Spremljeno.' : r.error);
     setTimeout(() => setSaved(null), 2000);
+  }
+
+  // N4/N6: ručno brisanje međuspremnika (otkazuje timer u main procesu).
+  async function clearClipboard(): Promise<void> {
+    const r = await window.qvault.clipboardClear();
+    setClipboardMsg(r.ok ? t('clipboard.cleared') : r.error);
+    setTimeout(() => setClipboardMsg(null), 2500);
   }
 
   async function addCategory() {
@@ -500,6 +508,12 @@ export function SettingsView({ categories, onChanged }: Props) {
             onChange={(e) => saveSettings({ clipboardClearSeconds: Number(e.target.value) })}
           />
         </label>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <button type="button" className="btn small" onClick={() => void clearClipboard()}>
+            {t('clipboard.clearManual')}
+          </button>
+          {clipboardMsg && <span className="meta">{clipboardMsg}</span>}
+        </div>
         <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <input type="checkbox" checked={s.lockOnSystemSleep} onChange={(e) => saveSettings({ lockOnSystemSleep: e.target.checked })} style={{ width: 16 }} />
           Zaključaj na sleep / zaključavanje ekrana

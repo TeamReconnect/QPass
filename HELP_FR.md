@@ -61,7 +61,9 @@ Remarque : les enregistrements HOTP (compteurs non basés sur le temps) ne sont 
 ## 4. Mots de passe, presse-papiers et Auto-Type
 
 - Utilisez le générateur de mots de passe intégré (24 caractères par défaut, toutes les classes de caractères) ; un mot de passe distinct pour chaque compte.
-- Un mot de passe, un nom d'utilisateur ou un code TOTP copié est automatiquement effacé du presse-papiers après 20 secondes (réglable de 10 à 120 s dans les Paramètres).
+- Un mot de passe, un nom d'utilisateur ou un code TOTP copié est automatiquement effacé du presse-papiers après 20 secondes (réglable de 10 à 120 s dans les Paramètres). Le presse-papiers n'est effacé que s'il contient encore la valeur copiée (le contenu étranger reste intact) ; le verrouillage du coffre efface aussi la valeur copiée si elle est encore dans le presse-papiers.
+- Le bouton **Effacer le presse-papiers** dans les Paramètres efface immédiatement le presse-papiers et annule le minuteur.
+- Sous Windows, une valeur copiée est exclue de l'historique du presse-papiers (Win+V) et de l'envoi vers le cloud. Cela ne couvre pas les entrées déjà enregistrées dans Win+V, n'affecte pas les gestionnaires de presse-papiers tiers et ne s'applique pas à macOS/Linux.
 - Le raccourci global **`Ctrl+Alt+A`** (modifiable dans les Paramètres) saisit le nom d'utilisateur → `Tab` → le mot de passe dans la fenêtre active ; le `Entrée` final est facultatif (*Appuyer automatiquement sur Entrée après le mot de passe* dans les Paramètres, désactivé par défaut).
 - Avant la saisie, vérifiez que le focus se trouve sur la bonne fenêtre. Auto-Type vérifie avant chaque caractère (et avant `Tab`/`Entrée`) que la fenêtre cible est toujours active (même fenêtre et même processus) ; si le focus change, la saisie s'arrête immédiatement sans appuyer sur `Entrée` et QPass affiche une notification.
 - Auto-Type ne peut pas saisir dans les fenêtres élevées (administrateur) — UIPI de Windows y bloque les entrées synthétiques.

@@ -150,8 +150,9 @@ QPass intègre un **authentificateur TOTP natif** : les codes sont générés à
 
 ### 🛡️ Presse-papiers et verrouillage automatique
 
-- La copie d'un nom d'utilisateur, d'un mot de passe ou d'un code TOTP déclenche l'effacement automatique du presse-papiers après **20 secondes** (valeur par défaut).
-- Le délai d'effacement est configurable entre **10 et 120 secondes** ; un effacement manuel est également disponible.
+- La copie d'un nom d'utilisateur, d'un mot de passe ou d'un code TOTP déclenche l'effacement automatique du presse-papiers après **20 secondes** (valeur par défaut). Le presse-papiers n'est effacé que s'il contient encore la valeur copiée — le contenu étranger reste intact. Le verrouillage du coffre efface aussi la valeur copiée si elle est encore dans le presse-papiers.
+- Le délai d'effacement est configurable entre **10 et 120 secondes** ; le bouton **Effacer le presse-papiers** dans les Paramètres efface immédiatement le presse-papiers et annule le minuteur.
+- Sous Windows, QPass marque la valeur copiée comme exclue de l'historique du presse-papiers (Win+V) et de l'envoi vers le cloud, afin que Win+V ne l'affiche pas. **Limites :** cela ne couvre pas les entrées déjà enregistrées dans Win+V, n'affecte pas les gestionnaires de presse-papiers tiers et ne s'applique pas à macOS/Linux.
 - Le coffre se verrouille automatiquement après **5 minutes** d'inactivité ainsi que lors de la mise en veille ou du verrouillage de l'écran.
 
 ---

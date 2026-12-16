@@ -103,6 +103,8 @@ const hr = {
   'changePassword.error.CHANGE_PASSWORD_LOCKED': 'Sef je zaključan. Otključajte sef i pokušajte ponovno.',
   'changePassword.error.CHANGE_PASSWORD_FAILED': 'Promjena lozinke nije uspjela. Sef nije promijenjen.',
 
+  'clipboard.clearManual': 'Očisti međuspremnik',
+  'clipboard.cleared': 'Međuspremnik je obrisan.',
   'bridge.confirmTitle': 'Potvrda pristupa mostu',
   'bridge.confirmBody': 'Stranica {hostname} traži podatke za prijavu iz QPassa. Dopustiti slanje ovih zapisa?',
   'bridge.confirmService': 'Zapis',
@@ -248,6 +250,8 @@ const en: Dict = {
   'changePassword.error.CHANGE_PASSWORD_LOCKED': 'The vault is locked. Unlock the vault and try again.',
   'changePassword.error.CHANGE_PASSWORD_FAILED': 'Password change failed. The vault has not been changed.',
 
+  'clipboard.clearManual': 'Clear clipboard',
+  'clipboard.cleared': 'Clipboard cleared.',
   'bridge.confirmTitle': 'Bridge access confirmation',
   'bridge.confirmBody': 'The page {hostname} is requesting login data from QPass. Allow sending these entries?',
   'bridge.confirmService': 'Entry',
@@ -390,6 +394,8 @@ const de: Dict = {
   'changePassword.error.CHANGE_PASSWORD_LOCKED': 'Der Tresor ist gesperrt. Entsperren Sie den Tresor und versuchen Sie es erneut.',
   'changePassword.error.CHANGE_PASSWORD_FAILED': 'Die Passwortänderung ist fehlgeschlagen. Der Tresor wurde nicht geändert.',
 
+  'clipboard.clearManual': 'Zwischenablage leeren',
+  'clipboard.cleared': 'Zwischenablage geleert.',
   'bridge.confirmTitle': 'Bestätigung des Bridge-Zugriffs',
   'bridge.confirmBody': 'Die Seite {hostname} fordert Anmeldedaten aus QPass an. Das Senden dieser Einträge erlauben?',
   'bridge.confirmService': 'Eintrag',
@@ -532,6 +538,8 @@ const fr: Dict = {
   'changePassword.error.CHANGE_PASSWORD_LOCKED': 'Le coffre est verrouillé. Déverrouillez-le et réessayez.',
   'changePassword.error.CHANGE_PASSWORD_FAILED': 'Le changement de mot de passe a échoué. Le coffre n’a pas été modifié.',
 
+  'clipboard.clearManual': 'Effacer le presse-papiers',
+  'clipboard.cleared': 'Presse-papiers effacé.',
   'bridge.confirmTitle': 'Confirmation d’accès au pont',
   'bridge.confirmBody': 'La page {hostname} demande des identifiants depuis QPass. Autoriser l’envoi de ces entrées ?',
   'bridge.confirmService': 'Entrée',
@@ -674,6 +682,8 @@ const it: Dict = {
   'changePassword.error.CHANGE_PASSWORD_LOCKED': 'La cassaforte è bloccata. Sbloccala e riprova.',
   'changePassword.error.CHANGE_PASSWORD_FAILED': 'Cambio password non riuscito. La cassaforte non è stata modificata.',
 
+  'clipboard.clearManual': 'Svuota appunti',
+  'clipboard.cleared': 'Appunti svuotati.',
   'bridge.confirmTitle': 'Conferma accesso al bridge',
   'bridge.confirmBody': 'La pagina {hostname} richiede i dati di accesso da QPass. Consentire l’invio di queste voci?',
   'bridge.confirmService': 'Voce',

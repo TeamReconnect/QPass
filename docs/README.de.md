@@ -150,8 +150,9 @@ QPass enthält einen **integrierten TOTP-Authentifikator**: Codes werden aus ein
 
 ### 🛡️ Zwischenablage & automatische Sperre
 
-- Das Kopieren von Benutzername, Passwort oder TOTP-Code startet die automatische Leerung der Zwischenablage nach **20 Sekunden** (Standard).
-- Die Leerungszeit ist zwischen **10 und 120 Sekunden** einstellbar; eine manuelle Leerung ist ebenfalls verfügbar.
+- Das Kopieren von Benutzername, Passwort oder TOTP-Code startet die automatische Leerung der Zwischenablage nach **20 Sekunden** (Standard). Die Zwischenablage wird nur geleert, wenn sie noch den kopierten Wert enthält — fremde Inhalte bleiben unberührt. Das Sperren des Tresors löscht den kopierten Wert ebenfalls, sofern er noch in der Zwischenablage liegt.
+- Die Leerungszeit ist zwischen **10 und 120 Sekunden** einstellbar; die Schaltfläche **Zwischenablage leeren** in den Einstellungen leert die Zwischenablage sofort und bricht den Timer ab.
+- Unter Windows markiert QPass den kopierten Wert als von der Zwischenablageverlaufsliste (Win+V) und vom Cloud-Upload ausgeschlossen, sodass Win+V ihn nicht anzeigen sollte. **Einschränkungen:** Das gilt nicht für bereits in Win+V gespeicherte Einträge, hat keine Auswirkung auf Zwischenablage-Manager von Drittanbietern und gilt nicht für macOS/Linux.
 - Der Tresor sperrt sich automatisch nach **5 Minuten** Inaktivität sowie beim Ruhezustand oder Sperren des Bildschirms.
 
 ---
