@@ -22,7 +22,7 @@
 
 ---
 
-QPass ist eine Desktop-Anwendung zur lokalen Speicherung und Verwaltung von Passwörtern, TOTP-Codes und zugehörigen Einträgen auf Ihrem Gerät. Der Tresor wird auf dem Rechner des Benutzers mit einem hybriden Post-Quanten-Stack verschlüsselt — ML-KEM-768, speicherhartem Argon2id und authentifiziertem XChaCha20-Poly1305 — wobei der `RECDAT`-Dateikopf über zusätzliche authentifizierte Daten (AAD) gebunden wird.
+QPass ist eine Desktop-Anwendung zur lokalen Speicherung und Verwaltung von Passwörtern, TOTP-Geheimnissen und zugehörigen Einträgen auf Ihrem Gerät. Der Tresor wird auf dem Rechner des Benutzers mit einem hybriden Post-Quanten-Stack verschlüsselt — ML-KEM-768, speicherhartem Argon2id und authentifiziertem XChaCha20-Poly1305 — wobei der `RECDAT`-Dateikopf über zusätzliche authentifizierte Daten (AAD) gebunden wird.
 
 ## Inhalt
 
@@ -138,19 +138,19 @@ Sicherheitsmodell der Bridge (`src/main/bridge.ts`):
 - die erste Anfrage für eine Domain mit passenden Einträgen öffnet einen Bestätigungsdialog in QPass (*Einmal erlauben / Für diese Domain immer erlauben / Ablehnen*); dauerhafte Genehmigungen werden in `userData/qpass-bridge-approvals.json` gespeichert und können in den Einstellungen widerrufen werden; unbeantwortete Anfragen laufen nach 30 Sekunden ab;
 - der Tresor muss entsperrt sein; die Bridge legt weder das Master-Passwort noch den DEK offen und bietet keine Schreib- oder Aufzählungsrouten für alle Einträge.
 
-### 📲 2FA-TOTP & Massenimport
+### 📲 2FA-TOTP-Geheimnisse & Massenimport
 
-QPass enthält einen **integrierten TOTP-Authentifikator**: Codes werden aus einem im verschlüsselten Tresor gespeicherten Geheimnis erzeugt, mit einem Klick kopiert und funktionieren vollständig offline.
+QPass **speichert und importiert TOTP-Geheimnisse** im verschlüsselten Tresor zur Verwendung mit einem externen Authentifikator. Es **erzeugt keine** TOTP-Codes und hat keinen integrierten Authentifikator. Ein gespeichertes Geheimnis wird nur beim Bearbeiten eines Eintrags angezeigt und niemals in die Zwischenablage kopiert.
 
 - **Einzelner QR-Code** (im Eintragsformular): Wählen Sie **QR-Bild laden** (`.png`, `.jpg`, `.webp`) oder **QR einfügen (Ctrl+V)** — erfassen Sie z. B. den QR-Code mit `Win+Shift+S` auf dem Bildschirm und fügen Sie ihn direkt in QPass ein; die Aufnahme bleibt nur in der Zwischenablage und muss nicht auf der Festplatte gespeichert werden.
 - **Massenimport** (*Einstellungen → 2FA-Konten importieren*): unterstützt Exporte aus Google Authenticator (`otpauth-migration://`-QR-Codes), **Aegis Authenticator** (unverschlüsselte `.json`), **2FAS** (`.2fas` / `.json`) sowie JSON-/TXT-Listen von `otpauth://totp/...`-URIs.
 - Die gesamte Dekodierung erfolgt lokal im Speicher — Bilder und geheime Schlüssel verlassen den Computer nicht und werden nicht in Logs geschrieben. HOTP-Einträge (zählerbasiert) werden nicht unterstützt und beim Import übersprungen.
 
-> **Sicherheitstipp:** Für besonders kritische Konten (primäre E-Mail, Online-Banking, Administratorkonten) sollten Sie den zweiten Faktor getrennt von den Passwörtern aufbewahren — z. B. in einem separaten Authentifikator auf dem Smartphone oder auf einem FIDO2/WebAuthn-Hardwareschlüssel —, damit ein kompromittierter Tresor oder ein entsperrter Computer nicht beide Faktoren auf einmal preisgibt. Für alltägliche Konten ist das integrierte TOTP in der Regel die praktischste Wahl.
+> **Sicherheitstipp:** Für besonders kritische Konten (primäre E-Mail, Online-Banking, Administratorkonten) sollten Sie den zweiten Faktor getrennt von den Passwörtern aufbewahren — z. B. in einem separaten Authentifikator auf dem Smartphone oder auf einem FIDO2/WebAuthn-Hardwareschlüssel —, damit ein kompromittierter Tresor oder ein entsperrter Computer nicht beide Faktoren auf einmal preisgibt. QPass kann das TOTP-Geheimnis im verschlüsselten Tresor speichern, die Codes erzeugt jedoch der externe Authentifikator.
 
 ### 🛡️ Zwischenablage & automatische Sperre
 
-- Das Kopieren von Benutzername, Passwort oder TOTP-Code startet die automatische Leerung der Zwischenablage nach **20 Sekunden** (Standard). Die Zwischenablage wird nur geleert, wenn sie noch den kopierten Wert enthält — fremde Inhalte bleiben unberührt. Das Sperren des Tresors löscht den kopierten Wert ebenfalls, sofern er noch in der Zwischenablage liegt.
+- Das Kopieren von Benutzername oder Passwort startet die automatische Leerung der Zwischenablage nach **20 Sekunden** (Standard). Die Zwischenablage wird nur geleert, wenn sie noch den kopierten Wert enthält — fremde Inhalte bleiben unberührt. Das Sperren des Tresors löscht den kopierten Wert ebenfalls, sofern er noch in der Zwischenablage liegt. TOTP-Geheimnisse werden niemals in die Zwischenablage kopiert.
 - Die Leerungszeit ist zwischen **10 und 120 Sekunden** einstellbar; die Schaltfläche **Zwischenablage leeren** in den Einstellungen leert die Zwischenablage sofort und bricht den Timer ab.
 - Unter Windows markiert QPass den kopierten Wert als von der Zwischenablageverlaufsliste (Win+V) und vom Cloud-Upload ausgeschlossen, sodass Win+V ihn nicht anzeigen sollte. **Einschränkungen:** Das gilt nicht für bereits in Win+V gespeicherte Einträge, hat keine Auswirkung auf Zwischenablage-Manager von Drittanbietern und gilt nicht für macOS/Linux.
 - Der Tresor sperrt sich automatisch nach **5 Minuten** Inaktivität sowie beim Ruhezustand oder Sperren des Bildschirms.
@@ -208,7 +208,7 @@ Um die unverpackte Anwendung aus dem Quellcode zu starten, verwenden Sie `npm st
 
 | Dokument | Inhalt |
 |---|---|
-| [`HELP_DE.md`](../HELP_DE.md) | Praktischer Benutzerleitfaden: erste Schritte, 2FA/TOTP-Tipps, QR-Scanner und Massenimport, Auto-Type, Browser-Erweiterung, Backup und Portable-Modus |
+| [`HELP_DE.md`](../HELP_DE.md) | Praktischer Benutzerleitfaden: erste Schritte, 2FA/TOTP-Tipps zu Geheimnissen, QR-Scanner und Massenimport, Auto-Type, Browser-Erweiterung, Backup und Portable-Modus |
 | [`SECURITY.md`](../SECURITY.md) | Sicherheitsrichtlinie (HR / EN / DE / FR / IT): Zero-Knowledge-Modell, Kryptografie, Vertrauensgrenzen, Electron-Härtung und verantwortungsvolle Meldung von Schwachstellen |
 | [`PRIVACY.md`](../PRIVACY.md) | Datenschutzerklärung: keine Telemetrie, keine QPass-Server, alle Tresordaten bleiben auf Ihrem Gerät |
 | [`EULA_DE.md`](../EULA_DE.md) | Lizenzbedingungen: MIT-Lizenz |

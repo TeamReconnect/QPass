@@ -22,7 +22,7 @@
 
 ---
 
-QPass est une application de bureau permettant de stocker et de gérer localement, sur votre appareil, des mots de passe, des codes TOTP et des entrées associées. Le coffre est chiffré sur la machine de l'utilisateur par une pile hybride post-quantique — ML-KEM-768, Argon2id à coût mémoire et XChaCha20-Poly1305 authentifié — avec liaison de l'en-tête de fichier (`RECDAT`) via les données authentifiées additionnelles (AAD).
+QPass est une application de bureau permettant de stocker et de gérer localement, sur votre appareil, des mots de passe, des secrets TOTP et des entrées associées. Le coffre est chiffré sur la machine de l'utilisateur par une pile hybride post-quantique — ML-KEM-768, Argon2id à coût mémoire et XChaCha20-Poly1305 authentifié — avec liaison de l'en-tête de fichier (`RECDAT`) via les données authentifiées additionnelles (AAD).
 
 ## Sommaire
 
@@ -138,19 +138,19 @@ Modèle de sécurité du pont (`src/main/bridge.ts`) :
 - la première requête pour un domaine ayant des entrées correspondantes ouvre une boîte de confirmation dans QPass (*Autoriser une fois / Toujours autoriser pour ce domaine / Refuser*) ; les approbations « toujours » sont stockées dans `userData/qpass-bridge-approvals.json` et peuvent être révoquées dans les Paramètres ; les requêtes sans réponse expirent après 30 secondes ;
 - le coffre doit être déverrouillé ; le pont n'expose ni le mot de passe maître ni le DEK et ne propose aucune route d'écriture ni d'énumération de toutes les entrées.
 
-### 📲 2FA TOTP et import groupé
+### 📲 Secrets 2FA TOTP et import groupé
 
-QPass intègre un **authentificateur TOTP natif** : les codes sont générés à partir d'un secret stocké dans le coffre chiffré, copiés en un clic et fonctionnent entièrement hors ligne.
+QPass **stocke et importe des secrets TOTP** dans le coffre chiffré pour les utiliser avec un authentificateur externe. Il **ne génère pas** de codes TOTP et n'intègre pas d'authentificateur. Un secret stocké n'est affiché que lors de la modification d'une entrée et n'est jamais copié dans le presse-papiers.
 
 - **QR code unique** (dans le formulaire d'entrée) : choisissez **Charger une image QR** (`.png`, `.jpg`, `.webp`) ou **Coller le QR (Ctrl+V)** — par exemple, capturez le QR code à l'écran avec `Win+Shift+S` puis collez-le directement dans QPass ; la capture reste uniquement dans le presse-papiers et n'a pas besoin d'être enregistrée sur le disque.
 - **Import groupé** (*Paramètres → Importer des comptes 2FA*) : prend en charge les exports de Google Authenticator (QR codes `otpauth-migration://`), **Aegis Authenticator** (`.json` non chiffré), **2FAS** (`.2fas` / `.json`) ainsi que les listes JSON/TXT d'URI `otpauth://totp/...`.
 - Tout le décodage s'effectue localement en mémoire — les images et les clés secrètes ne quittent pas l'ordinateur et ne sont jamais écrites dans les journaux. Les entrées HOTP (basées sur un compteur) ne sont pas prises en charge et sont ignorées lors de l'import.
 
-> **Conseil de sécurité :** pour les comptes les plus critiques (messagerie principale, banque en ligne, comptes administrateur), envisagez de séparer le second facteur des mots de passe — par exemple dans un authentificateur dédié sur votre téléphone ou sur une clé matérielle FIDO2/WebAuthn — afin qu'un coffre compromis ou un ordinateur déverrouillé ne livre pas les deux facteurs à la fois. Pour les comptes du quotidien, le TOTP intégré est généralement le choix le plus pratique.
+> **Conseil de sécurité :** pour les comptes les plus critiques (messagerie principale, banque en ligne, comptes administrateur), séparez le second facteur des mots de passe — par exemple dans un authentificateur dédié sur votre téléphone ou sur une clé matérielle FIDO2/WebAuthn — afin qu'un coffre compromis ou un ordinateur déverrouillé ne livre pas les deux facteurs à la fois. QPass peut stocker le secret TOTP dans le coffre chiffré, mais les codes sont générés par l'authentificateur externe.
 
 ### 🛡️ Presse-papiers et verrouillage automatique
 
-- La copie d'un nom d'utilisateur, d'un mot de passe ou d'un code TOTP déclenche l'effacement automatique du presse-papiers après **20 secondes** (valeur par défaut). Le presse-papiers n'est effacé que s'il contient encore la valeur copiée — le contenu étranger reste intact. Le verrouillage du coffre efface aussi la valeur copiée si elle est encore dans le presse-papiers.
+- La copie d'un nom d'utilisateur ou d'un mot de passe déclenche l'effacement automatique du presse-papiers après **20 secondes** (valeur par défaut). Le presse-papiers n'est effacé que s'il contient encore la valeur copiée — le contenu étranger reste intact. Le verrouillage du coffre efface aussi la valeur copiée si elle est encore dans le presse-papiers. Les secrets TOTP ne sont jamais copiés dans le presse-papiers.
 - Le délai d'effacement est configurable entre **10 et 120 secondes** ; le bouton **Effacer le presse-papiers** dans les Paramètres efface immédiatement le presse-papiers et annule le minuteur.
 - Sous Windows, QPass marque la valeur copiée comme exclue de l'historique du presse-papiers (Win+V) et de l'envoi vers le cloud, afin que Win+V ne l'affiche pas. **Limites :** cela ne couvre pas les entrées déjà enregistrées dans Win+V, n'affecte pas les gestionnaires de presse-papiers tiers et ne s'applique pas à macOS/Linux.
 - Le coffre se verrouille automatiquement après **5 minutes** d'inactivité ainsi que lors de la mise en veille ou du verrouillage de l'écran.
@@ -208,7 +208,7 @@ Pour lancer l'application non empaquetée depuis les sources, utilisez `npm star
 
 | Document | Contenu |
 |---|---|
-| [`HELP_FR.md`](../HELP_FR.md) | Guide pratique de l'utilisateur : premiers pas, conseils 2FA/TOTP, scanner QR et import groupé, Auto-Type, extension de navigateur, sauvegarde et mode Portable |
+| [`HELP_FR.md`](../HELP_FR.md) | Guide pratique de l'utilisateur : premiers pas, conseils 2FA/TOTP sur les secrets, scanner QR et import groupé, Auto-Type, extension de navigateur, sauvegarde et mode Portable |
 | [`SECURITY.md`](../SECURITY.md) | Politique de sécurité (HR / EN / DE / FR / IT) : modèle zero-knowledge, cryptographie, frontières de confiance, durcissement Electron et divulgation responsable des vulnérabilités |
 | [`PRIVACY.md`](../PRIVACY.md) | Politique de confidentialité : aucune télémétrie, aucun serveur QPass, toutes les données du coffre restent sur votre appareil |
 | [`EULA_FR.md`](../EULA_FR.md) | Conditions de licence : licence MIT |

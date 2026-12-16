@@ -13,24 +13,24 @@ Dokument [`README.md`](./README.md) sadrži instalaciju i tehničke detalje, [`S
 3. Dodajte zapise (naslov, korisničko ime, lozinka, URL, opcionalni TOTP tajni ključ).
 4. Zaključajte sef ručno ili pričekajte automatsko zaključavanje (zadano 5 minuta neaktivnosti, te pri zaključavanju zaslona / mirovanju sustava).
 
-## 2. Sigurnosni savjet: 2FA (TOTP) i gdje držati kodove
+## 2. Sigurnosni savjet: 2FA (TOTP) tajne i gdje ih držati
 
-QPass ima **ugrađeni TOTP autentifikator**: kodovi se generiraju iz tajnog ključa pohranjenog u šifriranom sefu, kopiraju se jednim klikom i rade bez interneta. To je idealno za **brz i praktičan svakodnevni rad na računalu** — lozinka i šestoznamenkasti kod dostupni su na jednom mjestu, bez posebne aplikacije na telefonu.
+QPass **ne generira** TOTP kodove i **nema ugrađeni autentifikator**. Može pohraniti i uvesti **TOTP tajnu** u šifrirani sef, npr. da je držite uz zapis ili kao šifrirani zapis; tajna je vidljiva samo pri uređivanju zapisa i nikada se ne kopira u međuspremnik. 2FA kodove generirajte u zasebnoj aplikaciji autentifikatora na telefonu ili na hardverskom sigurnosnom ključu.
 
-Ipak, vrijedi razmisliti o odvajanju faktora:
+Ipak vrijedi odvojiti faktore:
 
-- Za **najkritičnije račune** — primarni e-mail, internetsko bankarstvo, administratorske račune — dio korisnika namjerno drži **2FA kodove odvojeno od lozinki** (npr. u zasebnom autentifikatoru na telefonu, hardverskom sigurnosnom ključu ili drugom uređaju). Time isti kompromitirani sef ili otključano računalo ne daje napadaču oba faktora odjednom.
-- Za **ostale, svakodnevne račune** ugrađeni TOTP u QPassu obično je najpraktičniji izbor i i dalje je znatno sigurniji od korištenja iste lozinke bez drugog faktora.
+- Za **najkritičnije račune** — primarni e-mail, internetsko bankarstvo, administratorske račune — držite **2FA kodove odvojeno od lozinki** (npr. u zasebnom autentifikatoru na telefonu, hardverskom sigurnosnom ključu ili drugom uređaju). Time isti kompromitirani sef ili otključano računalo ne daje napadaču oba faktora odjednom.
+- QPass može čuvati TOTP tajnu zapisa, ali kodove generira vanjski autentifikator, ne QPass.
 - Ako koristite odvojeni autentifikator, u QPassu možete ostaviti samo lozinku, a TOTP polje ostaviti praznim — ili, još bolje, za kritični račun koristiti hardverski ključ (FIDO2/WebAuthn) umjesto TOTP-a, ako usluga to podržava.
 - **Nikada** ne spremajte TOTP tajni ključ u običnu tekstualnu datoteku, e-mail ili bilješku u oblaku izvan šifriranog sefa.
 
-Praktičan kompromis: držite TOTP u QPassu za račune koje često koristite na računalu, a za primarni e-mail i banku zadržite neovisni drugi faktor. Primarni e-mail je osobito važan jer se preko njega često resetiraju sve ostale lozinke.
+Primarni e-mail je osobito važan jer se preko njega često resetiraju sve ostale lozinke — držite njegov drugi faktor neovisnim o sefu.
 
 > Isti sigurnosni savjet prikazan je i u aplikaciji, u kartici **O aplikaciji** (QPass → O aplikaciji → „Sigurnosni savjet — 2FA (TOTP)”).
 
 ## 3. Uvoz 2FA računa (QR čitač i skupni uvoz)
 
-QPass može pročitati TOTP QR kodove izravno sa slike ili iz međuspremnika te odjednom uvesti sve račune iz Google Authenticatora i drugih 2FA aplikacija. Sve se dekodira lokalno u memoriji — slika i tajni ključevi ne napuštaju računalo i ne zapisuju se u logove.
+QPass može pročitati TOTP QR kodove izravno sa slike ili iz međuspremnika te odjednom uvesti sve račune iz Google Authenticatora i drugih 2FA aplikacija. Sve se dekodira lokalno u memoriji — slika i tajni ključevi ne napuštaju računalo i ne zapisuju se u logove. Uvezene tajne pohranjuju se u šifrirani sef; QPass iz njih ne generira TOTP kodove — koristite vanjski autentifikator.
 
 ### Pojedinačni QR kod (u formi zapisa)
 
@@ -61,7 +61,7 @@ Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i 
 ## 4. Lozinke, međuspremnik i Auto-Type
 
 - Koristite ugrađeni generator lozinki (zadano 24 znaka, sve klase znakova); za svaki račun posebna lozinka.
-- Kopirana lozinka, korisničko ime ili TOTP kod automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 s u Postavkama). Međuspremnik se briše samo ako u njemu još uvijek stoji kopirana vrijednost (tuđi sadržaj ostaje netaknut); zaključavanje sefa također briše kopiranu vrijednost ako je još u međuspremniku.
+- Kopirana lozinka ili korisničko ime automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 s u Postavkama). Međuspremnik se briše samo ako u njemu još uvijek stoji kopirana vrijednost (tuđi sadržaj ostaje netaknut); zaključavanje sefa također briše kopiranu vrijednost ako je još u međuspremniku. TOTP tajne se nikada ne kopiraju u međuspremnik.
 - Gumb **Očisti međuspremnik** u Postavkama odmah briše međuspremnik i otkazuje timer.
 - Na Windowsu kopirani unos ne ulazi u povijest međuspremnika (Win+V) ni u slanje u oblak. To ne vrijedi za stavke već spremljene u Win+V, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux.
 - Globalni prečac **`Ctrl+Alt+A`** (promjenjiv u Postavkama) tipka korisničko ime → `Tab` → lozinku u aktivnom prozoru; završni `Enter` je opcionalan (*Automatski pritisni Enter nakon lozinke* u Postavkama, zadano isključeno).

@@ -13,24 +13,24 @@ The [`README.md`](./README.md) document contains installation and technical deta
 3. Add entries (title, username, password, URL, optional TOTP secret key).
 4. Lock the vault manually or wait for automatic locking (default 5 minutes of inactivity, and when the screen locks / the system goes to sleep).
 
-## 2. Security tip: 2FA (TOTP) and where to keep codes
+## 2. Security tip: 2FA (TOTP) secrets and where to keep them
 
-QPass has a **built-in TOTP authenticator**: codes are generated from a secret key stored in the encrypted vault, copied with a single click and work without an internet connection. This is ideal for **fast and practical everyday work on a computer** — the password and six-digit code are available in one place, without a separate application on your phone.
+QPass does **not** generate TOTP codes and has **no built-in authenticator**. It can store and import a **TOTP secret** in the encrypted vault, for example to keep it together with the entry or as an encrypted record; the secret is visible only when editing the entry and is never copied to the clipboard. Generate 2FA codes with a dedicated authenticator application on your phone or with a hardware security key.
 
-Nevertheless, it is worth considering separating the factors:
+It is still worth separating the factors:
 
-- For **the most critical accounts** — primary email, online banking, administrator accounts — some users deliberately keep **2FA codes separate from passwords** (e.g. in a dedicated authenticator on a phone, a hardware security key or another device). This way the same compromised vault or unlocked computer does not give an attacker both factors at once.
-- For **other, everyday accounts**, the built-in TOTP in QPass is usually the most practical choice and is still significantly more secure than using the same password without a second factor.
-- If you use a separate authenticator, you can leave only the password in QPass and leave the TOTP field empty — or, even better, use a hardware key (FIDO2/WebAuthn) for the critical account instead of TOTP, if the service supports it.
+- For **the most critical accounts** — primary email, online banking, administrator accounts — keep **2FA codes separate from passwords** (e.g. in a dedicated authenticator on a phone, a hardware security key or another device). This way the same compromised vault or unlocked computer does not give an attacker both factors at once.
+- QPass can hold the TOTP secret of an entry, but the codes themselves are generated in the external authenticator, not in QPass.
+- If you use a separate authenticator, you can leave the password in QPass and leave the TOTP field empty — or, even better, use a hardware key (FIDO2/WebAuthn) for the critical account instead of TOTP, if the service supports it.
 - **Never** store a TOTP secret key in a plain text file, email or cloud note outside the encrypted vault.
 
-A practical compromise: keep TOTP in QPass for accounts you frequently use on the computer, and keep an independent second factor for your primary email and bank. Primary email is especially important because all other passwords are often reset through it.
+Primary email is especially important because all other passwords are often reset through it — keep its second factor independent from the vault.
 
 > The same security tip is also shown in the application, under the **About** tab (QPass → About → "Security tip — 2FA (TOTP)").
 
 ## 3. Importing 2FA accounts (QR scanner and bulk import)
 
-QPass can read TOTP QR codes directly from an image or from the clipboard and import all accounts from Google Authenticator and other 2FA applications at once. Everything is decoded locally in memory — images and secret keys never leave the computer and are never written to logs.
+QPass can read TOTP QR codes directly from an image or from the clipboard and import all accounts from Google Authenticator and other 2FA applications at once. Everything is decoded locally in memory — images and secret keys never leave the computer and are never written to logs. Imported secrets are stored in the encrypted vault; QPass does not generate TOTP codes from them — use an external authenticator.
 
 ### Single QR code (in the entry form)
 
@@ -61,7 +61,7 @@ Note: HOTP records (counter-based rather than time-based) are not supported and 
 ## 4. Passwords, clipboard and Auto-Type
 
 - Use the built-in password generator (default 24 characters, all character classes); use a separate password for each account.
-- A copied password, username or TOTP code is automatically cleared from the clipboard after 20 seconds (adjustable from 10–120 s in Settings). The clipboard is cleared only if it still holds the copied value (foreign content is left untouched); locking the vault also clears the copied value if it is still in the clipboard.
+- A copied password or username is automatically cleared from the clipboard after 20 seconds (adjustable from 10–120 s in Settings). The clipboard is cleared only if it still holds the copied value (foreign content is left untouched); locking the vault also clears the copied value if it is still in the clipboard. TOTP secrets are never copied to the clipboard.
 - The **Clear clipboard** button in Settings clears the clipboard immediately and cancels the timer.
 - On Windows, a copied value is excluded from clipboard history (Win+V) and cloud clipboard upload. This does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux.
 - The global shortcut **`Ctrl+Alt+A`** (changeable in Settings) types the username → `Tab` → password into the active window; the final `Enter` is optional (*Press Enter automatically after password* in Settings, off by default).

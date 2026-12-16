@@ -50,7 +50,7 @@ Brzo otključavanje je isključeno po defaultu. Ako ga omogućite, na Windowsu s
 
 ### 6. Međuspremnik i lokalne datoteke
 
-Kopirani korisničko ime, lozinka ili TOTP kod automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 sekundi). Brisanje se izvršava samo ako je u međuspremniku još uvijek kopirana vrijednost (pamti se samo SHA-256 hash); ručno brisanje i zaključavanje sefa također brišu kopirani sadržaj. Na Windowsu QPass kopirani unos označava kao izuzet od Win+V povijesti i slanja u oblak, ali to ne vrijedi za već spremljene Win+V stavke, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux. Sef se automatski zaključava nakon 5 minuta neaktivnosti te pri mirovanju ili zaključavanju zaslona. QPass ne zapisuje sadržaj sefa ni tajne u datoteke dnevnika (logove).
+Kopirani korisničko ime ili lozinka automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 sekundi). TOTP tajna se ne kopira u međuspremnik. Brisanje se izvršava samo ako je u međuspremniku još uvijek kopirana vrijednost (pamti se samo SHA-256 hash); ručno brisanje i zaključavanje sefa također brišu kopirani sadržaj. Na Windowsu QPass kopirani unos označava kao izuzet od Win+V povijesti i slanja u oblak, ali to ne vrijedi za već spremljene Win+V stavke, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux. Sef se automatski zaključava nakon 5 minuta neaktivnosti te pri mirovanju ili zaključavanju zaslona. QPass ne zapisuje sadržaj sefa ni tajne u datoteke dnevnika (logove).
 
 ### 7. Vaša prava i brisanje podataka
 
@@ -109,7 +109,7 @@ Quick unlock is off by default. If you enable it, on Windows the DEK is protecte
 
 ### 6. Clipboard and local files
 
-Copied usernames, passwords and TOTP codes are automatically cleared from the clipboard after 20 seconds (configurable 10–120 seconds). The clipboard is cleared only if it still holds the copied value (only a SHA-256 hash is kept); manual clear and vault lock also wipe the copied value. On Windows, QPass marks the copied value as excluded from Win+V history and cloud clipboard upload, but this does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux. The vault locks automatically after 5 minutes of inactivity and on system sleep or screen lock. QPass never writes vault contents or secrets to log files.
+Copied usernames and passwords are automatically cleared from the clipboard after 20 seconds (configurable 10–120 seconds). TOTP secrets are not copied to the clipboard. The clipboard is cleared only if it still holds the copied value (only a SHA-256 hash is kept); manual clear and vault lock also wipe the copied value. On Windows, QPass marks the copied value as excluded from Win+V history and cloud clipboard upload, but this does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux. The vault locks automatically after 5 minutes of inactivity and on system sleep or screen lock. QPass never writes vault contents or secrets to log files.
 
 ### 7. Your rights and data deletion
 

@@ -16,6 +16,7 @@ export const IPC = {
   vaultPickSaveFile: 'vault:pick-save-file',
   vaultChangePassword: 'vault:change-password',
   entryList: 'entry:list',
+  entryGet: 'entry:get',
   entryAdd: 'entry:add',
   entryUpdate: 'entry:update',
   entryDelete: 'entry:delete',
@@ -126,6 +127,7 @@ export const EntryDeleteArgs = z.object({ id: z.string().uuid() }).strict();
 export const EntryListArgs = z
   .object({ query: z.string().max(512).default(''), category: z.string().max(64).optional() })
   .strict();
+export const EntryGetArgs = z.object({ id: z.string().uuid() }).strict();
 
 export const CategoryAddArgs = z.object({ name: z.string().trim().min(1).max(64) }).strict();
 export const CategoryRemoveArgs = z.object({ name: z.string().min(1).max(64), fallback: z.string().max(64).optional() }).strict();
@@ -138,7 +140,7 @@ export const SettingsUpdateArgs = z
   })
   .strict();
 
-export const ClipboardCopyArgs = z.object({ id: z.string().uuid(), field: z.enum(['password', 'username', 'totp']) }).strict();
+export const ClipboardCopyArgs = z.object({ id: z.string().uuid(), field: z.enum(['password', 'username']) }).strict();
 
 export const GeneratePasswordArgs = z
   .object({

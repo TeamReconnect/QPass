@@ -27,6 +27,7 @@ import type { BridgeConfirmRequest } from '../src/shared/ipc.js';
 
 const MASTER = 'Korektna-Konj-Baterija-Spajalica-42!';
 const SECRET = 'super-tajna-lozinka-XYZ';
+const TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
 const ORIGIN = 'chrome-extension://abcdefghijklmnopabcdefghijklmnop';
 
 let n = 0;
@@ -159,7 +160,7 @@ try {
       username: 'reconnect',
       password: SECRET,
       notes: '',
-      totpSecret: null,
+      totpSecret: TOTP_SECRET,
       category: 'Razvoj',
       favorite: true,
     }),
@@ -261,6 +262,8 @@ try {
     assert.equal(req.entries[0]?.title, 'GitHub');
     assert.equal(req.entries[0]?.username, 'reconnect');
     assert.equal('password' in (req.entries[0] as unknown as Record<string, unknown>), false, 'pregled ne smije sadržavati lozinku');
+    assert.equal('totpSecret' in (req.entries[0] as unknown as Record<string, unknown>), false, 'pregled ne smije sadržavati TOTP tajnu');
+    assert.deepEqual(Object.keys(req.entries[0]!).sort(), ['id', 'title', 'username']);
     assert.equal(resolveBridgeConfirmation(req.id, 'deny'), true);
     const res = await pendingRes;
     assert.equal(res.status, 403);
@@ -279,6 +282,8 @@ try {
     assert.equal(firstRes.status, 200);
     assert.equal(firstRes.json.ok, true);
     assert.equal(firstRes.json.entries?.[0]?.password, SECRET);
+    assert.equal('totpSecret' in (firstRes.json.entries?.[0] as unknown as Record<string, unknown>), false);
+    assert.equal(firstRes.raw.includes(TOTP_SECRET), false, 'odgovor ne smije sadržavati TOTP tajnu');
     assert.equal(getBridgeInfo().approvedCount, 0);
 
     const second = match(started.port!, started.token!, 'github.com');
@@ -314,6 +319,37 @@ try {
       hostnames: string[];
     };
     assert.deepEqual(persisted.hostnames, ['github.com']);
+  });
+
+  await step('Odgovor mosta i logovi ne sadrže totpSecret', async () => {
+    const captured: string[] = [];
+    const orig = { log: console.log, warn: console.warn, error: console.error, info: console.info };
+    const spy = (...args: unknown[]) => {
+      captured.push(args.map((x) => String(x)).join(' '));
+    };
+    console.log = spy;
+    console.warn = spy;
+    console.error = spy;
+    console.info = spy;
+    let res: HttpResult;
+    try {
+      res = await match(started.port!, started.token!, 'github.com');
+    } finally {
+      console.log = orig.log;
+      console.warn = orig.warn;
+      console.error = orig.error;
+      console.info = orig.info;
+    }
+    assert.equal(res.status, 200);
+    const entry = res.json.entries?.[0] as unknown as Record<string, unknown>;
+    assert.equal(entry.password, SECRET);
+    assert.equal('totpSecret' in entry, false, 'odgovor mosta ne smije sadržavati totpSecret');
+    assert.deepEqual(Object.keys(entry).sort(), ['id', 'password', 'title', 'username']);
+    assert.equal(res.raw.includes(TOTP_SECRET), false);
+    assert.equal(res.raw.includes('totpSecret'), false);
+    const logged = captured.join('\n');
+    assert.equal(logged.includes(TOTP_SECRET), false, 'logovi ne smiju sadržavati TOTP tajnu');
+    assert.equal(logged.includes(SECRET), false, 'logovi ne smiju sadržavati lozinku');
   });
 
   await step('Domena bez zapisa: 200 prazna lista bez potvrde', async () => {

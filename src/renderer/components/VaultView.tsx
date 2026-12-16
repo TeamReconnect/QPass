@@ -54,7 +54,7 @@ export function VaultView({ view, setView, onLocked }: Props) {
     await window.qvault.vaultLock();
   }
 
-  async function copy(id: string, field: 'password' | 'username' | 'totp') {
+  async function copy(id: string, field: 'password' | 'username') {
     await window.qvault.clipboardCopy(id, field);
   }
 

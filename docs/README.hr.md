@@ -22,7 +22,7 @@
 
 ---
 
-QPass je desktop aplikacija za lokalno pohranjivanje i upravljanje lozinkama, TOTP kodovima i povezanim unosima na vašem uređaju. Sef se šifrira na računalu korisnika hibridnim post-kvantnim stackom — ML-KEM-768, memorijski intenzivnim Argon2id i autentificiranim XChaCha20-Poly1305 — uz vezivanje zaglavlja datoteke (`RECDAT`) kroz dodatne autentificirane podatke (AAD).
+QPass je desktop aplikacija za lokalno pohranjivanje i upravljanje lozinkama, TOTP tajnama i povezanim unosima na vašem uređaju. Sef se šifrira na računalu korisnika hibridnim post-kvantnim stackom — ML-KEM-768, memorijski intenzivnim Argon2id i autentificiranim XChaCha20-Poly1305 — uz vezivanje zaglavlja datoteke (`RECDAT`) kroz dodatne autentificirane podatke (AAD).
 
 ## Sadržaj
 
@@ -138,19 +138,19 @@ Sigurnosni model mosta (`src/main/bridge.ts`):
 - prvi zahtjev za domenu koja ima odgovarajuće zapise otvara dijalog za potvrdu u QPassu (*Dopusti jednom / Uvijek dopusti za ovu domenu / Odbij*); trajna odobrenja spremaju se u `userData/qpass-bridge-approvals.json` i mogu se poništiti u Postavkama; neodgovoreni zahtjevi istječu nakon 30 sekundi;
 - sef mora biti otključan; most ne izlaže Master lozinku ni DEK i nema ruta za pisanje ni enumeraciju svih unosa.
 
-### 📲 2FA TOTP i skupni uvoz
+### 📲 2FA TOTP tajne i skupni uvoz
 
-QPass ima **ugrađeni TOTP autentifikator**: kodovi se generiraju iz tajnog ključa pohranjenog u šifriranom sefu, kopiraju se jednim klikom i rade potpuno offline.
+QPass **pohranjuje i uvozi TOTP tajne** u šifrirani sef za korištenje u vanjskom autentifikatoru. **Ne generira** TOTP kodove i nema ugrađeni autentifikator. Pohranjena tajna vidi se samo pri uređivanju zapisa i nikada se ne kopira u međuspremnik.
 
 - **Pojedinačni QR kod** (u formi zapisa): odaberite **Učitaj QR sliku** (`.png`, `.jpg`, `.webp`) ili **Zalijepi QR (Ctrl+V)** — npr. snimite QR kod sa zaslona pomoću `Win+Shift+S` i zalijepite ga izravno u QPass; snimka ostaje samo u međuspremniku i ne mora se spremati na disk.
 - **Skupni uvoz** (*Postavke → Uvezi 2FA račune*): podržava izvoze iz Google Authenticatora (`otpauth-migration://` QR kodovi), **Aegis Authenticatora** (neenkriptirani `.json`), **2FAS-a** (`.2fas` / `.json`) te JSON/TXT popise `otpauth://totp/...` URI-jeva.
 - Sve se dekodira lokalno u memoriji — slike i tajni ključevi ne napuštaju računalo i ne zapisuju se u logove. HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i prilikom uvoza se preskaču.
 
-> **Sigurnosni savjet:** za najkritičnije račune (primarni e-mail, internetsko bankarstvo, administratorske račune) razmislite o odvajanju drugog faktora od lozinki — npr. u zasebnom autentifikatoru na telefonu ili hardverskom FIDO2/WebAuthn ključu — kako isti kompromitirani sef ili otključano računalo ne bi dalo napadaču oba faktora odjednom. Za svakodnevne račune ugrađeni TOTP obično je najpraktičniji izbor.
+> **Sigurnosni savjet:** za najkritičnije račune (primarni e-mail, internetsko bankarstvo, administratorske račune) držite drugi faktor odvojeno od lozinki — npr. u zasebnom autentifikatoru na telefonu ili hardverskom FIDO2/WebAuthn ključu — kako isti kompromitirani sef ili otključano računalo ne bi dalo napadaču oba faktora odjednom. QPass može pohraniti TOTP tajnu u šifrirani sef, ali kodove generira vanjski autentifikator.
 
 ### 🛡️ Međuspremnik i zaključavanje
 
-- Kopiranje korisničkog imena, lozinke ili TOTP koda pokreće automatsko čišćenje međuspremnika nakon **20 sekundi** (zadano). Međuspremnik se briše samo ako u njemu još uvijek stoji kopirana vrijednost — tuđi sadržaj ostaje netaknut. Zaključavanje sefa također briše kopiranu vrijednost ako je još u međuspremniku.
+- Kopiranje korisničkog imena ili lozinke pokreće automatsko čišćenje međuspremnika nakon **20 sekundi** (zadano). Međuspremnik se briše samo ako u njemu još uvijek stoji kopirana vrijednost — tuđi sadržaj ostaje netaknut. Zaključavanje sefa također briše kopiranu vrijednost ako je još u međuspremniku. TOTP tajne se nikada ne kopiraju u međuspremnik.
 - Vrijeme čišćenja moguće je postaviti u rasponu **10–120 sekundi**; gumb **Očisti međuspremnik** u Postavkama odmah briše međuspremnik i otkazuje timer.
 - Na Windowsu QPass kopirani unos označava kao izuzet od povijesti međuspremnika (Win+V) i slanja u oblak, pa ga Win+V ne bi trebao prikazati. **Ograničenja:** to ne vrijedi za stavke već spremljene u Win+V, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux.
 - Sef se automatski zaključava nakon **5 minuta** neaktivnosti i pri prelasku sustava u stanje mirovanja ili zaključavanja zaslona.
@@ -208,7 +208,7 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 
 | Dokument | Sadržaj |
 |---|---|
-| [`HELP_HR.md`](../HELP_HR.md) | Praktični korisnički vodič: prvi koraci, 2FA/TOTP savjeti, QR čitač i skupni uvoz, Auto-Type, browser ekstenzija, backup i Portable mod |
+| [`HELP_HR.md`](../HELP_HR.md) | Praktični korisnički vodič: prvi koraci, 2FA/TOTP savjeti o tajnama, QR čitač i skupni uvoz, Auto-Type, browser ekstenzija, backup i Portable mod |
 | [`SECURITY.md`](../SECURITY.md) | Sigurnosna politika (HR / EN / DE / FR / IT): zero-knowledge model, kriptografija, granice povjerenja, Electron hardening i odgovorna prijava ranjivosti |
 | [`PRIVACY.md`](../PRIVACY.md) | Politika privatnosti: bez telemetrije, bez QPass servera, svi podaci sefa ostaju na vašem uređaju |
 | [`EULA_HR.md`](../EULA_HR.md) | Uvjeti licenciranja: MIT licenca |

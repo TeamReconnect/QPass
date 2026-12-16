@@ -30,6 +30,51 @@ export class EntryNotFoundError extends Error {
   }
 }
 
+/** Sažetak zapisa za entry:list — nikad ne sadrži tajne (npr. totpSecret). */
+export interface EntryListItem {
+  id: string;
+  title: string;
+  url: string;
+  username: string;
+  notes: string;
+  hasTotp: boolean;
+  category: string;
+  favorite: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Podaci za editor (entry:get) — uključuje TOTP tajnu, ali nikad lozinku ni povijest lozinki. */
+export interface EntryEditorData extends EntryListItem {
+  totpSecret: string | null;
+}
+
+export function toEntryListItem(e: VaultEntry): EntryListItem {
+  return {
+    id: e.id,
+    title: e.title,
+    url: e.url,
+    username: e.username,
+    notes: e.notes,
+    hasTotp: e.totpSecret !== null,
+    category: e.category,
+    favorite: e.favorite,
+    createdAt: e.createdAt,
+    updatedAt: e.updatedAt,
+  };
+}
+
+export function toEntryEditorData(e: VaultEntry): EntryEditorData {
+  return { ...toEntryListItem(e), totpSecret: e.totpSecret };
+}
+
+/** Traži zapis po id-u za entry:get; baca EntryNotFoundError ako ne postoji. */
+export function getEntryForEditor(data: Readonly<VaultData>, id: string): EntryEditorData {
+  const entry = data.entries.find((e) => e.id === id);
+  if (!entry) throw new EntryNotFoundError(id);
+  return toEntryEditorData(entry);
+}
+
 function ensureCategory(data: VaultData, category: string): void {
   if (!data.categories.includes(category)) data.categories.push(category);
 }

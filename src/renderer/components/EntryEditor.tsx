@@ -20,11 +20,47 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
   const [username, setUsername] = useState(entry?.username ?? '');
   const [password, setPassword] = useState('');
   const [notes, setNotes] = useState(entry?.notes ?? '');
-  const [totpSecret, setTotpSecret] = useState(entry?.totpSecret ?? '');
+  const [totpSecret, setTotpSecret] = useState('');
+  const [totpTouched, setTotpTouched] = useState(false);
   const [category, setCategory] = useState(entry?.category ?? categories[0] ?? 'Općenito');
   const [favorite, setFavorite] = useState(entry?.favorite ?? false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // TOTP tajna se ne dobiva kroz entry:list — dohvaća se izričito kroz entry:get pri otvaranju editora.
+  const [loading, setLoading] = useState(Boolean(entry));
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!entry) return;
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    void window.qvault.entryGet(entry.id).then((r) => {
+      if (cancelled) return;
+      if (!r.ok) {
+        // Neuspjeli dohvat: forma se ne prikazuje i spremanje je blokirano da se tajna ne bi prepisala.
+        setLoadError(r.error);
+        setLoading(false);
+        return;
+      }
+      const e = r.data.entry as {
+        title: string; url: string; username: string; notes: string; totpSecret: string | null;
+        category: string; favorite: boolean;
+      };
+      setTitle(e.title);
+      setUrl(e.url);
+      setUsername(e.username);
+      setNotes(e.notes);
+      setTotpSecret(e.totpSecret ?? '');
+      setCategory(e.category);
+      setFavorite(e.favorite);
+      setTotpTouched(false);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [entry]);
 
   // --- TOTP QR uvoz (lokalno dekodiranje u memoriji) ---
   const [qrBusy, setQrBusy] = useState(false);
@@ -50,6 +86,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
     const account = parsed.accounts[0];
     if (!account) throw new TotpImportError('NO_ACCOUNTS');
     setTotpSecret(account.secret);
+    setTotpTouched(true);
     setTitle((prev) => (prev.trim() ? prev : (account.issuer || account.account || account.title || '2FA').slice(0, 256)));
     setUsername((prev) => (prev.trim() ? prev : account.account.slice(0, 512)));
     setQrMsg(t('entry.qrFilled'));
@@ -132,25 +169,17 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
   }
 
   async function save() {
+    if (entry && (loading || loadError)) return;
     if (!title.trim()) {
       setError('Naslov je obavezan.');
       return;
     }
     setBusy(true);
     setError(null);
-    const payload = buildEntryPayload(Boolean(entry), {
-      title,
-      url,
-      username,
-      password,
-      notes,
-      totpSecret,
-      category,
-      favorite,
-    });
+    const values = { title, url, username, password, notes, totpSecret, category, favorite };
     const r = entry
-      ? await window.qvault.entryUpdate(entry.id, payload)
-      : await window.qvault.entryAdd(payload);
+      ? await window.qvault.entryUpdate(entry.id, buildEntryPayload(true, values, { totpTouched }))
+      : await window.qvault.entryAdd(buildEntryPayload(false, values));
     setBusy(false);
     if (r.ok) {
       onSaved();
@@ -158,6 +187,30 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
     } else {
       setError(r.error);
     }
+  }
+
+  if (loading || loadError) {
+    return (
+      <div className="content" style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,12,0.85)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="form" style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 24, maxWidth: 420 }}>
+          <h2 style={{ fontSize: 18 }}>Uredi zapis</h2>
+          {loading ? (
+            <div>Učitavanje zapisa…</div>
+          ) : (
+            <>
+              <div className="error" style={{ color: 'var(--danger)', fontSize: 13 }}>
+                Zapis nije moguće učitati: {loadError}
+              </div>
+              <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+                <button className="btn" onClick={onClose}>
+                  Odustani
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -192,7 +245,14 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
         <div className="row">
           <label>
             TOTP tajna (Base32)
-            <input value={totpSecret} onChange={(e) => setTotpSecret(e.target.value)} placeholder="JBSWY3DPEHPK3PXP" />
+            <input
+              value={totpSecret}
+              onChange={(e) => {
+                setTotpSecret(e.target.value);
+                setTotpTouched(true);
+              }}
+              placeholder="JBSWY3DPEHPK3PXP"
+            />
             <div className="totp-qr-actions">
               <button
                 type="button"

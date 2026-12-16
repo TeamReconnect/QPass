@@ -14,7 +14,7 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { applyPortableMode, biometricsAllowed } from './portable.js';
 import { VaultSession, VaultLockedError } from './vault/session.js';
-import { addCategory, addEntry, deleteEntry, removeCategory, searchEntries, findByHostname, updateEntry } from './vault/entries.js';
+import { addCategory, addEntry, deleteEntry, getEntryForEditor, removeCategory, searchEntries, findByHostname, toEntryListItem, updateEntry } from './vault/entries.js';
 import { EntryInputSchema } from './vault/entries.js';
 import { vaultExists } from './vault/manager.js';
 import type { VaultData } from './vault/types.js';
@@ -34,6 +34,8 @@ import {
   BackupSendArgs,
   BridgeConfigureArgs,
   BridgeConfirmResponseArgs,
+  ClipboardCopyArgs,
+  EntryGetArgs,
   IPC,
   VaultChangePasswordArgs,
   VaultCreateArgs,
@@ -298,15 +300,19 @@ function registerIpc(): void {
   ipcMain.handle(IPC.entryList, (_e, args) =>
     wrap(() => {
       const a = parse(z.object({ query: z.string().max(512).default(''), category: z.string().max(64).optional() }).strict(), args);
-      const entries = vault.read((d) => searchEntries(d, a.query, a.category));
+      const entries = vault.read((d) => searchEntries(d, a.query, a.category).map(toEntryListItem));
       return {
-        entries: entries.map((e) => ({
-          id: e.id, title: e.title, url: e.url, username: e.username,
-          notes: e.notes, totpSecret: e.totpSecret, category: e.category, favorite: e.favorite,
-          createdAt: e.createdAt, updatedAt: e.updatedAt,
-        })),
+        entries,
         categories: [...vault.read((d) => d.categories)],
       };
+    }),
+  );
+
+  // TOTP tajna se čita samo na izričitu akciju (otvaranje editora), nikad kroz entry:list.
+  ipcMain.handle(IPC.entryGet, (_e, args) =>
+    wrap(() => {
+      const a = parse(EntryGetArgs, args);
+      return { entry: vault.read((d) => getEntryForEditor(d, a.id)) };
     }),
   );
 
@@ -360,11 +366,11 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.clipboardCopy, (_e, args) =>
     wrap(async () => {
-      const a = parse(z.object({ id: z.string().uuid(), field: z.enum(['password', 'username', 'totp']) }).strict(), args);
+      const a = parse(ClipboardCopyArgs, args);
       const { value, seconds } = vault.read((d) => {
         const e = d.entries.find((x) => x.id === a.id);
         if (!e) throw new VaultLockedError();
-        const v = a.field === 'password' ? e.password : a.field === 'username' ? e.username : (e.totpSecret ?? '');
+        const v = a.field === 'password' ? e.password : e.username;
         return { value: v, seconds: d.settings.clipboardClearSeconds };
       });
       return clipboardGuard.copy(value, seconds);

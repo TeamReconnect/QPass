@@ -13,24 +13,24 @@ Das Dokument [`README.md`](./README.md) enthält Installation und technische Det
 3. Fügen Sie Einträge hinzu (Titel, Benutzername, Passwort, URL, optionaler geheimer TOTP-Schlüssel).
 4. Sperren Sie den Tresor manuell oder warten Sie auf die automatische Sperre (standardmäßig nach 5 Minuten Inaktivität sowie beim Sperren des Bildschirms / beim Ruhezustand des Systems).
 
-## 2. Sicherheitstipp: 2FA (TOTP) und wo die Codes aufbewahrt werden sollten
+## 2. Sicherheitstipp: 2FA-(TOTP-)Geheimnisse und wo sie aufbewahrt werden sollten
 
-QPass verfügt über einen **integrierten TOTP-Authentifikator**: Die Codes werden aus einem im verschlüsselten Tresor gespeicherten geheimen Schlüssel erzeugt, mit einem Klick kopiert und funktionieren ohne Internetverbindung. Das ist ideal für die **schnelle und praktische tägliche Arbeit am Computer** — Passwort und sechsstelliger Code sind an einem Ort verfügbar, ohne eine separate Anwendung auf dem Smartphone.
+QPass **erzeugt keine** TOTP-Codes und hat **keinen integrierten Authentifikator**. Es kann ein **TOTP-Geheimnis** im verschlüsselten Tresor speichern und importieren, z. B. um es zusammen mit dem Eintrag oder als verschlüsselten Eintrag aufzubewahren; das Geheimnis ist nur beim Bearbeiten des Eintrags sichtbar und wird niemals in die Zwischenablage kopiert. Erzeugen Sie 2FA-Codes mit einer separaten Authentifikator-App auf dem Smartphone oder mit einem Hardware-Sicherheitsschlüssel.
 
-Dennoch lohnt es sich, über die Trennung der Faktoren nachzudenken:
+Dennoch lohnt es sich, die Faktoren zu trennen:
 
-- Bei **den kritischsten Konten** — primäre E-Mail-Adresse, Online-Banking, Administratorkonten — halten einige Benutzer **2FA-Codes bewusst getrennt von den Passwörtern** (z. B. in einem separaten Authentifikator auf dem Smartphone, einem Hardware-Sicherheitsschlüssel oder einem anderen Gerät). So liefert derselbe kompromittierte Tresor oder ein entsperrter Computer dem Angreifer nicht beide Faktoren gleichzeitig.
-- Bei **anderen, alltäglichen Konten** ist das integrierte TOTP in QPass in der Regel die praktischste Wahl und weiterhin deutlich sicherer als die Verwendung desselben Passworts ohne zweiten Faktor.
+- Bei **den kritischsten Konten** — primäre E-Mail-Adresse, Online-Banking, Administratorkonten — halten Sie **2FA-Codes getrennt von den Passwörtern** (z. B. in einem separaten Authentifikator auf dem Smartphone, einem Hardware-Sicherheitsschlüssel oder einem anderen Gerät). So liefert derselbe kompromittierte Tresor oder ein entsperrter Computer dem Angreifer nicht beide Faktoren gleichzeitig.
+- QPass kann das TOTP-Geheimnis eines Eintrags aufbewahren, die Codes selbst erzeugt jedoch der externe Authentifikator, nicht QPass.
 - Wenn Sie einen separaten Authentifikator verwenden, können Sie in QPass nur das Passwort belassen und das TOTP-Feld leer lassen — oder, noch besser, für das kritische Konto einen Hardware-Schlüssel (FIDO2/WebAuthn) statt TOTP verwenden, sofern der Dienst dies unterstützt.
 - Speichern Sie den geheimen TOTP-Schlüssel **niemals** in einer einfachen Textdatei, E-Mail oder Cloud-Notiz außerhalb des verschlüsselten Tresors.
 
-Ein praktischer Kompromiss: Behalten Sie TOTP in QPass für Konten, die Sie häufig am Computer verwenden, und bewahren Sie für die primäre E-Mail-Adresse und die Bank einen unabhängigen zweiten Faktor auf. Die primäre E-Mail-Adresse ist besonders wichtig, da über sie häufig alle anderen Passwörter zurückgesetzt werden.
+Die primäre E-Mail-Adresse ist besonders wichtig, da über sie häufig alle anderen Passwörter zurückgesetzt werden — halten Sie ihren zweiten Faktor unabhängig vom Tresor.
 
 > Derselbe Sicherheitstipp wird auch in der Anwendung im Tab **Über** angezeigt (QPass → Über → „Sicherheitstipp — 2FA (TOTP)“).
 
 ## 3. Importieren von 2FA-Konten (QR-Scanner und Massenimport)
 
-QPass kann TOTP-QR-Codes direkt aus einem Bild oder aus der Zwischenablage lesen und alle Konten aus Google Authenticator und anderen 2FA-Anwendungen auf einmal importieren. Alles wird lokal im Speicher dekodiert — Bilder und geheime Schlüssel verlassen den Computer nicht und werden nicht in Protokolle geschrieben.
+QPass kann TOTP-QR-Codes direkt aus einem Bild oder aus der Zwischenablage lesen und alle Konten aus Google Authenticator und anderen 2FA-Anwendungen auf einmal importieren. Alles wird lokal im Speicher dekodiert — Bilder und geheime Schlüssel verlassen den Computer nicht und werden nicht in Protokolle geschrieben. Importierte Geheimnisse werden im verschlüsselten Tresor gespeichert; QPass erzeugt daraus keine TOTP-Codes — verwenden Sie einen externen Authentifikator.
 
 ### Einzelner QR-Code (im Eintragsformular)
 
@@ -61,7 +61,7 @@ Hinweis: HOTP-Einträge (zählerbasiert statt zeitbasiert) werden nicht unterst�
 ## 4. Passwörter, Zwischenablage und Auto-Type
 
 - Verwenden Sie den integrierten Passwortgenerator (standardmäßig 24 Zeichen, alle Zeichenklassen); verwenden Sie für jedes Konto ein eigenes Passwort.
-- Ein kopiertes Passwort, ein kopierter Benutzername oder TOTP-Code wird nach 20 Sekunden automatisch aus der Zwischenablage gelöscht (in den Einstellungen von 10–120 s einstellbar). Die Zwischenablage wird nur geleert, wenn sie noch den kopierten Wert enthält (fremde Inhalte bleiben unberührt); das Sperren des Tresors löscht den kopierten Wert ebenfalls, sofern er noch in der Zwischenablage liegt.
+- Ein kopiertes Passwort oder ein kopierter Benutzername wird nach 20 Sekunden automatisch aus der Zwischenablage gelöscht (in den Einstellungen von 10–120 s einstellbar). Die Zwischenablage wird nur geleert, wenn sie noch den kopierten Wert enthält (fremde Inhalte bleiben unberührt); das Sperren des Tresors löscht den kopierten Wert ebenfalls, sofern er noch in der Zwischenablage liegt. TOTP-Geheimnisse werden niemals in die Zwischenablage kopiert.
 - Die Schaltfläche **Zwischenablage leeren** in den Einstellungen leert die Zwischenablage sofort und bricht den Timer ab.
 - Unter Windows wird ein kopierter Wert von der Zwischenablageverlaufsliste (Win+V) und vom Cloud-Upload ausgeschlossen. Das gilt nicht für bereits in Win+V gespeicherte Einträge, hat keine Auswirkung auf Zwischenablage-Manager von Drittanbietern und gilt nicht für macOS/Linux.
 - Der globale Kurzbefehl **`Ctrl+Alt+A`** (in den Einstellungen änderbar) tippt Benutzername → `Tab` → Passwort in das aktive Fenster; das abschließende `Enter` ist optional (*Nach dem Passwort automatisch Enter drücken* in den Einstellungen, standardmäßig aus).

@@ -4,7 +4,7 @@ interface Props {
   entry: VaultEntryLite;
   onEdit: () => void;
   onDelete: () => void;
-  onCopy: (id: string, field: 'password' | 'username' | 'totp') => void;
+  onCopy: (id: string, field: 'password' | 'username') => void;
 }
 
 export function EntryCard({ entry, onEdit, onDelete, onCopy }: Props) {
@@ -16,6 +16,14 @@ export function EntryCard({ entry, onEdit, onDelete, onCopy }: Props) {
           {entry.title}
         </span>
         <span className="cat">{entry.category}</span>
+        {entry.hasTotp && (
+          <span
+            style={{ fontSize: 11, opacity: 0.7, marginLeft: 6 }}
+            title="TOTP tajna je pohranjena u sefu. QPass ne generira TOTP kodove; tajna je vidljiva pri uređivanju zapisa."
+          >
+            TOTP
+          </span>
+        )}
       </div>
       <div className="user">{entry.username || '—'}</div>
       <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
@@ -25,11 +33,6 @@ export function EntryCard({ entry, onEdit, onDelete, onCopy }: Props) {
         <button className="btn small" onClick={() => onCopy(entry.id, 'password')}>
           Lozinka
         </button>
-        {entry.totpSecret && (
-          <button className="btn small" onClick={() => onCopy(entry.id, 'totp')}>
-            TOTP
-          </button>
-        )}
         <span style={{ flex: 1 }} />
         <button className="btn small" onClick={onEdit}>
           Uredi

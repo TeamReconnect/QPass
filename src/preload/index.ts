@@ -34,13 +34,15 @@ export interface QVaultApi {
   pathForFile(file: File): string;
   vaultChangePassword(current: string, next: string): Promise<IpcResult<VaultChangePasswordResult>>;
   entryList(query?: string, category?: string): Promise<IpcResult<{ entries: unknown[]; categories: string[] }>>;
+  /** Puni podaci zapisa (uključujući TOTP tajnu) — samo za otvaranje editora. */
+  entryGet(id: string): Promise<IpcResult<{ entry: unknown }>>;
   entryAdd(entry: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;
   entryUpdate(id: string, patch: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;
   entryDelete(id: string): Promise<IpcResult<Record<string, never>>>;
   categoryAdd(name: string): Promise<IpcResult<Record<string, never>>>;
   categoryRemove(name: string, fallback?: string): Promise<IpcResult<Record<string, never>>>;
   settingsUpdate(settings: Record<string, unknown>): Promise<IpcResult<Record<string, unknown>>>;
-  clipboardCopy(id: string, field: 'password' | 'username' | 'totp'): Promise<IpcResult<{ clearedIn: number }>>;
+  clipboardCopy(id: string, field: 'password' | 'username'): Promise<IpcResult<{ clearedIn: number }>>;
   clipboardClear(): Promise<IpcResult<Record<string, never>>>;
   generatePassword(opts?: Record<string, unknown>): Promise<IpcResult<{ password: string }>>;
   biometricAvailable(): Promise<IpcResult<{ available: boolean; enabled: boolean; portable: boolean }>>;
@@ -95,13 +97,14 @@ contextBridge.exposeInMainWorld('qvault', {
   pathForFile: (file: File) => webUtils.getPathForFile(file),
   vaultChangePassword: (current: string, next: string) => invoke(IPC.vaultChangePassword, { current, next }),
   entryList: (query = '', category?: string) => invoke(IPC.entryList, { query, category }),
+  entryGet: (id: string) => invoke(IPC.entryGet, { id }),
   entryAdd: (entry: Record<string, unknown>) => invoke(IPC.entryAdd, { entry }),
   entryUpdate: (id: string, patch: Record<string, unknown>) => invoke(IPC.entryUpdate, { id, patch }),
   entryDelete: (id: string) => invoke(IPC.entryDelete, { id }),
   categoryAdd: (name: string) => invoke(IPC.categoryAdd, { name }),
   categoryRemove: (name: string, fallback?: string) => invoke(IPC.categoryRemove, { name, fallback }),
   settingsUpdate: (settings: Record<string, unknown>) => invoke(IPC.settingsUpdate, settings),
-  clipboardCopy: (id: string, field: 'password' | 'username' | 'totp') => invoke(IPC.clipboardCopy, { id, field }),
+  clipboardCopy: (id: string, field: 'password' | 'username') => invoke(IPC.clipboardCopy, { id, field }),
   clipboardClear: () => invoke(IPC.clipboardClear),
   generatePassword: (opts: Record<string, unknown> = {}) => invoke(IPC.generatePassword, opts),
   biometricAvailable: () => invoke(IPC.biometricAvailable),

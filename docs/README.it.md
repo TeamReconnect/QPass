@@ -22,7 +22,7 @@
 
 ---
 
-QPass è un'applicazione desktop per archiviare e gestire localmente sul dispositivo password, codici TOTP e voci correlate. La cassaforte viene cifrata sulla macchina dell'utente con uno stack ibrido post-quantistico — ML-KEM-768, Argon2id ad alto consumo di memoria e XChaCha20-Poly1305 autenticato — con l'intestazione del file (`RECDAT`) vincolata tramite dati autenticati aggiuntivi (AAD).
+QPass è un'applicazione desktop per archiviare e gestire localmente sul dispositivo password, segreti TOTP e voci correlate. La cassaforte viene cifrata sulla macchina dell'utente con uno stack ibrido post-quantistico — ML-KEM-768, Argon2id ad alto consumo di memoria e XChaCha20-Poly1305 autenticato — con l'intestazione del file (`RECDAT`) vincolata tramite dati autenticati aggiuntivi (AAD).
 
 ## Indice
 
@@ -138,19 +138,19 @@ Modello di sicurezza del ponte (`src/main/bridge.ts`):
 - la prima richiesta per un dominio con voci corrispondenti apre una finestra di conferma in QPass (*Consenti una volta / Consenti sempre per questo dominio / Rifiuta*); le approvazioni «sempre» sono salvate in `userData/qpass-bridge-approvals.json` e possono essere revocate nelle Impostazioni; le richieste senza risposta scadono dopo 30 secondi;
 - la cassaforte deve essere sbloccata; il ponte non espone la password master né il DEK e non dispone di rotte di scrittura né di enumerazione di tutte le voci.
 
-### 📲 2FA TOTP e importazione in blocco
+### 📲 Segreti 2FA TOTP e importazione in blocco
 
-QPass include un **autenticatore TOTP integrato**: i codici vengono generati da un segreto memorizzato nella cassaforte cifrata, copiati con un clic e funzionano completamente offline.
+QPass **archivia e importa segreti TOTP** nella cassaforte cifrata per utilizzarli con un autenticatore esterno. **Non genera** codici TOTP e non include un autenticatore integrato. Un segreto archiviato è visibile solo durante la modifica di una voce e non viene mai copiato negli appunti.
 
 - **Singolo codice QR** (nel modulo della voce): scegliere **Carica immagine QR** (`.png`, `.jpg`, `.webp`) oppure **Incolla QR (Ctrl+V)** — ad esempio, catturare il codice QR sullo schermo con `Win+Shift+S` e incollarlo direttamente in QPass; la cattura resta solo negli appunti e non deve essere salvata su disco.
 - **Importazione in blocco** (*Impostazioni → Importa account 2FA*): supporta esportazioni di Google Authenticator (codici QR `otpauth-migration://`), **Aegis Authenticator** (`.json` non cifrato), **2FAS** (`.2fas` / `.json`) ed elenchi JSON/TXT di URI `otpauth://totp/...`.
 - Tutta la decodifica avviene localmente in memoria — immagini e chiavi segrete non lasciano il computer e non vengono scritte nei log. Le voci HOTP (basate su contatore) non sono supportate e vengono saltate durante l'importazione.
 
-> **Consiglio di sicurezza:** per gli account più critici (email principale, home banking, account amministratore), valutare di separare il secondo fattore dalle password — ad esempio in un autenticatore dedicato sul telefono o su una chiave hardware FIDO2/WebAuthn — in modo che una singola cassaforte compromessa o un computer sbloccato non consegni entrambi i fattori contemporaneamente. Per gli account quotidiani, il TOTP integrato è di solito la scelta più pratica.
+> **Consiglio di sicurezza:** per gli account più critici (email principale, home banking, account amministratore), tieni il secondo fattore separato dalle password — ad esempio in un autenticatore dedicato sul telefono o su una chiave hardware FIDO2/WebAuthn — in modo che una singola cassaforte compromessa o un computer sbloccato non consegni entrambi i fattori contemporaneamente. QPass può archiviare il segreto TOTP nella cassaforte cifrata, ma i codici vengono generati dall'autenticatore esterno.
 
 ### 🛡️ Appunti e blocco automatico
 
-- La copia di nome utente, password o codice TOTP avvia la cancellazione automatica degli appunti dopo **20 secondi** (predefinito). Gli appunti vengono svuotati solo se contengono ancora il valore copiato — il contenuto estraneo resta intatto. Il blocco della cassaforte cancella anch'esso il valore copiato se è ancora negli appunti.
+- La copia di nome utente o password avvia la cancellazione automatica degli appunti dopo **20 secondi** (predefinito). Gli appunti vengono svuotati solo se contengono ancora il valore copiato — il contenuto estraneo resta intatto. Il blocco della cassaforte cancella anch'esso il valore copiato se è ancora negli appunti. I segreti TOTP non vengono mai copiati negli appunti.
 - Il tempo di cancellazione è configurabile tra **10 e 120 secondi**; il pulsante **Svuota appunti** nelle Impostazioni svuota subito gli appunti e annulla il timer.
 - Su Windows, QPass contrassegna il valore copiato come escluso dalla cronologia degli appunti (Win+V) e dal caricamento nel cloud, così Win+V non dovrebbe mostrarlo. **Limitazioni:** questo non vale per le voci già salvate in Win+V, non influisce sui gestori di appunti di terze parti e non si applica a macOS/Linux.
 - La cassaforte si blocca automaticamente dopo **5 minuti** di inattività e quando il sistema va in sospensione o blocca lo schermo.
@@ -208,7 +208,7 @@ Per avviare l'applicazione non pacchettizzata dal codice sorgente, usare `npm st
 
 | Documento | Contenuto |
 |---|---|
-| [`HELP_IT.md`](../HELP_IT.md) | Guida pratica per l'utente: primi passi, consigli 2FA/TOTP, scansione QR e importazione in blocco, Auto-Type, estensione del browser, backup e modalità Portable |
+| [`HELP_IT.md`](../HELP_IT.md) | Guida pratica per l'utente: primi passi, consigli 2FA/TOTP sui segreti, scansione QR e importazione in blocco, Auto-Type, estensione del browser, backup e modalità Portable |
 | [`SECURITY.md`](../SECURITY.md) | Politica di sicurezza (HR / EN / DE / FR / IT): modello zero-knowledge, crittografia, confini di fiducia, hardening di Electron e segnalazione responsabile delle vulnerabilità |
 | [`PRIVACY.md`](../PRIVACY.md) | Informativa sulla privacy: nessuna telemetria, nessun server QPass, tutti i dati della cassaforte restano sul dispositivo |
 | [`EULA_IT.md`](../EULA_IT.md) | Termini di licenza: licenza MIT |

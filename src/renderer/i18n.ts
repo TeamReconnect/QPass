@@ -66,7 +66,7 @@ const hr = {
   'about.buildPrefix': 'Aplikaciju možete besplatno samostalno kompajlirati iz izvornog koda (vidi',
   'about.tipTitle': 'Sigurnosni savjet — 2FA (TOTP)',
   'about.tipBody':
-    'Ugrađeni TOTP autentifikator idealan je za brz i praktičan svakodnevni rad na računalu: lozinka i kod dostupni su na jednom mjestu i rade bez interneta. Za najkritičnije račune (primarni e-mail, internetsko bankarstvo) dio korisnika ipak preferira držati 2FA kodove odvojeno od lozinki — u zasebnom autentifikatoru na telefonu ili na hardverskom ključu — kako bi se izbjeglo da isti sef otkrije oba faktora odjednom.',
+    'QPass ne generira TOTP kodove i nema ugrađeni autentifikator. TOTP tajnu može pohraniti i uvesti u šifrirani sef (vidljiva je samo pri uređivanju zapisa i ne kopira se u međuspremnik) — za 2FA kodove koristite zasebni autentifikator na telefonu ili hardverski ključ. Za najkritičnije račune (primarni e-mail, internetsko bankarstvo) držite drugi faktor odvojeno od lozinki kako isti sef ne bi otkrio oba faktora odjednom. TOTP tajnu nikada ne spremajte u običnu tekstualnu datoteku, e-mail ili bilješku u oblaku izvan šifriranog sefa.',
   'about.detailsPrefix': 'Detalji:',
   'about.securityModel': 'Sigurnosni model i prijava ranjivosti:',
   'about.language': 'Jezik aplikacije',
@@ -213,7 +213,7 @@ const en: Dict = {
   'about.buildPrefix': 'You can compile the application yourself for free from the source code (see',
   'about.tipTitle': 'Security tip — 2FA (TOTP)',
   'about.tipBody':
-    'The built-in TOTP authenticator is ideal for fast and practical everyday work on a computer: the password and code are available in one place and work without an internet connection. For the most critical accounts (primary email, online banking), however, some users prefer to keep 2FA codes separate from passwords — in a dedicated authenticator on a phone or on a hardware key — so that the same vault does not reveal both factors at once.',
+    'QPass does not generate TOTP codes and has no built-in authenticator. It can store and import a TOTP secret in the encrypted vault (visible only when editing an entry and never copied to the clipboard) — use a separate authenticator app on your phone or a hardware key for 2FA codes. For the most critical accounts (primary email, online banking), keep the second factor separate from passwords so that a single vault does not reveal both factors at once. Never store a TOTP secret in a plain text file, email or cloud note outside the encrypted vault.',
   'about.detailsPrefix': 'Details:',
   'about.securityModel': 'Security model and vulnerability disclosure:',
   'about.language': 'Application language',
@@ -357,7 +357,7 @@ const de: Dict = {
   'about.buildPrefix': 'Sie können die Anwendung kostenlos selbst aus dem Quellcode kompilieren (siehe',
   'about.tipTitle': 'Sicherheitstipp — 2FA (TOTP)',
   'about.tipBody':
-    'Der integrierte TOTP-Authentifikator ist ideal für die schnelle und praktische tägliche Arbeit am Computer: Passwort und Code sind an einem Ort verfügbar und funktionieren ohne Internetverbindung. Für die kritischsten Konten (primäre E-Mail-Adresse, Online-Banking) bevorzugen einige Benutzer jedoch, 2FA-Codes getrennt von den Passwörtern aufzubewahren — in einem separaten Authentifikator auf dem Smartphone oder auf einem Hardware-Schlüssel — damit derselbe Tresor nicht beide Faktoren gleichzeitig preisgibt.',
+    'QPass erzeugt keine TOTP-Codes und hat keinen integrierten Authentifikator. Ein TOTP-Geheimnis kann im verschlüsselten Tresor gespeichert und importiert werden (sichtbar nur beim Bearbeiten eines Eintrags und wird nicht in die Zwischenablage kopiert) — für 2FA-Codes verwenden Sie eine separate Authentifikator-App auf dem Smartphone oder einen Hardware-Schlüssel. Für die kritischsten Konten (primäre E-Mail-Adresse, Online-Banking) sollten Sie den zweiten Faktor getrennt von den Passwörtern aufbewahren, damit derselbe Tresor nicht beide Faktoren gleichzeitig preisgibt. Speichern Sie ein TOTP-Geheimnis niemals in einer einfachen Textdatei, E-Mail oder Cloud-Notiz außerhalb des verschlüsselten Tresors.',
   'about.detailsPrefix': 'Details:',
   'about.securityModel': 'Sicherheitsmodell und Meldung von Sicherheitslücken:',
   'about.language': 'Anwendungssprache',
@@ -501,7 +501,7 @@ const fr: Dict = {
   'about.buildPrefix': 'Vous pouvez compiler gratuitement l\'application vous-même à partir du code source (voir',
   'about.tipTitle': 'Conseil de sécurité — 2FA (TOTP)',
   'about.tipBody':
-    'L\'authentificateur TOTP intégré est idéal pour un travail quotidien rapide et pratique sur ordinateur : le mot de passe et le code sont disponibles au même endroit et fonctionnent sans connexion Internet. Pour les comptes les plus critiques (messagerie principale, banque en ligne), certains utilisateurs préfèrent toutefois conserver les codes 2FA séparés des mots de passe — dans un authentificateur dédié sur le téléphone ou sur une clé matérielle — afin d\'éviter qu\'un même coffre ne révèle les deux facteurs à la fois.',
+    'QPass ne génère pas de codes TOTP et n\'intègre pas d\'authentificateur. Il peut stocker et importer un secret TOTP dans le coffre chiffré (visible uniquement lors de la modification d\'une entrée et jamais copié dans le presse-papiers) — pour les codes 2FA, utilisez une application d\'authentification distincte sur votre téléphone ou une clé matérielle. Pour les comptes les plus critiques (messagerie principale, banque en ligne), conservez le second facteur séparé des mots de passe afin qu\'un même coffre ne révèle pas les deux facteurs à la fois. Ne stockez jamais un secret TOTP dans un simple fichier texte, un e-mail ou une note cloud en dehors du coffre chiffré.',
   'about.detailsPrefix': 'Détails :',
   'about.securityModel': 'Modèle de sécurité et signalement des vulnérabilités :',
   'about.language': 'Langue de l\'application',
@@ -645,7 +645,7 @@ const it: Dict = {
   'about.buildPrefix': 'Puoi compilare gratuitamente l\'applicazione da solo dal codice sorgente (vedi',
   'about.tipTitle': 'Consiglio di sicurezza — 2FA (TOTP)',
   'about.tipBody':
-    'L\'autenticatore TOTP integrato è ideale per un lavoro quotidiano rapido e pratico al computer: password e codice sono disponibili in un unico posto e funzionano senza connessione a Internet. Per gli account più critici (e-mail principale, home banking), alcuni utenti preferiscono comunque tenere i codici 2FA separati dalle password — in un autenticatore dedicato sul telefono o su una chiave hardware — per evitare che la stessa cassaforte riveli entrambi i fattori contemporaneamente.',
+    'QPass non genera codici TOTP e non include un autenticatore integrato. Può archiviare e importare un segreto TOTP nella cassaforte cifrata (visibile solo durante la modifica di una voce e mai copiato negli appunti) — per i codici 2FA usa un\'app di autenticazione separata sul telefono o una chiave hardware. Per gli account più critici (e-mail principale, home banking), tieni il secondo fattore separato dalle password, così che una stessa cassaforte non riveli entrambi i fattori contemporaneamente. Non salvare mai un segreto TOTP in un semplice file di testo, in un\'e-mail o in una nota cloud fuori dalla cassaforte cifrata.',
   'about.detailsPrefix': 'Dettagli:',
   'about.securityModel': 'Modello di sicurezza e segnalazione delle vulnerabilità:',
   'about.language': 'Lingua dell\'applicazione',

@@ -13,24 +13,24 @@ Il documento [`README.md`](./README.md) contiene installazione e dettagli tecnic
 3. Aggiungi le voci (titolo, nome utente, password, URL, chiave segreta TOTP facoltativa).
 4. Blocca la cassaforte manualmente oppure attendi il blocco automatico (5 minuti di inattività per impostazione predefinita, oltre che al blocco dello schermo / sospensione del sistema).
 
-## 2. Consiglio di sicurezza: 2FA (TOTP) e dove conservare i codici
+## 2. Consiglio di sicurezza: segreti 2FA (TOTP) e dove conservarli
 
-QPass dispone di un **autenticatore TOTP integrato**: i codici vengono generati da una chiave segreta memorizzata nella cassaforte cifrata, copiati con un clic e funzionano senza connessione a Internet. È ideale per un **lavoro quotidiano rapido e pratico al computer** — password e codice a sei cifre sono disponibili in un unico posto, senza un'app separata sul telefono.
+QPass **non genera** codici TOTP e **non include un autenticatore integrato**. Può archiviare e importare un **segreto TOTP** nella cassaforte cifrata, ad esempio per conservarlo insieme alla voce o come record cifrato; il segreto è visibile solo durante la modifica della voce e non viene mai copiato negli appunti. Genera i codici 2FA con un'app di autenticazione dedicata sul telefono o con una chiave di sicurezza hardware.
 
-Vale comunque la pena considerare la separazione dei fattori:
+Vale comunque la pena separare i fattori:
 
-- Per **gli account più critici** — e-mail principale, home banking, account amministratore — alcuni utenti preferiscono tenere **i codici 2FA separati dalle password** (ad es. in un autenticatore dedicato sul telefono, una chiave di sicurezza hardware o un altro dispositivo). In questo modo la stessa cassaforte compromessa o un computer sbloccato non fornisce all'attaccante entrambi i fattori contemporaneamente.
-- Per **gli altri account di uso quotidiano**, il TOTP integrato in QPass è di solito la scelta più pratica e resta comunque molto più sicuro dell'uso della stessa password senza un secondo fattore.
+- Per **gli account più critici** — e-mail principale, home banking, account amministratore — tieni **i codici 2FA separati dalle password** (ad es. in un autenticatore dedicato sul telefono, una chiave di sicurezza hardware o un altro dispositivo). In questo modo la stessa cassaforte compromessa o un computer sbloccato non fornisce all'attaccante entrambi i fattori contemporaneamente.
+- QPass può conservare il segreto TOTP di una voce, ma i codici vengono generati dall'autenticatore esterno, non da QPass.
 - Se utilizzi un autenticatore separato, puoi lasciare in QPass solo la password e il campo TOTP vuoto — oppure, ancora meglio, usare una chiave hardware (FIDO2/WebAuthn) al posto del TOTP per l'account critico, se il servizio lo supporta.
 - **Non** salvare mai la chiave segreta TOTP in un semplice file di testo, in un'e-mail o in una nota cloud fuori dalla cassaforte cifrata.
 
-Un compromesso pratico: tieni il TOTP in QPass per gli account che usi spesso al computer e mantieni un secondo fattore indipendente per l'e-mail principale e la banca. L'e-mail principale è particolarmente importante perché spesso attraverso di essa vengono reimpostate tutte le altre password.
+L'e-mail principale è particolarmente importante perché spesso attraverso di essa vengono reimpostate tutte le altre password — mantieni il suo secondo fattore indipendente dalla cassaforte.
 
 > Lo stesso consiglio di sicurezza è mostrato anche nell'applicazione, nella scheda **Informazioni** (QPass → Informazioni → «Consiglio di sicurezza — 2FA (TOTP)»).
 
 ## 3. Importazione degli account 2FA (lettore QR e importazione multipla)
 
-QPass può leggere i codici QR TOTP direttamente da un'immagine o dagli appunti e importare in una sola volta tutti gli account da Google Authenticator e da altre app 2FA. Tutto viene decodificato localmente in memoria — immagini e chiavi segrete non lasciano il computer e non vengono mai scritti nei log.
+QPass può leggere i codici QR TOTP direttamente da un'immagine o dagli appunti e importare in una sola volta tutti gli account da Google Authenticator e da altre app 2FA. Tutto viene decodificato localmente in memoria — immagini e chiavi segrete non lasciano il computer e non vengono mai scritti nei log. I segreti importati vengono archiviati nella cassaforte cifrata; QPass non genera codici TOTP da essi — usa un autenticatore esterno.
 
 ### Codice QR singolo (nel modulo della voce)
 
@@ -61,7 +61,7 @@ Nota: i record HOTP (contatori non basati sul tempo) non sono supportati e vengo
 ## 4. Password, appunti e Auto-Type
 
 - Usa il generatore di password integrato (24 caratteri per impostazione predefinita, tutte le classi di caratteri); una password distinta per ogni account.
-- La password, il nome utente o il codice TOTP copiati vengono cancellati automaticamente dagli appunti dopo 20 secondi (regolabile da 10 a 120 s nelle Impostazioni). Gli appunti vengono svuotati solo se contengono ancora il valore copiato (il contenuto estraneo resta intatto); il blocco della cassaforte cancella anch'esso il valore copiato se è ancora negli appunti.
+- La password o il nome utente copiati vengono cancellati automaticamente dagli appunti dopo 20 secondi (regolabile da 10 a 120 s nelle Impostazioni). Gli appunti vengono svuotati solo se contengono ancora il valore copiato (il contenuto estraneo resta intatto); il blocco della cassaforte cancella anch'esso il valore copiato se è ancora negli appunti. I segreti TOTP non vengono mai copiati negli appunti.
 - Il pulsante **Svuota appunti** nelle Impostazioni svuota subito gli appunti e annulla il timer.
 - Su Windows, un valore copiato è escluso dalla cronologia degli appunti (Win+V) e dal caricamento nel cloud. Questo non vale per le voci già salvate in Win+V, non influisce sui gestori di appunti di terze parti e non si applica a macOS/Linux.
 - La scorciatoia globale **`Ctrl+Alt+A`** (modificabile nelle Impostazioni) digita nome utente → `Tab` → password nella finestra attiva; l'`Invio` finale è facoltativo (*Premi Invio automaticamente dopo la password* nelle Impostazioni, disattivato per impostazione predefinita).

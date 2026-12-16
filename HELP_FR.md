@@ -13,24 +13,24 @@ Le document [`README.md`](./README.md) contient l'installation et les détails t
 3. Ajoutez des entrées (titre, nom d'utilisateur, mot de passe, URL, clé secrète TOTP facultative).
 4. Verrouillez le coffre manuellement ou attendez le verrouillage automatique (5 minutes d'inactivité par défaut, ainsi que lors du verrouillage de l'écran / de la mise en veille du système).
 
-## 2. Conseil de sécurité : 2FA (TOTP) et où conserver les codes
+## 2. Conseil de sécurité : secrets 2FA (TOTP) et où les conserver
 
-QPass intègre un **authentificateur TOTP intégré** : les codes sont générés à partir d'une clé secrète stockée dans le coffre chiffré, copiés en un clic et fonctionnent sans connexion Internet. C'est idéal pour un **travail quotidien rapide et pratique sur ordinateur** — le mot de passe et le code à six chiffres sont disponibles au même endroit, sans application dédiée sur le téléphone.
+QPass **ne génère pas** de codes TOTP et **n'intègre pas d'authentificateur**. Il peut stocker et importer un **secret TOTP** dans le coffre chiffré, par exemple pour le conserver avec l'entrée ou comme enregistrement chiffré ; le secret n'est visible que lors de la modification de l'entrée et n'est jamais copié dans le presse-papiers. Générez les codes 2FA avec une application d'authentification dédiée sur votre téléphone ou avec une clé de sécurité matérielle.
 
-Il convient néanmoins d'envisager la séparation des facteurs :
+Il convient néanmoins de séparer les facteurs :
 
-- Pour **les comptes les plus critiques** — messagerie principale, banque en ligne, comptes administrateur — certains utilisateurs choisissent délibérément de conserver **les codes 2FA séparés des mots de passe** (par ex. dans un authentificateur dédié sur le téléphone, une clé de sécurité matérielle ou un autre appareil). Ainsi, un même coffre compromis ou un ordinateur déverrouillé ne fournit pas à l'attaquant les deux facteurs en même temps.
-- Pour **les autres comptes du quotidien**, le TOTP intégré à QPass est généralement le choix le plus pratique et reste nettement plus sûr que l'utilisation d'un même mot de passe sans second facteur.
+- Pour **les comptes les plus critiques** — messagerie principale, banque en ligne, comptes administrateur — conservez **les codes 2FA séparés des mots de passe** (par ex. dans un authentificateur dédié sur le téléphone, une clé de sécurité matérielle ou un autre appareil). Ainsi, un même coffre compromis ou un ordinateur déverrouillé ne fournit pas à l'attaquant les deux facteurs en même temps.
+- QPass peut conserver le secret TOTP d'une entrée, mais les codes eux-mêmes sont générés par l'authentificateur externe, pas par QPass.
 - Si vous utilisez un authentificateur séparé, vous pouvez ne conserver que le mot de passe dans QPass et laisser le champ TOTP vide — ou, mieux encore, utiliser une clé matérielle (FIDO2/WebAuthn) pour le compte critique à la place du TOTP, si le service le prend en charge.
 - Ne stockez **jamais** la clé secrète TOTP dans un simple fichier texte, un e-mail ou une note cloud en dehors du coffre chiffré.
 
-Compromis pratique : conservez le TOTP dans QPass pour les comptes que vous utilisez fréquemment sur ordinateur, et gardez un second facteur indépendant pour votre messagerie principale et votre banque. La messagerie principale est particulièrement importante, car c'est souvent par elle que tous les autres mots de passe sont réinitialisés.
+La messagerie principale est particulièrement importante, car c'est souvent par elle que tous les autres mots de passe sont réinitialisés — gardez son second facteur indépendant du coffre.
 
 > Le même conseil de sécurité est également affiché dans l'application, dans l'onglet **À propos** (QPass → À propos → « Conseil de sécurité — 2FA (TOTP) »).
 
 ## 3. Importer des comptes 2FA (scanner QR et import groupé)
 
-QPass peut lire les codes QR TOTP directement à partir d'une image ou du presse-papiers et importer en une fois tous les comptes de Google Authenticator et d'autres applications 2FA. Tout est décodé localement en mémoire — les images et les clés secrètes ne quittent pas l'ordinateur et ne sont jamais écrites dans les journaux.
+QPass peut lire les codes QR TOTP directement à partir d'une image ou du presse-papiers et importer en une fois tous les comptes de Google Authenticator et d'autres applications 2FA. Tout est décodé localement en mémoire — les images et les clés secrètes ne quittent pas l'ordinateur et ne sont jamais écrites dans les journaux. Les secrets importés sont stockés dans le coffre chiffré ; QPass ne génère pas de codes TOTP à partir de ceux-ci — utilisez un authentificateur externe.
 
 ### Code QR unique (dans le formulaire d'entrée)
 
@@ -61,7 +61,7 @@ Remarque : les enregistrements HOTP (compteurs non basés sur le temps) ne sont 
 ## 4. Mots de passe, presse-papiers et Auto-Type
 
 - Utilisez le générateur de mots de passe intégré (24 caractères par défaut, toutes les classes de caractères) ; un mot de passe distinct pour chaque compte.
-- Un mot de passe, un nom d'utilisateur ou un code TOTP copié est automatiquement effacé du presse-papiers après 20 secondes (réglable de 10 à 120 s dans les Paramètres). Le presse-papiers n'est effacé que s'il contient encore la valeur copiée (le contenu étranger reste intact) ; le verrouillage du coffre efface aussi la valeur copiée si elle est encore dans le presse-papiers.
+- Un mot de passe ou un nom d'utilisateur copié est automatiquement effacé du presse-papiers après 20 secondes (réglable de 10 à 120 s dans les Paramètres). Le presse-papiers n'est effacé que s'il contient encore la valeur copiée (le contenu étranger reste intact) ; le verrouillage du coffre efface aussi la valeur copiée si elle est encore dans le presse-papiers. Les secrets TOTP ne sont jamais copiés dans le presse-papiers.
 - Le bouton **Effacer le presse-papiers** dans les Paramètres efface immédiatement le presse-papiers et annule le minuteur.
 - Sous Windows, une valeur copiée est exclue de l'historique du presse-papiers (Win+V) et de l'envoi vers le cloud. Cela ne couvre pas les entrées déjà enregistrées dans Win+V, n'affecte pas les gestionnaires de presse-papiers tiers et ne s'applique pas à macOS/Linux.
 - Le raccourci global **`Ctrl+Alt+A`** (modifiable dans les Paramètres) saisit le nom d'utilisateur → `Tab` → le mot de passe dans la fenêtre active ; le `Entrée` final est facultatif (*Appuyer automatiquement sur Entrée après le mot de passe* dans les Paramètres, désactivé par défaut).
