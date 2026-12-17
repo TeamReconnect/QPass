@@ -201,6 +201,21 @@ button { cursor: pointer; }
 .lock-screen .logo span { color: var(--accent); }
 .lock-screen .sub { color: var(--muted); font-size: 13px; }
 .lock-screen .drop-hint { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
+.lock-about-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lock-about-links .link-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+}
+.lock-about-links .link-btn:hover { color: var(--accent); }
 .lock-screen .author-line {
   color: var(--muted);
   font-size: 13px;
@@ -396,6 +411,9 @@ button { cursor: pointer; }
 .sidebar .badge { font-size: 10px; }
 
 .about { max-width: 860px; display: flex; flex-direction: column; gap: 14px; }
+.about-standalone { height: 100%; flex: none; padding: 20px 24px; }
+.about-back { display: flex; }
+.about-back .btn { font-size: 12px; }
 .about-intro { max-width: 560px; display: flex; flex-direction: column; gap: 14px; }
 .about h2 { font-size: 26px; }
 .about .author-big { font-size: 15px; color: var(--accent); font-weight: 600; }

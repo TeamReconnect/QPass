@@ -11,7 +11,7 @@ Dokument [`README.md`](./README.md) sadrži instalaciju i tehničke detalje, [`S
 1. Pokrenite QPass i odaberite *Novi sef* te putanju datoteke (npr. `moj-sef.qpass`).
 2. Postavite **Master lozinku** koja ispunjava svih pet pravila: najmanje 12 znakova, malo i veliko slovo, broj i specijalni znak. Lozinku ne možete obnoviti — obavezno je zapamćajte ili sačuvajte na sigurnom mjestu izvan QPassa.
 3. Dodajte zapise (naslov, korisničko ime, lozinka, URL, opcionalni TOTP tajni ključ).
-4. Zaključajte sef ručno ili pričekajte automatsko zaključavanje (zadano 5 minuta neaktivnosti, te pri zaključavanju zaslona / mirovanju sustava).
+4. Zaključajte sef ručno ili pričekajte automatsko zaključavanje (zadano 5 minuta neaktivnosti; zaključavanje pri zaključavanju zaslona / mirovanju sustava zadano je uključeno i mijenja se isključivo u Postavkama).
 
 ## 2. Sigurnosni savjet: 2FA (TOTP) tajne i gdje ih držati
 
@@ -26,7 +26,7 @@ Ipak vrijedi odvojiti faktore:
 
 Primarni e-mail je osobito važan jer se preko njega često resetiraju sve ostale lozinke — držite njegov drugi faktor neovisnim o sefu.
 
-> Isti sigurnosni savjet prikazan je i u aplikaciji, u kartici **O aplikaciji** (QPass → O aplikaciji → „Sigurnosni savjet — 2FA (TOTP)”).
+> Isti sigurnosni savjet prikazan je i u aplikaciji, u kartici **O aplikaciji** (na zaključanom sefu ispod kartice odaberite link *O aplikaciji · Pomoć · EULA* → O aplikaciji → „Sigurnosni savjet — 2FA (TOTP)”).
 
 ## 3. Uvoz 2FA računa (QR čitač i skupni uvoz)
 
@@ -73,10 +73,10 @@ Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i 
 
 ## 5. Browser ekstenzija (lokalni most)
 
-1. Pokrenite QPass (most se pokreće s aplikacijom) i **otključajte sef** — dok je sef zaključan, most ne vraća podatke.
+1. Pokrenite QPass (most se pokreće s aplikacijom, i dok je sef zaključan). Dok je sef zaključan, valjani zahtjevi vraćaju HTTP 423 i most ne čita podatke sefa; otključajte sef za vraćanje zapisa.
 2. U *Postavkama → Browser ekstenzija* kopirajte **port** i **token**; ondje možete postaviti i fiksni port (prazno = slučajan; ako je zauzet, koristi se slučajan port) te **rotirati token** (stari token odmah prestaje vrijediti).
 3. U popupu ekstenzije *QPass Bridge* unesite `127.0.0.1`, port i token. Ekstenzija radi u Chromium preglednicima (Chrome/Edge/Brave); Firefox nije podržan.
-4. Most sluša samo na `127.0.0.1`, prihvaća samo točno zaglavlje `Host: 127.0.0.1:<port>`, zahtijeva Bearer token i dopušta samo `chrome-extension://` izvore. Token je lokalni korisnički podatak — ne dijelite ga i ne šaljite ga nigdje.
+4. Most sluša samo na loopback adresi (`127.0.0.1`), prihvaća samo točno zaglavlje `Host: 127.0.0.1:<port>`, zahtijeva Bearer token i dopušta samo `chrome-extension://` izvore. Potvrde u tijeku otkazuju se pri zaključavanju sefa, a datoteka tokena (`userData/bridge-token`) postoji i dok je sef zaključan. Token je lokalni korisnički podatak — ne dijelite ga i ne šaljite ga nigdje.
 5. Prvi put kada se upita domena s odgovarajućim zapisima, QPass prikaže dijalog za potvrdu (*Dopusti jednom / Uvijek dopusti za ovu domenu / Odbij*). Neodgovoreni zahtjevi istječu nakon 30 sekundi. Domene kojima ste trajno dopustili pristup spremaju se u `userData/qpass-bridge-approvals.json` i mogu se poništiti u *Postavkama → Browser ekstenzija*.
 
 ## 6. Backup i Portable mod
@@ -99,6 +99,6 @@ Prije vraćanja kopirajte trenutnu datoteku sefa na sigurno mjesto. Zatim:
 
 ## 7. Ako nešto ne radi
 
-- Provjerite verziju u kartici *O aplikaciji* i odjeljak 7 u `README.md` za samostalno buildanje.
+- Provjerite verziju u kartici *O aplikaciji* (na zaključanom sefu link *O aplikaciji · Pomoć · EULA*) i odjeljak 7 u `README.md` za samostalno buildanje.
 - Kriva Master lozinka ili izmijenjena datoteka javljaju istu poruku — to je namjerno, kako se ne bi otkrivalo koja je od dvije stvari pogrešna.
 - Sigurnosni problem prijavite privatno prema uputama u [`SECURITY.md`](./SECURITY.md); ne objavljujte javni issue s detaljima ranjivosti.

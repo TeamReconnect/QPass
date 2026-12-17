@@ -74,6 +74,8 @@ const hr = {
   'about.language': 'Jezik aplikacije',
   'about.loading': 'Učitavanje dokumenta…',
   'about.loadError': 'Dokument nije moguće učitati.',
+  'about.back': 'Natrag',
+  'about.lockLinksLabel': 'O aplikaciji, pomoć i licenca',
 
   'backup.githubHistoryWarning':
     'Svaki backup na GitHub stvara novi commit i stara verzija sefa ostaje u povijesti repozitorija — otvorljiva je starom master lozinkom. Nakon promjene lozinke koristite novi privatni repozitorij ili obrišite stari.',
@@ -125,6 +127,8 @@ const hr = {
   'bridge.approvalsCount': 'Odobrene domene: {count}',
   'bridge.clearApprovals': 'Poništi odobrenja domena',
   'bridge.approvalsCleared': 'Odobrenja domena su poništena.',
+  'bridge.notRunning':
+    'Lokalni most trenutno nije pokrenut. Most se inače pokreće s aplikacijom, sluša samo na loopback adresi (127.0.0.1) i traži token; dok je sef zaključan vraća 423 i ne čita podatke, potvrde se otkazuju pri zaključavanju sefa, a datoteka tokena postoji i dok je sef zaključan.',
 
   'import.title': 'Uvezi 2FA račune (Google Authenticator QR / JSON / TXT)',
   'import.desc':
@@ -223,6 +227,8 @@ const en: Dict = {
   'about.language': 'Application language',
   'about.loading': 'Loading document…',
   'about.loadError': 'The document could not be loaded.',
+  'about.back': 'Back',
+  'about.lockLinksLabel': 'About, help and license',
 
   'backup.githubHistoryWarning':
     'Each GitHub backup creates a new commit, and the previous vault version remains in the repository history — it can still be opened with the old master password. After changing the password, use a new private repository or delete the old one.',
@@ -274,6 +280,8 @@ const en: Dict = {
   'bridge.approvalsCount': 'Approved domains: {count}',
   'bridge.clearApprovals': 'Revoke domain approvals',
   'bridge.approvalsCleared': 'Domain approvals revoked.',
+  'bridge.notRunning':
+    'The local bridge is not running. The bridge normally starts with the app, listens only on the loopback address (127.0.0.1) and requires a token; while the vault is locked it returns 423 and does not read data, pending confirmations are cancelled on lock, and the token file exists even while the vault is locked.',
 
   'import.title': 'Import 2FA accounts (Google Authenticator QR / JSON / TXT)',
   'import.desc':
@@ -369,6 +377,8 @@ const de: Dict = {
   'about.language': 'Anwendungssprache',
   'about.loading': 'Dokument wird geladen…',
   'about.loadError': 'Das Dokument konnte nicht geladen werden.',
+  'about.back': 'Zurück',
+  'about.lockLinksLabel': 'Über, Hilfe und Lizenz',
 
   'backup.githubHistoryWarning':
     'Jede Sicherung auf GitHub erstellt einen neuen Commit, und die vorherige Version des Tresors bleibt in der Repository-Historie — sie lässt sich weiterhin mit dem alten Master-Passwort öffnen. Verwenden Sie nach einer Passwortänderung ein neues privates Repository oder löschen Sie das alte.',
@@ -420,6 +430,8 @@ const de: Dict = {
   'bridge.approvalsCount': 'Genehmigte Domains: {count}',
   'bridge.clearApprovals': 'Domain-Genehmigungen widerrufen',
   'bridge.approvalsCleared': 'Domain-Genehmigungen widerrufen.',
+  'bridge.notRunning':
+    'Die lokale Bridge läuft derzeit nicht. Die Bridge startet normalerweise mit der Anwendung, lauscht nur auf der Loopback-Adresse (127.0.0.1) und verlangt einen Token; solange der Tresor gesperrt ist, antwortet sie mit 423 und liest keine Daten, ausstehende Bestätigungen werden beim Sperren abgebrochen, und die Token-Datei existiert auch bei gesperrtem Tresor.',
 
   'import.title': '2FA-Konten importieren (Google Authenticator QR / JSON / TXT)',
   'import.desc':
@@ -515,6 +527,8 @@ const fr: Dict = {
   'about.language': 'Langue de l\'application',
   'about.loading': 'Chargement du document…',
   'about.loadError': 'Impossible de charger le document.',
+  'about.back': 'Retour',
+  'about.lockLinksLabel': 'À propos, aide et licence',
 
   'backup.githubHistoryWarning':
     'Chaque sauvegarde sur GitHub crée un nouveau commit et la version précédente du coffre reste dans l’historique du dépôt — elle peut toujours être ouverte avec l’ancien mot de passe maître. Après avoir changé le mot de passe, utilisez un nouveau dépôt privé ou supprimez l’ancien.',
@@ -566,6 +580,8 @@ const fr: Dict = {
   'bridge.approvalsCount': 'Domaines approuvés : {count}',
   'bridge.clearApprovals': 'Révoquer les approbations de domaine',
   'bridge.approvalsCleared': 'Approbations de domaine révoquées.',
+  'bridge.notRunning':
+    'Le pont local n’est pas en cours d’exécution. Le pont démarre normalement avec l’application, écoute uniquement sur l’adresse de bouclage (127.0.0.1) et exige un jeton ; tant que le coffre est verrouillé, il renvoie 423 sans lire de données, les confirmations en attente sont annulées lors du verrouillage et le fichier de jeton existe même lorsque le coffre est verrouillé.',
 
   'import.title': 'Importer des comptes 2FA (Google Authenticator QR / JSON / TXT)',
   'import.desc':
@@ -661,6 +677,8 @@ const it: Dict = {
   'about.language': 'Lingua dell\'applicazione',
   'about.loading': 'Caricamento del documento…',
   'about.loadError': 'Impossibile caricare il documento.',
+  'about.back': 'Indietro',
+  'about.lockLinksLabel': 'Informazioni, guida e licenza',
 
   'backup.githubHistoryWarning':
     'Ogni backup su GitHub crea un nuovo commit e la versione precedente della cassaforte resta nella cronologia del repository — può ancora essere aperta con la vecchia password master. Dopo aver cambiato la password, usa un nuovo repository privato o elimina quello vecchio.',
@@ -712,6 +730,8 @@ const it: Dict = {
   'bridge.approvalsCount': 'Domini approvati: {count}',
   'bridge.clearApprovals': 'Revoca approvazioni domini',
   'bridge.approvalsCleared': 'Approvazioni domini revocate.',
+  'bridge.notRunning':
+    'Il ponte locale non è in esecuzione. Il ponte normalmente si avvia con l’applicazione, ascolta solo sull’indirizzo di loopback (127.0.0.1) e richiede un token; mentre la cassaforte è bloccata restituisce 423 e non legge dati, le conferme in sospeso vengono annullate al blocco e il file del token esiste anche con la cassaforte bloccata.',
 
   'import.title': 'Importa account 2FA (Google Authenticator QR / JSON / TXT)',
   'import.desc':

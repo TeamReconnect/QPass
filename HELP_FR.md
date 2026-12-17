@@ -11,7 +11,7 @@ Le document [`README.md`](./README.md) contient l'installation et les détails t
 1. Lancez QPass, choisissez *Nouveau coffre* puis un chemin de fichier (par ex. `mon-coffre.qpass`).
 2. Définissez un **mot de passe maître** respectant les cinq règles : au moins 12 caractères, une lettre minuscule et une lettre majuscule, un chiffre et un caractère spécial. Le mot de passe n'est pas récupérable — mémorisez-le impérativement ou conservez-le en lieu sûr en dehors de QPass.
 3. Ajoutez des entrées (titre, nom d'utilisateur, mot de passe, URL, clé secrète TOTP facultative).
-4. Verrouillez le coffre manuellement ou attendez le verrouillage automatique (5 minutes d'inactivité par défaut, ainsi que lors du verrouillage de l'écran / de la mise en veille du système).
+4. Verrouillez le coffre manuellement ou attendez le verrouillage automatique (5 minutes d'inactivité par défaut ; le verrouillage lors du verrouillage de l'écran / de la mise en veille du système est activé par défaut et se modifie uniquement dans les Paramètres).
 
 ## 2. Conseil de sécurité : secrets 2FA (TOTP) et où les conserver
 
@@ -26,7 +26,7 @@ Il convient néanmoins de séparer les facteurs :
 
 La messagerie principale est particulièrement importante, car c'est souvent par elle que tous les autres mots de passe sont réinitialisés — gardez son second facteur indépendant du coffre.
 
-> Le même conseil de sécurité est également affiché dans l'application, dans l'onglet **À propos** (QPass → À propos → « Conseil de sécurité — 2FA (TOTP) »).
+> Le même conseil de sécurité est également affiché dans l'application, dans l'onglet **À propos** (sur l'écran verrouillé, cliquez sur le lien *À propos · Aide · EULA* sous la carte → À propos → « Conseil de sécurité — 2FA (TOTP) »).
 
 ## 3. Importer des comptes 2FA (scanner QR et import groupé)
 
@@ -73,10 +73,10 @@ Remarque : les enregistrements HOTP (compteurs non basés sur le temps) ne sont 
 
 ## 5. Extension de navigateur (pont local)
 
-1. Lancez QPass (le pont démarre avec l'application) et **déverrouillez le coffre** — tant que le coffre est verrouillé, le pont ne renvoie aucune donnée.
+1. Lancez QPass (le pont démarre avec l'application, même lorsque le coffre est verrouillé). Tant que le coffre est verrouillé, les requêtes valides renvoient HTTP 423 et le pont ne lit aucune donnée du coffre ; déverrouillez le coffre pour renvoyer des entrées.
 2. Dans *Paramètres → Extension de navigateur*, copiez le **port** et le **jeton** ; vous pouvez aussi y définir un port fixe (vide = aléatoire ; s'il est occupé, un port aléatoire est utilisé) et **renouveler le jeton** (l'ancien jeton cesse immédiatement de fonctionner).
 3. Dans la fenêtre de l'extension *QPass Bridge*, saisissez `127.0.0.1`, le port et le jeton. L'extension fonctionne dans les navigateurs Chromium (Chrome/Edge/Brave) ; Firefox n'est pas pris en charge.
-4. Le pont écoute uniquement sur `127.0.0.1`, n'accepte que l'en-tête exact `Host: 127.0.0.1:<port>`, exige un jeton Bearer et n'autorise que les origines `chrome-extension://`. Le jeton est une donnée locale de l'utilisateur — ne le partagez pas et ne l'envoyez nulle part.
+4. Le pont écoute uniquement sur l'adresse de bouclage (`127.0.0.1`), n'accepte que l'en-tête exact `Host: 127.0.0.1:<port>`, exige un jeton Bearer et n'autorise que les origines `chrome-extension://`. Les confirmations en attente sont annulées lors du verrouillage du coffre, et le fichier de jeton (`userData/bridge-token`) existe même lorsque le coffre est verrouillé. Le jeton est une donnée locale de l'utilisateur — ne le partagez pas et ne l'envoyez nulle part.
 5. La première fois qu'un domaine avec des entrées correspondantes est demandé, QPass affiche une boîte de confirmation (*Autoriser une fois / Toujours autoriser pour ce domaine / Refuser*). Les requêtes sans réponse expirent après 30 secondes. Les domaines autorisés de façon permanente sont stockés dans `userData/qpass-bridge-approvals.json` et peuvent être révoqués dans *Paramètres → Extension de navigateur*.
 
 ## 6. Sauvegarde et mode Portable
@@ -99,6 +99,6 @@ Avant de restaurer, copiez le fichier de coffre actuel dans un endroit sûr. Ens
 
 ## 7. En cas de problème
 
-- Vérifiez la version dans l'onglet *À propos* et la section 7 de `README.md` pour compiler vous-même.
+- Vérifiez la version dans l'onglet *À propos* (sur l'écran verrouillé, le lien *À propos · Aide · EULA*) et la section 7 de `README.md` pour compiler vous-même.
 - Un mauvais mot de passe maître ou un fichier modifié produisent le même message — c'est intentionnel, afin de ne pas révéler lequel des deux est en cause.
 - Signalez un problème de sécurité en privé selon les instructions de [`SECURITY.md`](./SECURITY.md) ; ne publiez pas d'issue publique contenant des détails sur la vulnérabilité.

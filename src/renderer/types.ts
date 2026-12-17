@@ -12,4 +12,4 @@ export interface VaultEntryLite {
   updatedAt: string;
 }
 
-export type View = 'vault' | 'settings' | 'about';
+export type View = 'vault' | 'settings';

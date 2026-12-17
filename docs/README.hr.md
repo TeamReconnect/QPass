@@ -125,18 +125,18 @@ Izvor ekstenzije nalazi se u direktoriju [`browser-extension/`](../browser-exten
 
 Postupak povezivanja:
 
-1. Pokrenite QPass — lokalni most se pokreće s aplikacijom; sef mora biti **otključan** prije nego most vrati podatke.
+1. Pokrenite QPass — lokalni most se pokreće s aplikacijom, i dok je sef zaključan. Sluša samo na loopback adresi (`127.0.0.1`) i traži token; dok je sef zaključan, valjani zahtjevi vraćaju HTTP 423 i most ne čita podatke sefa.
 2. Otvorite **Postavke → Browser ekstenzija** i kopirajte **port** i **token**. Ondje možete postaviti i fiksni port (ako je zauzet, koristi se slučajan port) te rotirati token.
 3. U popupu ekstenzije *QPass Bridge* unesite `127.0.0.1`, port i token.
 
 Sigurnosni model mosta (`src/main/bridge.ts`):
 
 - sluša isključivo na `127.0.0.1` (zadano slučajan port, opcionalno fiksni) i prihvaća samo točno zaglavlje `Host: 127.0.0.1:<port>` (zaštita od DNS rebindinga);
-- svaki zahtjev mora imati zaglavlje `Authorization: Bearer <token>` (token od 32 bajta generiran CSPRNG-om, pohranjen u `userData/bridge-token` s pravima `0600`); token se može rotirati u Postavkama i stari token odmah prestaje vrijediti;
+- svaki zahtjev mora imati zaglavlje `Authorization: Bearer <token>` (token od 32 bajta generiran CSPRNG-om, pohranjen u `userData/bridge-token` s pravima `0600`; datoteka tokena postoji i dok je sef zaključan); token se može rotirati u Postavkama i stari token odmah prestaje vrijediti;
 - CORS je ograničen isključivo na `chrome-extension://` izvore;
 - dostupna je samo ruta `POST /match` za dohvat korisničkog imena i lozinke po hostname-u;
 - prvi zahtjev za domenu koja ima odgovarajuće zapise otvara dijalog za potvrdu u QPassu (*Dopusti jednom / Uvijek dopusti za ovu domenu / Odbij*); trajna odobrenja spremaju se u `userData/qpass-bridge-approvals.json` i mogu se poništiti u Postavkama; neodgovoreni zahtjevi istječu nakon 30 sekundi;
-- sef mora biti otključan; most ne izlaže Master lozinku ni DEK i nema ruta za pisanje ni enumeraciju svih unosa.
+- sef mora biti otključan za vraćanje podataka; dok je zaključan, valjani zahtjevi dobivaju 423 i most ne čita podatke sefa, potvrde u tijeku otkazuju se pri zaključavanju sefa, a most ne izlaže Master lozinku ni DEK i nema ruta za pisanje ni enumeraciju svih unosa.
 
 ### 📲 2FA TOTP tajne i skupni uvoz
 
@@ -153,7 +153,7 @@ QPass **pohranjuje i uvozi TOTP tajne** u šifrirani sef za korištenje u vanjsk
 - Kopiranje korisničkog imena ili lozinke pokreće automatsko čišćenje međuspremnika nakon **20 sekundi** (zadano). Međuspremnik se briše samo ako u njemu još uvijek stoji kopirana vrijednost — tuđi sadržaj ostaje netaknut. Zaključavanje sefa također briše kopiranu vrijednost ako je još u međuspremniku. TOTP tajne se nikada ne kopiraju u međuspremnik.
 - Vrijeme čišćenja moguće je postaviti u rasponu **10–120 sekundi**; gumb **Očisti međuspremnik** u Postavkama odmah briše međuspremnik i otkazuje timer.
 - Na Windowsu QPass kopirani unos označava kao izuzet od povijesti međuspremnika (Win+V) i slanja u oblak, pa ga Win+V ne bi trebao prikazati. **Ograničenja:** to ne vrijedi za stavke već spremljene u Win+V, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux.
-- Sef se automatski zaključava nakon **5 minuta** neaktivnosti i pri prelasku sustava u stanje mirovanja ili zaključavanja zaslona.
+- Sef se automatski zaključava nakon **5 minuta** neaktivnosti. Zaključavanje pri mirovanju sustava ili zaključavanju zaslona **zadano je uključeno** i mijenja se isključivo u **Postavkama**.
 
 ---
 

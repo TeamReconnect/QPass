@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { BridgeConfirmDecision, BridgeConfirmRequest } from '../shared/ipc.js';
 import { LockScreen } from './components/LockScreen.js';
 import { VaultView } from './components/VaultView.js';
+import { AboutView, type AboutTab } from './components/AboutView.js';
 import { BridgeConfirmModal } from './components/BridgeConfirmModal.js';
 import type { View } from './types.js';
 
@@ -10,6 +11,8 @@ export type { View };
 export function App() {
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
   const [view, setView] = useState<View>('vault');
+  const [lockedPage, setLockedPage] = useState<'lock' | 'about'>('lock');
+  const [aboutTab, setAboutTab] = useState<AboutTab>('about');
   const [bridgeRequests, setBridgeRequests] = useState<BridgeConfirmRequest[]>([]);
 
   useEffect(() => {
@@ -17,6 +20,7 @@ export function App() {
     const off1 = window.qvault.onUnlocked(() => setUnlocked(true));
     const off2 = window.qvault.onLocked(() => {
       setUnlocked(false);
+      setLockedPage('lock');
       setBridgeRequests([]);
     });
     const off3 = window.qvault.onAutoType(() => {
@@ -34,6 +38,7 @@ export function App() {
   const handleUnlocked = useCallback(() => setUnlocked(true), []);
   const handleLocked = useCallback(() => {
     setUnlocked(false);
+    setLockedPage('lock');
     setBridgeRequests([]);
   }, []);
 
@@ -45,7 +50,18 @@ export function App() {
   if (unlocked === null) return null;
 
   if (!unlocked) {
-    return <LockScreen onUnlocked={handleUnlocked} />;
+    if (lockedPage === 'about') {
+      return <AboutView initialTab={aboutTab} onBack={() => setLockedPage('lock')} />;
+    }
+    return (
+      <LockScreen
+        onUnlocked={handleUnlocked}
+        onOpenAbout={(tab) => {
+          setAboutTab(tab);
+          setLockedPage('about');
+        }}
+      />
+    );
   }
 
   const currentRequest = bridgeRequests[0] ?? null;

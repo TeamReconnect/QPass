@@ -3,6 +3,7 @@ import { evaluateMasterPassword, MASTER_PASSWORD_RULES, masterPasswordPolicyMess
 import { useI18n } from '../useI18n.js';
 import { quickUnlockButtonKey, shouldShowQuickUnlock } from '../lib/quick-unlock.js';
 import { StatusBadges } from './StatusBadges.js';
+import type { AboutTab } from './AboutView.js';
 
 type Mode = 'welcome' | 'unlock' | 'create';
 
@@ -10,9 +11,11 @@ const VAULT_EXTENSIONS = /\.(qpass|qvault|recdat)$/i;
 
 interface Props {
   onUnlocked: () => void;
+  /** Otvara About (O aplikaciji / Pomoć / EULA) s lock screena. */
+  onOpenAbout?: (tab: AboutTab) => void;
 }
 
-export function LockScreen({ onUnlocked }: Props) {
+export function LockScreen({ onUnlocked, onOpenAbout }: Props) {
   const { t } = useI18n();
   const [mode, setMode] = useState<Mode>('welcome');
   const [filePath, setFilePath] = useState<string | null>(null);
@@ -315,6 +318,22 @@ export function LockScreen({ onUnlocked }: Props) {
           </div>
         )}
       </div>
+
+      {onOpenAbout && (
+        <nav className="lock-about-links" aria-label={t('about.lockLinksLabel')}>
+          <button type="button" className="link-btn" onClick={() => onOpenAbout('about')}>
+            {t('about.tabAbout')}
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="link-btn" onClick={() => onOpenAbout('help')}>
+            {t('about.tabHelp')}
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="link-btn" onClick={() => onOpenAbout('eula')}>
+            {t('about.tabEula')}
+          </button>
+        </nav>
+      )}
 
       <div className="drop-hint">Drag &amp; Drop .qpass datoteke — povucite datoteku u prozor</div>
       <div className="author-line">

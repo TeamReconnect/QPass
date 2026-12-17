@@ -389,6 +389,20 @@ try {
     await session.unlock(file, passwordToBytes(MASTER));
   });
 
+  await step('Zaključan sef: 423 bez zahtjeva za potvrdu, token datoteka i dalje postoji', async () => {
+    session.lock('manual');
+    const info = getBridgeInfo();
+    const tokenFile = await readFile(join(dir, 'bridge-token'), 'utf8');
+    assert.equal(tokenFile, `${info.port}\n${info.token}\n`, 'token datoteka postoji i dok je sef zaključan');
+    const before = requests.length;
+    const res = await match(info.port!, info.token!, 'gist.github.com');
+    assert.equal(res.status, 423);
+    assert.equal(res.json.ok, false);
+    assert.equal(res.json.entries, undefined);
+    assert.equal(requests.length, before, 'zaključan sef ne smije pokrenuti zahtjev za potvrdu');
+    await session.unlock(file, passwordToBytes(MASTER));
+  });
+
   await step('Rotacija tokena: stari token odmah nevažeći, novi radi', async () => {
     const oldToken = getBridgeInfo().token!;
     const rotated = await rotateBridgeToken(dir);

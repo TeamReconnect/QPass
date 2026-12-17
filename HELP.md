@@ -11,7 +11,7 @@ The [`README.md`](./README.md) document contains installation and technical deta
 1. Launch QPass and choose *New vault* and a file path (e.g. `my-vault.qpass`).
 2. Set a **Master password** that satisfies all five rules: at least 12 characters, a lowercase and an uppercase letter, a digit and a special character. You cannot recover the password — be sure to remember it or store it in a safe place outside QPass.
 3. Add entries (title, username, password, URL, optional TOTP secret key).
-4. Lock the vault manually or wait for automatic locking (default 5 minutes of inactivity, and when the screen locks / the system goes to sleep).
+4. Lock the vault manually or wait for automatic locking (default 5 minutes of inactivity; locking on screen lock / system sleep is enabled by default and can be changed only in Settings).
 
 ## 2. Security tip: 2FA (TOTP) secrets and where to keep them
 
@@ -26,7 +26,7 @@ It is still worth separating the factors:
 
 Primary email is especially important because all other passwords are often reset through it — keep its second factor independent from the vault.
 
-> The same security tip is also shown in the application, under the **About** tab (QPass → About → "Security tip — 2FA (TOTP)").
+> The same security tip is also shown in the application, under the **About** tab (on the locked screen click the *About · Help · EULA* link below the card → About → "Security tip — 2FA (TOTP)").
 
 ## 3. Importing 2FA accounts (QR scanner and bulk import)
 
@@ -73,10 +73,10 @@ Note: HOTP records (counter-based rather than time-based) are not supported and 
 
 ## 5. Browser extension (local bridge)
 
-1. Start QPass (the bridge starts with the app) and **unlock the vault** — while the vault is locked, the bridge returns no data.
+1. Start QPass — the bridge starts with the app, even while the vault is locked. While the vault is locked, valid requests return HTTP 423 and the bridge does not read vault data; unlock the vault to return entries.
 2. In *Settings → Browser extension* copy the **port** and **token**; there you can also set a fixed port (empty = random; if busy, a random port is used) and **rotate the token** (the old token stops working immediately).
 3. In the *QPass Bridge* extension popup, enter `127.0.0.1`, the port and the token. The extension works in Chromium browsers (Chrome/Edge/Brave); Firefox is not supported.
-4. The bridge listens only on `127.0.0.1`, accepts only the exact `Host: 127.0.0.1:<port>` header, requires a Bearer token and allows only `chrome-extension://` origins. The token is a local user secret — do not share it or send it anywhere.
+4. The bridge listens only on the loopback address (`127.0.0.1`), accepts only the exact `Host: 127.0.0.1:<port>` header, requires a Bearer token and allows only `chrome-extension://` origins. Pending confirmations are cancelled when the vault locks, and the token file (`userData/bridge-token`) exists even while the vault is locked. The token is a local user secret — do not share it or send it anywhere.
 5. The first time a domain with matching entries is queried, QPass shows a confirmation dialog (*Allow once / Always allow for this domain / Deny*). Unanswered requests expire after 30 seconds. Domains you allowed permanently are stored in `userData/qpass-bridge-approvals.json` and can be revoked in *Settings → Browser extension*.
 
 ## 6. Backup and Portable mode
@@ -99,6 +99,6 @@ Before restoring, copy the current vault file to a safe place. Then:
 
 ## 7. If something does not work
 
-- Check the version under the *About* tab and Section 7 of `README.md` for building from source.
+- Check the version under the *About* tab (on the locked screen click the *About · Help · EULA* link) and Section 7 of `README.md` for building from source.
 - A wrong Master password or a modified file produce the same message — this is intentional, so that it is not revealed which of the two is wrong.
 - Report a security issue privately according to the instructions in [`SECURITY.md`](./SECURITY.md); do not publish a public issue with vulnerability details.

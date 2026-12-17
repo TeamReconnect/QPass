@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { EntryCard } from './EntryCard.js';
 import { EntryEditor } from './EntryEditor.js';
 import { SettingsView } from './SettingsView.js';
-import { AboutView } from './AboutView.js';
 import { StatusBadges } from './StatusBadges.js';
 import type { VaultEntryLite, View } from '../types.js';
 
@@ -91,9 +90,6 @@ export function VaultView({ view, setView, onLocked }: Props) {
             <button className={view === 'settings' ? 'active' : ''} onClick={() => setView('settings')}>
               Postavke
             </button>
-            <button className={view === 'about' ? 'active' : ''} onClick={() => setView('about')}>
-              O aplikaciji
-            </button>
           </nav>
           <div className="footer">
             QPass{appVersion ? ` v${appVersion}` : ''} &copy; {new Date().getFullYear()} — Autor: <strong>Reconnect Dev</strong>
@@ -135,7 +131,6 @@ export function VaultView({ view, setView, onLocked }: Props) {
             </>
           )}
           {view === 'settings' && <SettingsView categories={categories} onChanged={refresh} />}
-          {view === 'about' && <AboutView />}
         </main>
       </div>
       {editing && (

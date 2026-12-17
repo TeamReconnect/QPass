@@ -11,7 +11,7 @@ Das Dokument [`README.md`](./README.md) enthält Installation und technische Det
 1. Starten Sie QPass und wählen Sie *Neuer Tresor* sowie einen Dateipfad (z. B. `mein-tresor.qpass`).
 2. Legen Sie ein **Master-Passwort** fest, das alle fünf Regeln erfüllt: mindestens 12 Zeichen, Klein- und Großbuchstabe, Ziffer und Sonderzeichen. Das Passwort kann nicht wiederhergestellt werden — merken Sie es sich unbedingt oder bewahren Sie es an einem sicheren Ort außerhalb von QPass auf.
 3. Fügen Sie Einträge hinzu (Titel, Benutzername, Passwort, URL, optionaler geheimer TOTP-Schlüssel).
-4. Sperren Sie den Tresor manuell oder warten Sie auf die automatische Sperre (standardmäßig nach 5 Minuten Inaktivität sowie beim Sperren des Bildschirms / beim Ruhezustand des Systems).
+4. Sperren Sie den Tresor manuell oder warten Sie auf die automatische Sperre (standardmäßig nach 5 Minuten Inaktivität; das Sperren beim Sperren des Bildschirms / beim Ruhezustand des Systems ist standardmäßig aktiviert und lässt sich ausschließlich in den Einstellungen ändern).
 
 ## 2. Sicherheitstipp: 2FA-(TOTP-)Geheimnisse und wo sie aufbewahrt werden sollten
 
@@ -26,7 +26,7 @@ Dennoch lohnt es sich, die Faktoren zu trennen:
 
 Die primäre E-Mail-Adresse ist besonders wichtig, da über sie häufig alle anderen Passwörter zurückgesetzt werden — halten Sie ihren zweiten Faktor unabhängig vom Tresor.
 
-> Derselbe Sicherheitstipp wird auch in der Anwendung im Tab **Über** angezeigt (QPass → Über → „Sicherheitstipp — 2FA (TOTP)“).
+> Derselbe Sicherheitstipp wird auch in der Anwendung im Tab **Über** angezeigt (auf dem gesperrten Bildschirm unterhalb der Karte auf den Link *Über · Hilfe · EULA* klicken → Über → „Sicherheitstipp — 2FA (TOTP)“).
 
 ## 3. Importieren von 2FA-Konten (QR-Scanner und Massenimport)
 
@@ -73,10 +73,10 @@ Hinweis: HOTP-Einträge (zählerbasiert statt zeitbasiert) werden nicht unterst�
 
 ## 5. Browser-Erweiterung (lokale Bridge)
 
-1. Starten Sie QPass (die Bridge startet mit der Anwendung) und **entsperren Sie den Tresor** — solange der Tresor gesperrt ist, liefert die Bridge keine Daten.
+1. Starten Sie QPass (die Bridge startet mit der Anwendung, auch solange der Tresor gesperrt ist). Solange der Tresor gesperrt ist, antworten gültige Anfragen mit HTTP 423 und die Bridge liest keine Tresordaten; entsperren Sie den Tresor, um Einträge zu erhalten.
 2. Kopieren Sie unter *Einstellungen → Browser-Erweiterung* **Port** und **Token**; dort können Sie auch einen festen Port einstellen (leer = zufällig; ist er belegt, wird ein zufälliger Port verwendet) und den **Token rotieren** (der alte Token wird sofort ungültig).
 3. Geben Sie im Popup der Erweiterung *QPass Bridge* `127.0.0.1`, den Port und das Token ein. Die Erweiterung funktioniert in Chromium-Browsern (Chrome/Edge/Brave); Firefox wird nicht unterstützt.
-4. Die Bridge lauscht nur auf `127.0.0.1`, akzeptiert nur den exakten Header `Host: 127.0.0.1:<port>`, verlangt ein Bearer-Token und erlaubt nur `chrome-extension://`-Ursprünge. Das Token ist ein lokales Benutzergeheimnis — geben Sie es nicht weiter und senden Sie es nirgendwohin.
+4. Die Bridge lauscht nur auf der Loopback-Adresse (`127.0.0.1`), akzeptiert nur den exakten Header `Host: 127.0.0.1:<port>`, verlangt ein Bearer-Token und erlaubt nur `chrome-extension://`-Ursprünge. Ausstehende Bestätigungen werden beim Sperren des Tresors abgebrochen, und die Token-Datei (`userData/bridge-token`) existiert auch bei gesperrtem Tresor. Das Token ist ein lokales Benutzergeheimnis — geben Sie es nicht weiter und senden Sie es nirgendwohin.
 5. Beim ersten Abruf einer Domain mit passenden Einträgen zeigt QPass einen Bestätigungsdialog (*Einmal erlauben / Für diese Domain immer erlauben / Ablehnen*). Unbeantwortete Anfragen laufen nach 30 Sekunden ab. Dauerhaft erlaubte Domains werden in `userData/qpass-bridge-approvals.json` gespeichert und können unter *Einstellungen → Browser-Erweiterung* widerrufen werden.
 
 ## 6. Backup und Portable-Modus
@@ -99,6 +99,6 @@ Kopieren Sie vor der Wiederherstellung die aktuelle Tresordatei an einen sichere
 
 ## 7. Wenn etwas nicht funktioniert
 
-- Prüfen Sie die Version im Tab *Über* und Abschnitt 7 in `README.md` zum Selbstbau.
+- Prüfen Sie die Version im Tab *Über* (auf dem gesperrten Bildschirm der Link *Über · Hilfe · EULA*) und Abschnitt 7 in `README.md` zum Selbstbau.
 - Ein falsches Master-Passwort oder eine geänderte Datei melden dieselbe Nachricht — das ist beabsichtigt, damit nicht verraten wird, welcher der beiden Fälle vorliegt.
 - Melden Sie ein Sicherheitsproblem privat gemäß den Anweisungen in [`SECURITY.md`](./SECURITY.md); veröffentlichen Sie kein öffentliches Issue mit Details zur Sicherheitslücke.

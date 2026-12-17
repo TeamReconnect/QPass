@@ -125,18 +125,18 @@ Le code source de l'extension se trouve dans le répertoire [`browser-extension/
 
 Étapes de connexion :
 
-1. Lancez QPass — le pont local démarre avec l'application ; le coffre doit être **déverrouillé** avant que le pont ne renvoie des données.
+1. Lancez QPass — le pont local démarre avec l'application, même lorsque le coffre est verrouillé. Il écoute uniquement sur l'adresse de bouclage (`127.0.0.1`) et exige un jeton ; tant que le coffre est verrouillé, les requêtes valides renvoient HTTP 423 et le pont ne lit aucune donnée du coffre.
 2. Ouvrez **Paramètres → Extension de navigateur** et copiez le **port** et le **jeton**. Vous pouvez aussi y définir un port fixe (s'il est occupé, un port aléatoire est utilisé) et renouveler le jeton.
 3. Dans le popup de l'extension *QPass Bridge*, saisissez `127.0.0.1`, le port et le jeton.
 
 Modèle de sécurité du pont (`src/main/bridge.ts`) :
 
 - écoute exclusivement sur `127.0.0.1` (port aléatoire par défaut, port fixe en option) et n'accepte que l'en-tête exact `Host: 127.0.0.1:<port>` (protection contre le DNS rebinding) ;
-- chaque requête doit porter l'en-tête `Authorization: Bearer <token>` (jeton de 32 octets généré par CSPRNG, stocké dans `userData/bridge-token` avec les droits `0600`) ; le jeton peut être renouvelé dans les Paramètres et l'ancien jeton cesse immédiatement de fonctionner ;
+- chaque requête doit porter l'en-tête `Authorization: Bearer <token>` (jeton de 32 octets généré par CSPRNG, stocké dans `userData/bridge-token` avec les droits `0600` ; le fichier de jeton existe même lorsque le coffre est verrouillé) ; le jeton peut être renouvelé dans les Paramètres et l'ancien jeton cesse immédiatement de fonctionner ;
 - CORS est restreint exclusivement aux origines `chrome-extension://` ;
 - seule la route `POST /match` est disponible pour récupérer le nom d'utilisateur et le mot de passe associés à un nom d'hôte ;
 - la première requête pour un domaine ayant des entrées correspondantes ouvre une boîte de confirmation dans QPass (*Autoriser une fois / Toujours autoriser pour ce domaine / Refuser*) ; les approbations « toujours » sont stockées dans `userData/qpass-bridge-approvals.json` et peuvent être révoquées dans les Paramètres ; les requêtes sans réponse expirent après 30 secondes ;
-- le coffre doit être déverrouillé ; le pont n'expose ni le mot de passe maître ni le DEK et ne propose aucune route d'écriture ni d'énumération de toutes les entrées.
+- le coffre doit être déverrouillé pour renvoyer des données ; tant qu'il est verrouillé, les requêtes valides reçoivent 423 et le pont ne lit aucune donnée du coffre, les confirmations en attente sont annulées lors du verrouillage du coffre, et le pont n'expose ni le mot de passe maître ni le DEK et ne propose aucune route d'écriture ni d'énumération de toutes les entrées.
 
 ### 📲 Secrets 2FA TOTP et import groupé
 
@@ -153,7 +153,7 @@ QPass **stocke et importe des secrets TOTP** dans le coffre chiffré pour les ut
 - La copie d'un nom d'utilisateur ou d'un mot de passe déclenche l'effacement automatique du presse-papiers après **20 secondes** (valeur par défaut). Le presse-papiers n'est effacé que s'il contient encore la valeur copiée — le contenu étranger reste intact. Le verrouillage du coffre efface aussi la valeur copiée si elle est encore dans le presse-papiers. Les secrets TOTP ne sont jamais copiés dans le presse-papiers.
 - Le délai d'effacement est configurable entre **10 et 120 secondes** ; le bouton **Effacer le presse-papiers** dans les Paramètres efface immédiatement le presse-papiers et annule le minuteur.
 - Sous Windows, QPass marque la valeur copiée comme exclue de l'historique du presse-papiers (Win+V) et de l'envoi vers le cloud, afin que Win+V ne l'affiche pas. **Limites :** cela ne couvre pas les entrées déjà enregistrées dans Win+V, n'affecte pas les gestionnaires de presse-papiers tiers et ne s'applique pas à macOS/Linux.
-- Le coffre se verrouille automatiquement après **5 minutes** d'inactivité ainsi que lors de la mise en veille ou du verrouillage de l'écran.
+- Le coffre se verrouille automatiquement après **5 minutes** d'inactivité. Le verrouillage lors de la mise en veille du système ou du verrouillage de l'écran est **activé par défaut** et se modifie uniquement dans les **Paramètres**.
 
 ---
 

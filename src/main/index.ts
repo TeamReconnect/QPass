@@ -18,13 +18,14 @@ import { addCategory, addEntry, deleteEntry, getEntryForEditor, removeCategory, 
 import { EntryInputSchema } from './vault/entries.js';
 import { vaultExists } from './vault/manager.js';
 import type { VaultData } from './vault/types.js';
-import { VaultSettingsSchema } from './vault/types.js';
 import { generatePassword, DEFAULT_PASSWORD_OPTIONS } from './generator/password.js';
 import { passwordToBytes, wipe } from './crypto/memory.js';
 import { enableBiometric, hasBiometricStore, isBiometricAvailable, promptBiometric, readBiometricDek, disableBiometric } from './biometrics.js';
 import { disableQuickUnlockIfPresent, resealQuickUnlockAfterRekey, type QuickUnlockStore } from './quick-unlock.js';
 import { ClipboardGuard, buildSensitiveClipboardItems } from './clipboard-guard.js';
 import { changePasswordErrorCode } from './change-password.js';
+import { getSecuritySettings, updateSecuritySettings } from './settings.js';
+import { registerSystemLock } from './system-lock.js';
 import { backupSend, configureBackup, getBackupStatus, initBackup, saveBackupSecret } from './sync.js';
 import {
   AppDocArgs,
@@ -37,6 +38,7 @@ import {
   ClipboardCopyArgs,
   EntryGetArgs,
   IPC,
+  SettingsGetArgs,
   VaultChangePasswordArgs,
   VaultCreateArgs,
   type AppDocKind,
@@ -176,15 +178,6 @@ function createWindow(): void {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   void win.loadURL(rendererUrl());
-}
-
-// ---------- Zaključavanje na sleep/lock ----------
-function armSystemLock(): void {
-  const enabled = vault.isUnlocked ? vault.read((d) => d.settings.lockOnSystemSleep) : true;
-  if (!enabled) return;
-  powerMonitor.on('lock-screen', () => vault.lock('system'));
-  powerMonitor.on('suspend', () => vault.lock('system'));
-  powerMonitor.on('unlock-screen', () => win?.focus());
 }
 
 // ---------- Biometrija ----------
@@ -356,11 +349,17 @@ function registerIpc(): void {
     }),
   );
 
+  ipcMain.handle(IPC.settingsGet, (_e, args) =>
+    wrap(() => {
+      parse(SettingsGetArgs, args ?? {});
+      return { settings: getSecuritySettings(vault) };
+    }),
+  );
+
   ipcMain.handle(IPC.settingsUpdate, (_e, args) =>
     wrap(async () => {
-      const a = parse(VaultSettingsSchema.partial().strict(), args);
-      await vault.mutate((d) => Object.assign(d.settings, a));
-      return { settings: vault.read((d) => d.settings) };
+      const settings = await updateSecuritySettings(vault, args);
+      return { settings };
     }),
   );
 
@@ -640,7 +639,8 @@ app.whenReady().then(() => {
   registerIpc();
   armAutoTypeResume();
   createWindow();
-  armSystemLock();
+  // Slušatelji se registriraju jednom; svaki događaj čita trenutnu postavku.
+  registerSystemLock({ powerMonitor, vault, focusWindow: () => win?.focus() });
   registerAutoTypeShortcut();
   // Lokalni most za browser ekstenziju (127.0.0.1, token-auth, potvrda po domeni). Ne blokira UI.
   void startBridge(vault, app.getPath('userData'), {

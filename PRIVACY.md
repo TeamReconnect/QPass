@@ -19,7 +19,8 @@ QPass je **offline-first, zero-knowledge** upravitelj lozinkama. Aplikacija ne p
 | Podatak | Gdje se nalazi | Svrha |
 |---|---|---|
 | Šifrirani sef (`.qpass`) | Datoteka koju odaberete pri stvaranju sefa | Pohrana lozinki, TOTP tajni i povezanih zapisa |
-| Postavke aplikacije | Mapa `userData` (ili `vault-data` u Portable modu) | Jezik, sigurnosne opcije, ponašanje sučelja |
+| Sigurnosne postavke (auto-lock, brisanje međuspremnika, zaključavanje pri mirovanju / zaključavanju zaslona) | Šifrirani sef (`.qpass`) | Pohrana sigurnosnih postavki zajedno sa sefom |
+| Jezik sučelja | Mapa `userData` (ili `vault-data` u Portable modu) | Odabrani jezik aplikacije |
 | Konfiguracija Auto-Typea | `auto-type.json` u mapi `userData` | Prečac i ponašanje automatskog upisa |
 | Token lokalnog mosta | `userData/bridge-token` (prava `0600`) | Autentifikacija browser ekstenzije prema `127.0.0.1` |
 | Konfiguracija i odobrenja mosta | `userData/qpass-bridge.json`, `userData/qpass-bridge-approvals.json` | Fiksni port i domene kojima je korisnik trajno dopustio pristup |
@@ -40,7 +41,7 @@ Svi navedeni podaci pohranjuju se isključivo na vašem računalu odnosno na USB
 QPass koristi mrežu isključivo u sljedećim slučajevima:
 
 1. **Ručni Cloud Backup** — samo kada korisnik izričito klikne *Pošalji backup*. Šalje se već šifrirana `.qpass` datoteka na odredište koje odabere korisnik: lokalna sinkronizirana mapa (npr. Google Drive ili OneDrive), privatni GitHub repozitorij ili WebDAV poslužitelj. Na tim odredištima vrijede pravila privatnosti odgovarajućeg pružatelja usluge.
-2. **Lokalni most za browser ekstenziju** — sluša isključivo na `127.0.0.1`, prihvaća samo točan `Host: 127.0.0.1:<port>`, prima zahtjeve samo od ekstenzija podrijetla `chrome-extension://` uz Bearer token i za novu domenu traži potvrdu u QPass prozoru. Promet ne napušta računalo.
+2. **Lokalni most za browser ekstenziju** — sluša isključivo na `127.0.0.1`, prihvaća samo točan `Host: 127.0.0.1:<port>`, prima zahtjeve samo od ekstenzija podrijetla `chrome-extension://` uz Bearer token i za novu domenu traži potvrdu u QPass prozoru. Most se pokreće s aplikacijom; dok je sef zaključan, valjani zahtjevi vraćaju HTTP 423 i ne čitaju podatke, potvrde u tijeku otkazuju se pri zaključavanju sefa, a datoteka tokena postoji i dok je sef zaključan. Promet ne napušta računalo.
 
 Nema pozadinske sinkronizacije, automatskog slanja podataka ni provjere ažurnosti putem vanjskih servisa.
 
@@ -50,7 +51,7 @@ Brzo otključavanje je isključeno po defaultu. Ako ga omogućite, na Windowsu s
 
 ### 6. Međuspremnik i lokalne datoteke
 
-Kopirani korisničko ime ili lozinka automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 sekundi). TOTP tajna se ne kopira u međuspremnik. Brisanje se izvršava samo ako je u međuspremniku još uvijek kopirana vrijednost (pamti se samo SHA-256 hash); ručno brisanje i zaključavanje sefa također brišu kopirani sadržaj. Na Windowsu QPass kopirani unos označava kao izuzet od Win+V povijesti i slanja u oblak, ali to ne vrijedi za već spremljene Win+V stavke, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux. Sef se automatski zaključava nakon 5 minuta neaktivnosti te pri mirovanju ili zaključavanju zaslona. QPass ne zapisuje sadržaj sefa ni tajne u datoteke dnevnika (logove).
+Kopirani korisničko ime ili lozinka automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 sekundi). TOTP tajna se ne kopira u međuspremnik. Brisanje se izvršava samo ako je u međuspremniku još uvijek kopirana vrijednost (pamti se samo SHA-256 hash); ručno brisanje i zaključavanje sefa također brišu kopirani sadržaj. Na Windowsu QPass kopirani unos označava kao izuzet od Win+V povijesti i slanja u oblak, ali to ne vrijedi za već spremljene Win+V stavke, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux. Sef se automatski zaključava nakon 5 minuta neaktivnosti (podesivo u Postavkama); zaključavanje pri mirovanju ili zaključavanju zaslona zadano je uključeno i može se isključiti isključivo u Postavkama. QPass ne zapisuje sadržaj sefa ni tajne u datoteke dnevnika (logove).
 
 ### 7. Vaša prava i brisanje podataka
 
@@ -84,9 +85,9 @@ QPass is an **offline-first, zero-knowledge** password manager. The application 
 
 QPass processes only the data required for its operation, stored locally on your device:
 
-- the encrypted vault file (`.qpass`) you choose when creating the vault;
-- application settings in the `userData` folder (or `vault-data` in Portable mode);
-- Auto-Type configuration (`auto-type.json`), the local bridge token (`userData/bridge-token`, permissions `0600`), bridge configuration (`userData/qpass-bridge.json` — fixed port) and permanently approved bridge domains (`userData/qpass-bridge-approvals.json`);
+- the encrypted vault file (`.qpass`) you choose when creating the vault — it also contains the security settings (auto-lock timeout, clipboard clearing time, lock on system sleep / screen lock);
+- the UI language and Auto-Type configuration (`auto-type.json`) in the `userData` folder (or `vault-data` in Portable mode);
+- local bridge files: the token (`userData/bridge-token`, permissions `0600`), configuration (`userData/qpass-bridge.json` — fixed port) and permanently approved bridge domains (`userData/qpass-bridge-approvals.json`);
 - backup credentials (GitHub PAT, WebDAV password), stored in the Electron `safeStorage` encrypted store — or in session memory only in Portable mode;
 - the DEK and decrypted records in process memory only while the vault is unlocked; they are wiped on lock.
 
@@ -99,7 +100,7 @@ No telemetry, analytics or crash reports. No user accounts, servers or cloud syn
 QPass uses the network only for:
 
 1. **Manual Cloud Backup** — only when the user explicitly clicks *Send backup*; the already-encrypted `.qpass` file is sent to a destination chosen by the user (local synced folder such as Google Drive or OneDrive, private GitHub repository or WebDAV server). The privacy policy of the respective provider applies at that destination.
-2. **Local bridge for the browser extension** — listens only on `127.0.0.1`, accepts only the exact `Host: 127.0.0.1:<port>` header, accepts requests only from `chrome-extension://` origins with a Bearer token and asks for confirmation in the QPass window for a new domain. Traffic never leaves the computer.
+2. **Local bridge for the browser extension** — listens only on `127.0.0.1`, accepts only the exact `Host: 127.0.0.1:<port>` header, accepts requests only from `chrome-extension://` origins with a Bearer token and asks for confirmation in the QPass window for a new domain. The bridge starts with the app; while the vault is locked, valid requests return HTTP 423 and do not read vault data, pending confirmations are cancelled on vault lock, and the token file exists even while the vault is locked. Traffic never leaves the computer.
 
 There is no background synchronization, automatic data transfer or update check against external services.
 
@@ -109,7 +110,7 @@ Quick unlock is off by default. If you enable it, on Windows the DEK is protecte
 
 ### 6. Clipboard and local files
 
-Copied usernames and passwords are automatically cleared from the clipboard after 20 seconds (configurable 10–120 seconds). TOTP secrets are not copied to the clipboard. The clipboard is cleared only if it still holds the copied value (only a SHA-256 hash is kept); manual clear and vault lock also wipe the copied value. On Windows, QPass marks the copied value as excluded from Win+V history and cloud clipboard upload, but this does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux. The vault locks automatically after 5 minutes of inactivity and on system sleep or screen lock. QPass never writes vault contents or secrets to log files.
+Copied usernames and passwords are automatically cleared from the clipboard after 20 seconds (configurable 10–120 seconds). TOTP secrets are not copied to the clipboard. The clipboard is cleared only if it still holds the copied value (only a SHA-256 hash is kept); manual clear and vault lock also wipe the copied value. On Windows, QPass marks the copied value as excluded from Win+V history and cloud clipboard upload, but this does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux. The vault locks automatically after 5 minutes of inactivity (configurable in Settings); locking on system sleep or screen lock is enabled by default and can be disabled only in Settings. QPass never writes vault contents or secrets to log files.
 
 ### 7. Your rights and data deletion
 

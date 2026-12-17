@@ -125,18 +125,18 @@ The extension source is located in the [`browser-extension/`](./browser-extensio
 
 Connection steps:
 
-1. Start QPass — the local bridge starts with the app; the vault must be **unlocked** before the bridge returns data.
+1. Start QPass — the local bridge starts with the app, even while the vault is locked. It listens only on the loopback address (127.0.0.1) and requires a token; while the vault is locked, valid requests return HTTP 423 and the bridge does not read vault data.
 2. Open **Settings → Browser Extension** and copy the **port** and **token**. You can also set a fixed port here (if the chosen port is busy, a random port is used) and rotate the token.
 3. In the *QPass Bridge* extension popup, enter `127.0.0.1`, the port and the token.
 
 Security model of the bridge (`src/main/bridge.ts`):
 
 - listens exclusively on `127.0.0.1` (random port by default, optional fixed port) and accepts only the exact `Host: 127.0.0.1:<port>` header (DNS rebinding protection);
-- every request must carry the header `Authorization: Bearer <token>` (a 32-byte CSPRNG-generated token stored in `userData/bridge-token` with `0600` permissions); the token can be rotated in Settings and the old token stops working immediately;
+- every request must carry the header `Authorization: Bearer <token>` (a 32-byte CSPRNG-generated token stored in `userData/bridge-token` with `0600` permissions; the token file exists even while the vault is locked); the token can be rotated in Settings and the old token stops working immediately;
 - CORS is restricted exclusively to `chrome-extension://` origins;
 - the only route available is `POST /match`, returning the username and password for a hostname;
 - the first request for a domain that has matching entries opens a confirmation dialog in QPass (*Allow once / Always allow for this domain / Deny*); "always" approvals are stored in `userData/qpass-bridge-approvals.json` and can be revoked in Settings; unanswered requests expire after 30 seconds;
-- the vault must be unlocked; the bridge never exposes the Master password or DEK and has no write or entry-enumeration routes.
+- the vault must be unlocked to return data; while locked, valid requests receive 423 and the bridge does not read vault data, pending confirmations are cancelled when the vault locks, and the bridge never exposes the Master password or DEK and has no write or entry-enumeration routes.
 
 ### 📲 2FA TOTP secrets & Bulk Import
 
@@ -153,7 +153,7 @@ QPass **stores and imports TOTP secrets** in the encrypted vault for use with an
 - Copying a username or password triggers automatic clipboard clearing after **20 seconds** (default). The clipboard is cleared only if it still holds the copied value — foreign content is left untouched. Locking the vault also clears the copied value if it is still in the clipboard. TOTP secrets are never copied to the clipboard.
 - The clearing time is configurable between **10 and 120 seconds**; the **Clear clipboard** button in Settings clears the clipboard immediately and cancels the timer.
 - On Windows, QPass marks the copied value as excluded from clipboard history (Win+V) and cloud clipboard upload, so Win+V should not show it. **Limitations:** this does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux.
-- The vault locks automatically after **5 minutes** of inactivity and when the system goes to sleep or locks the screen.
+- The vault locks automatically after **5 minutes** of inactivity. Locking on system sleep or screen lock is **enabled by default** and can be changed only in **Settings**.
 
 ---
 

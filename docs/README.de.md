@@ -125,18 +125,18 @@ Der Quellcode der Erweiterung befindet sich im Verzeichnis [`browser-extension/`
 
 Verbindungsschritte:
 
-1. Starten Sie QPass — die lokale Bridge startet mit der Anwendung; der Tresor muss **entsperrt** sein, bevor die Bridge Daten liefert.
+1. Starten Sie QPass — die lokale Bridge startet mit der Anwendung, auch solange der Tresor gesperrt ist. Sie lauscht nur auf der Loopback-Adresse (`127.0.0.1`) und verlangt einen Token; solange der Tresor gesperrt ist, antworten gültige Anfragen mit HTTP 423 und die Bridge liest keine Tresordaten.
 2. Öffnen Sie **Einstellungen → Browser-Erweiterung** und kopieren Sie **Port** und **Token**. Dort können Sie auch einen festen Port einstellen (ist er belegt, wird ein zufälliger Port verwendet) und den Token rotieren.
 3. Geben Sie im Popup der Erweiterung *QPass Bridge* `127.0.0.1`, den Port und das Token ein.
 
 Sicherheitsmodell der Bridge (`src/main/bridge.ts`):
 
 - lauscht ausschließlich auf `127.0.0.1` (standardmäßig zufälliger Port, optional fester Port) und akzeptiert nur den exakten Header `Host: 127.0.0.1:<port>` (Schutz vor DNS-Rebinding);
-- jede Anfrage muss den Header `Authorization: Bearer <token>` enthalten (ein 32-Byte-Token aus einem CSPRNG, gespeichert in `userData/bridge-token` mit Rechten `0600`); der Token kann in den Einstellungen rotiert werden und der alte Token wird sofort ungültig;
+- jede Anfrage muss den Header `Authorization: Bearer <token>` enthalten (ein 32-Byte-Token aus einem CSPRNG, gespeichert in `userData/bridge-token` mit Rechten `0600`; die Token-Datei existiert auch bei gesperrtem Tresor); der Token kann in den Einstellungen rotiert werden und der alte Token wird sofort ungültig;
 - CORS ist ausschließlich auf `chrome-extension://`-Ursprünge beschränkt;
 - verfügbar ist nur die Route `POST /match`, um Benutzername und Passwort anhand des Hostnamens abzurufen;
 - die erste Anfrage für eine Domain mit passenden Einträgen öffnet einen Bestätigungsdialog in QPass (*Einmal erlauben / Für diese Domain immer erlauben / Ablehnen*); dauerhafte Genehmigungen werden in `userData/qpass-bridge-approvals.json` gespeichert und können in den Einstellungen widerrufen werden; unbeantwortete Anfragen laufen nach 30 Sekunden ab;
-- der Tresor muss entsperrt sein; die Bridge legt weder das Master-Passwort noch den DEK offen und bietet keine Schreib- oder Aufzählungsrouten für alle Einträge.
+- der Tresor muss entsperrt sein, um Daten zu liefern; solange er gesperrt ist, erhalten gültige Anfragen 423 und die Bridge liest keine Tresordaten, ausstehende Bestätigungen werden beim Sperren des Tresors abgebrochen, und die Bridge legt weder das Master-Passwort noch den DEK offen und bietet keine Schreib- oder Aufzählungsrouten für alle Einträge.
 
 ### 📲 2FA-TOTP-Geheimnisse & Massenimport
 
@@ -153,7 +153,7 @@ QPass **speichert und importiert TOTP-Geheimnisse** im verschlüsselten Tresor z
 - Das Kopieren von Benutzername oder Passwort startet die automatische Leerung der Zwischenablage nach **20 Sekunden** (Standard). Die Zwischenablage wird nur geleert, wenn sie noch den kopierten Wert enthält — fremde Inhalte bleiben unberührt. Das Sperren des Tresors löscht den kopierten Wert ebenfalls, sofern er noch in der Zwischenablage liegt. TOTP-Geheimnisse werden niemals in die Zwischenablage kopiert.
 - Die Leerungszeit ist zwischen **10 und 120 Sekunden** einstellbar; die Schaltfläche **Zwischenablage leeren** in den Einstellungen leert die Zwischenablage sofort und bricht den Timer ab.
 - Unter Windows markiert QPass den kopierten Wert als von der Zwischenablageverlaufsliste (Win+V) und vom Cloud-Upload ausgeschlossen, sodass Win+V ihn nicht anzeigen sollte. **Einschränkungen:** Das gilt nicht für bereits in Win+V gespeicherte Einträge, hat keine Auswirkung auf Zwischenablage-Manager von Drittanbietern und gilt nicht für macOS/Linux.
-- Der Tresor sperrt sich automatisch nach **5 Minuten** Inaktivität sowie beim Ruhezustand oder Sperren des Bildschirms.
+- Der Tresor sperrt sich automatisch nach **5 Minuten** Inaktivität. Das Sperren bei Ruhezustand des Systems oder Bildschirmsperre ist **standardmäßig aktiviert** und lässt sich ausschließlich in den **Einstellungen** ändern.
 
 ---
 

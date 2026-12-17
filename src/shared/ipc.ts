@@ -22,6 +22,7 @@ export const IPC = {
   entryDelete: 'entry:delete',
   categoryAdd: 'category:add',
   categoryRemove: 'category:remove',
+  settingsGet: 'settings:get',
   settingsUpdate: 'settings:update',
   clipboardCopy: 'clipboard:copy',
   clipboardClear: 'clipboard:clear',
@@ -132,13 +133,19 @@ export const EntryGetArgs = z.object({ id: z.string().uuid() }).strict();
 export const CategoryAddArgs = z.object({ name: z.string().trim().min(1).max(64) }).strict();
 export const CategoryRemoveArgs = z.object({ name: z.string().min(1).max(64), fallback: z.string().max(64).optional() }).strict();
 
-export const SettingsUpdateArgs = z
+/** Sigurnosne postavke sefa — jedina polja koja vraća settings:get i mijenja settings:update. */
+export const SecuritySettingsSchema = z
   .object({
-    autoLockMinutes: z.number().int().min(1).max(240).optional(),
-    clipboardClearSeconds: z.number().int().min(10).max(120).optional(),
-    lockOnSystemSleep: z.boolean().optional(),
+    autoLockMinutes: z.number().int().min(1).max(240),
+    clipboardClearSeconds: z.number().int().min(10).max(120),
+    lockOnSystemSleep: z.boolean(),
   })
   .strict();
+export type SecuritySettings = z.infer<typeof SecuritySettingsSchema>;
+
+/** settings:get ne prima polja (strict: nepoznata polja su greška). */
+export const SettingsGetArgs = z.object({}).strict();
+export const SettingsUpdateArgs = SecuritySettingsSchema.partial().strict();
 
 export const ClipboardCopyArgs = z.object({ id: z.string().uuid(), field: z.enum(['password', 'username']) }).strict();
 

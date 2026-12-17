@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import type { BackupDestination, BackupSendRecord, BackupStatus, QuickUnlockRekeyResult } from '../../shared/ipc.js';
+import type { BackupDestination, BackupSendRecord, BackupStatus, QuickUnlockRekeyResult, SecuritySettings } from '../../shared/ipc.js';
 import { evaluateMasterPassword, MASTER_PASSWORD_RULES } from '../../shared/password-policy.js';
 import { parseTotpImportText, parseTotpQrContent, TotpImportError, type TotpAccount } from '../../shared/totp-import.js';
 import { decodeQrFromBlob, imageFromClipboardData, readQrFromClipboard } from '../lib/qr.js';
@@ -22,11 +22,7 @@ interface Props {
   onChanged: () => void;
 }
 
-interface Settings {
-  autoLockMinutes: number;
-  clipboardClearSeconds: number;
-  lockOnSystemSleep: boolean;
-}
+type Settings = SecuritySettings;
 
 interface Bridge {
   enabled: boolean;
@@ -206,6 +202,9 @@ export function SettingsView({ categories, onChanged }: Props) {
   }, [awaitingPaste]);
 
   useEffect(() => {
+    void window.qvault.settingsGet().then((r) => {
+      if (r.ok) setS(r.data.settings);
+    });
     void window.qvault.biometricAvailable().then((r) => r.ok && setBiometric(r.data));
     void window.qvault.appInfo().then((r) => r.ok && setPlatform(r.data.platform));
     void window.qvault.bridgeInfo().then((r) => {
@@ -231,9 +230,9 @@ export function SettingsView({ categories, onChanged }: Props) {
   }, []);
 
   async function saveSettings(patch: Partial<Settings>) {
-    const next = { ...s, ...patch };
-    setS(next);
     const r = await window.qvault.settingsUpdate(patch);
+    // Autoritativne vrijednosti iz sefa (ne lokalna optimistična kopija).
+    if (r.ok) setS(r.data.settings);
     setSaved(r.ok ? 'Spremljeno.' : r.error);
     setTimeout(() => setSaved(null), 2000);
   }
@@ -857,7 +856,7 @@ export function SettingsView({ categories, onChanged }: Props) {
           </>
         ) : (
           <div className="meta" style={{ color: 'var(--warn)' }}>
-            Lokalni most nije pokrenut. Pokrenite QPass i otključajte sef.
+            {t('bridge.notRunning')}
           </div>
         )}
 

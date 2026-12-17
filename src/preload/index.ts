@@ -17,6 +17,7 @@ import {
   type BridgeConfirmDecision,
   type BridgeConfirmRequest,
   type IpcResult,
+  type SecuritySettings,
   type VaultChangePasswordResult,
   type VaultState,
 } from '../shared/ipc.js';
@@ -41,7 +42,8 @@ export interface QVaultApi {
   entryDelete(id: string): Promise<IpcResult<Record<string, never>>>;
   categoryAdd(name: string): Promise<IpcResult<Record<string, never>>>;
   categoryRemove(name: string, fallback?: string): Promise<IpcResult<Record<string, never>>>;
-  settingsUpdate(settings: Record<string, unknown>): Promise<IpcResult<Record<string, unknown>>>;
+  settingsGet(): Promise<IpcResult<{ settings: SecuritySettings }>>;
+  settingsUpdate(settings: Partial<SecuritySettings>): Promise<IpcResult<{ settings: SecuritySettings }>>;
   clipboardCopy(id: string, field: 'password' | 'username'): Promise<IpcResult<{ clearedIn: number }>>;
   clipboardClear(): Promise<IpcResult<Record<string, never>>>;
   generatePassword(opts?: Record<string, unknown>): Promise<IpcResult<{ password: string }>>;
@@ -103,7 +105,9 @@ contextBridge.exposeInMainWorld('qvault', {
   entryDelete: (id: string) => invoke(IPC.entryDelete, { id }),
   categoryAdd: (name: string) => invoke(IPC.categoryAdd, { name }),
   categoryRemove: (name: string, fallback?: string) => invoke(IPC.categoryRemove, { name, fallback }),
-  settingsUpdate: (settings: Record<string, unknown>) => invoke(IPC.settingsUpdate, settings),
+  settingsGet: () => invoke<{ settings: SecuritySettings }>(IPC.settingsGet),
+  settingsUpdate: (settings: Partial<SecuritySettings>) =>
+    invoke<{ settings: SecuritySettings }>(IPC.settingsUpdate, settings),
   clipboardCopy: (id: string, field: 'password' | 'username') => invoke(IPC.clipboardCopy, { id, field }),
   clipboardClear: () => invoke(IPC.clipboardClear),
   generatePassword: (opts: Record<string, unknown> = {}) => invoke(IPC.generatePassword, opts),

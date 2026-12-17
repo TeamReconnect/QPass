@@ -125,18 +125,18 @@ Il codice sorgente dell'estensione si trova nella directory [`browser-extension/
 
 Procedura di connessione:
 
-1. Avviare QPass — il ponte locale si avvia con l'applicazione; la cassaforte deve essere **sbloccata** prima che il ponte restituisca dati.
+1. Avviare QPass — il ponte locale si avvia con l'applicazione, anche mentre la cassaforte è bloccata. Ascolta solo sull'indirizzo di loopback (`127.0.0.1`) e richiede un token; mentre la cassaforte è bloccata, le richieste valide restituiscono HTTP 423 e il ponte non legge dati della cassaforte.
 2. Aprire **Impostazioni → Estensione del browser** e copiare **porta** e **token**. Qui è anche possibile impostare una porta fissa (se occupata, viene usata una porta casuale) e ruotare il token.
 3. Nel popup dell'estensione *QPass Bridge* inserire `127.0.0.1`, la porta e il token.
 
 Modello di sicurezza del ponte (`src/main/bridge.ts`):
 
 - ascolta esclusivamente su `127.0.0.1` (porta casuale per impostazione predefinita, porta fissa opzionale) e accetta solo l'intestazione esatta `Host: 127.0.0.1:<port>` (protezione dal DNS rebinding);
-- ogni richiesta deve avere l'intestazione `Authorization: Bearer <token>` (token di 32 byte generato da CSPRNG, memorizzato in `userData/bridge-token` con permessi `0600`); il token può essere ruotato nelle Impostazioni e il vecchio token smette subito di funzionare;
+- ogni richiesta deve avere l'intestazione `Authorization: Bearer <token>` (token di 32 byte generato da CSPRNG, memorizzato in `userData/bridge-token` con permessi `0600`; il file del token esiste anche con la cassaforte bloccata); il token può essere ruotato nelle Impostazioni e il vecchio token smette subito di funzionare;
 - CORS è limitato esclusivamente alle origini `chrome-extension://`;
 - è disponibile solo la rotta `POST /match` per ottenere nome utente e password in base al nome host;
 - la prima richiesta per un dominio con voci corrispondenti apre una finestra di conferma in QPass (*Consenti una volta / Consenti sempre per questo dominio / Rifiuta*); le approvazioni «sempre» sono salvate in `userData/qpass-bridge-approvals.json` e possono essere revocate nelle Impostazioni; le richieste senza risposta scadono dopo 30 secondi;
-- la cassaforte deve essere sbloccata; il ponte non espone la password master né il DEK e non dispone di rotte di scrittura né di enumerazione di tutte le voci.
+- la cassaforte deve essere sbloccata per restituire dati; mentre è bloccata, le richieste valide ricevono 423 e il ponte non legge dati della cassaforte, le conferme in sospeso vengono annullate al blocco della cassaforte, e il ponte non espone la password master né il DEK e non dispone di rotte di scrittura né di enumerazione di tutte le voci.
 
 ### 📲 Segreti 2FA TOTP e importazione in blocco
 
@@ -153,7 +153,7 @@ QPass **archivia e importa segreti TOTP** nella cassaforte cifrata per utilizzar
 - La copia di nome utente o password avvia la cancellazione automatica degli appunti dopo **20 secondi** (predefinito). Gli appunti vengono svuotati solo se contengono ancora il valore copiato — il contenuto estraneo resta intatto. Il blocco della cassaforte cancella anch'esso il valore copiato se è ancora negli appunti. I segreti TOTP non vengono mai copiati negli appunti.
 - Il tempo di cancellazione è configurabile tra **10 e 120 secondi**; il pulsante **Svuota appunti** nelle Impostazioni svuota subito gli appunti e annulla il timer.
 - Su Windows, QPass contrassegna il valore copiato come escluso dalla cronologia degli appunti (Win+V) e dal caricamento nel cloud, così Win+V non dovrebbe mostrarlo. **Limitazioni:** questo non vale per le voci già salvate in Win+V, non influisce sui gestori di appunti di terze parti e non si applica a macOS/Linux.
-- La cassaforte si blocca automaticamente dopo **5 minuti** di inattività e quando il sistema va in sospensione o blocca lo schermo.
+- La cassaforte si blocca automaticamente dopo **5 minuti** di inattività. Il blocco in caso di sospensione del sistema o blocco dello schermo è **attivo per impostazione predefinita** e si modifica solo nelle **Impostazioni**.
 
 ---
 

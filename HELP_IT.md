@@ -11,7 +11,7 @@ Il documento [`README.md`](./README.md) contiene installazione e dettagli tecnic
 1. Avvia QPass, scegli *Nuova cassaforte* e un percorso file (ad es. `mia-cassaforte.qpass`).
 2. Imposta una **password master** che soddisfi tutte e cinque le regole: almeno 12 caratteri, una lettera minuscola e una maiuscola, una cifra e un carattere speciale. La password non può essere recuperata — memorizzala oppure conservala in un luogo sicuro fuori da QPass.
 3. Aggiungi le voci (titolo, nome utente, password, URL, chiave segreta TOTP facoltativa).
-4. Blocca la cassaforte manualmente oppure attendi il blocco automatico (5 minuti di inattività per impostazione predefinita, oltre che al blocco dello schermo / sospensione del sistema).
+4. Blocca la cassaforte manualmente oppure attendi il blocco automatico (5 minuti di inattività per impostazione predefinita; il blocco in caso di blocco dello schermo / sospensione del sistema è attivo per impostazione predefinita e si modifica solo nelle Impostazioni).
 
 ## 2. Consiglio di sicurezza: segreti 2FA (TOTP) e dove conservarli
 
@@ -26,7 +26,7 @@ Vale comunque la pena separare i fattori:
 
 L'e-mail principale è particolarmente importante perché spesso attraverso di essa vengono reimpostate tutte le altre password — mantieni il suo secondo fattore indipendente dalla cassaforte.
 
-> Lo stesso consiglio di sicurezza è mostrato anche nell'applicazione, nella scheda **Informazioni** (QPass → Informazioni → «Consiglio di sicurezza — 2FA (TOTP)»).
+> Lo stesso consiglio di sicurezza è mostrato anche nell'applicazione, nella scheda **Informazioni** (nella schermata di blocco, sotto il riquadro, fai clic sul link *Informazioni · Guida · EULA* → Informazioni → «Consiglio di sicurezza — 2FA (TOTP)»).
 
 ## 3. Importazione degli account 2FA (lettore QR e importazione multipla)
 
@@ -73,10 +73,10 @@ Nota: i record HOTP (contatori non basati sul tempo) non sono supportati e vengo
 
 ## 5. Estensione del browser (ponte locale)
 
-1. Avvia QPass (il ponte si avvia con l'applicazione) e **sblocca la cassaforte** — finché la cassaforte è bloccata, il ponte non restituisce dati.
+1. Avvia QPass (il ponte si avvia con l'applicazione, anche mentre la cassaforte è bloccata). Mentre la cassaforte è bloccata, le richieste valide restituiscono HTTP 423 e il ponte non legge dati della cassaforte; sblocca la cassaforte per restituire le voci.
 2. In *Impostazioni → Estensione del browser* copia **porta** e **token**; qui puoi anche impostare una porta fissa (vuoto = casuale; se occupata, viene usata una porta casuale) e **ruotare il token** (il vecchio token smette subito di funzionare).
 3. Nel popup dell'estensione *QPass Bridge* inserisci `127.0.0.1`, la porta e il token. L'estensione funziona nei browser Chromium (Chrome/Edge/Brave); Firefox non è supportato.
-4. Il ponte ascolta solo su `127.0.0.1`, accetta solo l'intestazione esatta `Host: 127.0.0.1:<port>`, richiede un token Bearer e consente solo origini `chrome-extension://`. Il token è un dato locale dell'utente — non condividerlo e non inviarlo da nessuna parte.
+4. Il ponte ascolta solo sull'indirizzo di loopback (`127.0.0.1`), accetta solo l'intestazione esatta `Host: 127.0.0.1:<port>`, richiede un token Bearer e consente solo origini `chrome-extension://`. Le conferme in sospeso vengono annullate al blocco della cassaforte e il file del token (`userData/bridge-token`) esiste anche con la cassaforte bloccata. Il token è un dato locale dell'utente — non condividerlo e non inviarlo da nessuna parte.
 5. La prima volta che viene richiesto un dominio con voci corrispondenti, QPass mostra una finestra di conferma (*Consenti una volta / Consenti sempre per questo dominio / Rifiuta*). Le richieste senza risposta scadono dopo 30 secondi. I domini consentiti in modo permanente sono salvati in `userData/qpass-bridge-approvals.json` e possono essere revocati in *Impostazioni → Estensione del browser*.
 
 ## 6. Backup e modalità Portable
@@ -99,6 +99,6 @@ Prima del ripristino, copia il file della cassaforte attuale in un luogo sicuro.
 
 ## 7. Se qualcosa non funziona
 
-- Controlla la versione nella scheda *Informazioni* e la sezione 7 di `README.md` per la compilazione autonoma.
+- Controlla la versione nella scheda *Informazioni* (nella schermata di blocco, il link *Informazioni · Guida · EULA*) e la sezione 7 di `README.md` per la compilazione autonoma.
 - Una password master errata o un file modificato producono lo stesso messaggio — è intenzionale, per non rivelare quale dei due sia errato.
 - Segnala un problema di sicurezza in privato secondo le istruzioni in [`SECURITY.md`](./SECURITY.md); non pubblicare un issue pubblico con i dettagli della vulnerabilità.
