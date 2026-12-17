@@ -117,7 +117,7 @@ Hors mode Portable, les secrets sont conservés dans un stockage chiffré Electr
 
 ### ⌨️ Auto-Type global
 
-Le raccourci par défaut est **`Ctrl+Alt+A`** (style KeePass). Vous pouvez choisir l'une des combinaisons proposées (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ou en saisir une personnalisée. L'option *Appuyer automatiquement sur Entrée après le mot de passe* est désactivée par défaut. Sous Windows, la fenêtre active et l'entrée correspondante sont reconnues par le titre de la fenêtre (la correspondance par nom d'hôte n'est utilisée que sur les plateformes qui exposent l'URL de l'onglet actif du navigateur). La configuration est enregistrée dans `auto-type.json` au sein du dossier `userData`.
+Le raccourci par défaut est **`Ctrl+Alt+A`** (style KeePass). Vous pouvez choisir l'une des combinaisons proposées (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ou en saisir une personnalisée. L'option *Appuyer automatiquement sur Entrée après le mot de passe* est désactivée par défaut. Sous Windows, la fenêtre active et l'entrée correspondante sont reconnues par le titre de la fenêtre (la correspondance par nom d'hôte n'est utilisée que sur les plateformes qui exposent l'URL de l'onglet actif du navigateur). La configuration est enregistrée dans `auto-type.json` au sein du dossier `userData`. Si le coffre est verrouillé lorsque vous appuyez sur le raccourci, QPass demande de le déverrouiller puis poursuit l'Auto-Type dans la même fenêtre (la demande est valable 60 secondes ; si la fenêtre cible n'est plus active ou si aucune entrée ne correspond, rien n'est saisi et une notification est affichée).
 
 ### 🧩 Extension de navigateur
 

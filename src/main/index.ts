@@ -14,7 +14,7 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { applyPortableMode, biometricsAllowed } from './portable.js';
 import { VaultSession, VaultLockedError } from './vault/session.js';
-import { addCategory, addEntry, deleteEntry, getEntryForEditor, removeCategory, searchEntries, findByHostname, toEntryListItem, updateEntry } from './vault/entries.js';
+import { addCategory, addEntry, deleteEntry, getEntryForEditor, removeCategory, searchEntries, toEntryListItem, updateEntry } from './vault/entries.js';
 import { EntryInputSchema } from './vault/entries.js';
 import { vaultExists } from './vault/manager.js';
 import type { VaultData } from './vault/types.js';
@@ -47,8 +47,9 @@ import {
   type AutoTypeShortcutStatus,
   type IpcResult,
 } from '../shared/ipc.js';
-import { captureActiveWindow, runAutoType } from './autotype.js';
-import type { ActiveWindowInfo } from './autotype-core.js';
+import { captureActiveWindow, notifyAutoTypeAborted, runAutoType, type AutoTypeContext } from './autotype.js';
+import { AUTO_TYPE_REFOCUS_DELAY_MS, sameWindowIdentity, type ActiveWindowInfo } from './autotype-core.js';
+import { AUTO_TYPE_PENDING_TIMEOUT_MS, createPendingAutoType } from './autotype-pending.js';
 import {
   AUTO_TYPE_PRESETS,
   AutoTypeConfigSchema,
@@ -81,6 +82,7 @@ const clipboardGuard = new ClipboardGuard({
 // Zaključavanje (ručno, idle, sleep, quit): otkaži timer i briši kopirani sadržaj.
 vault.on('locked', () => {
   void clipboardGuard.onVaultLock();
+  clearPendingAutoType();
 });
 
 /**
@@ -108,8 +110,9 @@ let lastError: string | null = null;
 let autoTypeConfig: AutoTypeConfig = { ...DEFAULT_AUTO_TYPE_CONFIG };
 /** Prečac koji je registrirala ova aplikacija (null = nijedan). */
 let registeredShortcut: string | null = null;
-/** Ciljni prozor uhvaćen prije fokusiranja QPassa (za locked -> unlock -> resume). */
-let pendingAutoTypeWindow: ActiveWindowInfo | null = null;
+/** N10: odgođeni Auto-Type — ciljni prozor uhvaćen prije fokusiranja QPassa. */
+const pendingAutoType = createPendingAutoType();
+let pendingAutoTypeTimer: NodeJS.Timeout | null = null;
 
 function rendererUrl(): string {
   return process.env['VITE_DEV_SERVER_URL'] ?? `file://${join(app.getAppPath(), 'dist', 'renderer', 'index.html')}`;
@@ -532,16 +535,9 @@ function updateEntrySafe(d: VaultData, id: string, patch: z.input<typeof EntryIn
 }
 
 // ---------- Auto-Type (Faza 4, konfigurabilni prečac) ----------
-function autoTypeContext() {
+function autoTypeContext(): AutoTypeContext {
   return {
-    isUnlocked: vault.isUnlocked,
-    focusWindow: () => win?.show(),
-    unlock: async (password: Uint8Array) => {
-      await vault.unlock(vault.filePath ?? '', password);
-    },
-    findByHostname,
     readEntries: <T>(fn: (data: Readonly<VaultData>) => T) => vault.read(fn),
-    getVaultFilePath: () => vault.filePath,
     autoEnter: () => autoTypeConfig.autoEnter,
   };
 }
@@ -590,11 +586,12 @@ function registerAutoTypeShortcut(): void {
       void (async () => {
         // active-win mora očitati ciljani prozor PRIJE nego što fokusiramo QPass.
         const target = await captureActiveWindow();
-        pendingAutoTypeWindow = target;
         if (!vault.isUnlocked) {
-          // Zaključan sef: fokusiraj prozor i prikaži ekran za otključavanje;
-          // nakon otključavanja renderer pokreće Auto-Type (autotype:resume).
+          // Zaključan sef: zapamti ciljni prozor (vrijedi 60 s) i fokusiraj QPass;
+          // Auto-Type se nastavlja nakon otključavanja (vault.on('unlocked')).
+          if (target) armPendingAutoType(target);
           win?.show();
+          win?.focus();
           win?.webContents.send('autotype:request');
           return;
         }
@@ -612,12 +609,59 @@ function registerAutoTypeShortcut(): void {
   notifyAutoTypeStatus();
 }
 
-function armAutoTypeResume(): void {
-  ipcMain.on('autotype:resume', () => {
-    if (!vault.isUnlocked) return;
-    const target = pendingAutoTypeWindow;
-    pendingAutoTypeWindow = null;
-    void runAutoType(autoTypeContext(), target);
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Spremi ciljni prozor; timer briše referencu nakon isteka (take() ipak provjerava rok). */
+function armPendingAutoType(target: ActiveWindowInfo): void {
+  pendingAutoType.arm(target, Date.now());
+  if (pendingAutoTypeTimer) clearTimeout(pendingAutoTypeTimer);
+  pendingAutoTypeTimer = setTimeout(() => {
+    pendingAutoTypeTimer = null;
+    pendingAutoType.cancel();
+  }, AUTO_TYPE_PENDING_TIMEOUT_MS);
+  pendingAutoTypeTimer.unref?.();
+}
+
+/** Lock, quit ili zatvaranje prozora otkazuju odgođeni Auto-Type. */
+function clearPendingAutoType(): void {
+  if (pendingAutoTypeTimer) {
+    clearTimeout(pendingAutoTypeTimer);
+    pendingAutoTypeTimer = null;
+  }
+  pendingAutoType.cancel();
+}
+
+/**
+ * N10: nakon otključavanja nastavi Auto-Type u isti ciljni prozor ako je zahtjev
+ * još valjan (60 s, single-use). QPass se minimizira da fokus vrati ciljnom
+ * prozoru; identitet (id + PID) provjerava se prije tipkanja i prije svakog
+ * znaka. Ako aktivni prozor nije ciljni (npr. još je aktivan QPass), unos se
+ * prekida i korisnik dobiva notifikaciju.
+ */
+async function resumePendingAutoType(): Promise<void> {
+  const target = pendingAutoType.take(Date.now());
+  if (pendingAutoTypeTimer) {
+    clearTimeout(pendingAutoTypeTimer);
+    pendingAutoTypeTimer = null;
+  }
+  if (!target || !vault.isUnlocked) return;
+  win?.minimize();
+  await sleep(AUTO_TYPE_REFOCUS_DELAY_MS);
+  const current = await captureActiveWindow();
+  if (!sameWindowIdentity(target, current)) {
+    win?.restore();
+    win?.focus();
+    await notifyAutoTypeAborted(current?.processId === process.pid ? 'qpass-active' : 'focus-changed');
+    return;
+  }
+  await runAutoType(autoTypeContext(), target);
+}
+
+function registerAutoTypeResume(): void {
+  vault.on('unlocked', () => {
+    void resumePendingAutoType();
   });
 }
 
@@ -637,7 +681,7 @@ app.whenReady().then(() => {
     (wc, permission) => permission === 'clipboard-read' && wc === win?.webContents,
   );
   registerIpc();
-  armAutoTypeResume();
+  registerAutoTypeResume();
   createWindow();
   // Slušatelji se registriraju jednom; svaki događaj čita trenutnu postavku.
   registerSystemLock({ powerMonitor, vault, focusWindow: () => win?.focus() });
@@ -663,6 +707,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  clearPendingAutoType();
   vault.lock('quit');
   globalShortcut.unregisterAll();
   void stopBridge();

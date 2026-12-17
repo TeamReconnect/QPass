@@ -117,7 +117,7 @@ Outside Portable mode, secrets are kept in an Electron `safeStorage` encrypted s
 
 ### ⌨️ Global Auto-Type
 
-The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of the offered combinations (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) or enter a custom one. The *Press Enter automatically after password* option is disabled by default. On Windows, the active window and matching entry are recognized by the window title (hostname matching is used only on platforms that expose the browser tab URL). Configuration is stored in `auto-type.json` inside the `userData` folder.
+The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of the offered combinations (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) or enter a custom one. The *Press Enter automatically after password* option is disabled by default. On Windows, the active window and matching entry are recognized by the window title (hostname matching is used only on platforms that expose the browser tab URL). Configuration is stored in `auto-type.json` inside the `userData` folder. If the vault is locked when you press the shortcut, QPass asks you to unlock it and then continues Auto-Type in the same window (the request is valid for 60 seconds; if the target window is no longer active or no entry matches, nothing is typed and a notification is shown).
 
 ### 🧩 Browser Extension
 

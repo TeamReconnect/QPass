@@ -3,17 +3,19 @@
  *
  * Globalni prečac (zadano Ctrl+Alt+A, promjenjiv u Postavkama):
  *  1. Prije fokusiranja QPass prozora očita se aktivni prozor (get-windows).
- *  2. Ako je sef zaključan -> fokusiraj prozor i čekaj otključavanje
- *     (main.ts -> 'autotype:resume' s već uhvaćenim ciljnim prozorom).
- *  3. Uparivanje: hostname iz URL-a aktivnog prozora (findByHostname) ili
- *     naslov zapisa vs. naslov prozora.
- *  4. Više podudaranja -> Quick-Picker (renderer) bira zapis.
+ *  2. Ako je sef zaključan -> main zapamti ciljni prozor (autotype-pending.ts,
+ *     rok 60 s), fokusira QPass i nakon otključavanja (vault.on('unlocked'))
+ *     minimizira QPass i nastavlja unos u isti ciljni prozor.
+ *  3. Uparivanje: hostname iz URL-a aktivnog prozora ili naslov zapisa vs.
+ *     naslov prozora.
+ *  4. Više podudaranja -> Quick-Picker (renderer) bira zapis; nijedno ->
+ *     obavijest, bez tipkanja.
  *  5. Tipka se upisuje redoslijedom {USERNAME}{TAB}{PASSWORD}{ENTER} uz
  *     25 ms pauze između polja i 40 ms po znaku; završni Enter je opcionalan
  *     (zadano isključen).
  *  6. Prije svakog znaka te prije Tab/Enter provjerava se da je ciljni prozor
- *     još aktivan (id + PID vlasnika); kod promjene fokusa unos se prekida
- *     bez Entera i korisnik dobiva notifikaciju.
+ *     još aktivan (id + PID vlasnika); kod promjene fokusa (uključujući QPass)
+ *     unos se prekida bez Entera i korisnik dobiva notifikaciju.
  */
 import * as libnut from '@nut-tree-fork/libnut-win32';
 import koffi from 'koffi';
@@ -35,28 +37,9 @@ export { AUTO_TYPE_KEY_DELAY_MS, matchEntries, hostnameFromUrl, titleMatches } f
 export const AUTO_TYPE_KEY = DEFAULT_AUTO_TYPE_SHORTCUT;
 
 export interface AutoTypeContext {
-  isUnlocked: boolean;
-  focusWindow: () => void;
-  unlock: (password: Uint8Array) => Promise<void>;
-  findByHostname: (data: Readonly<VaultData>, hostname: string) => VaultEntry[];
   readEntries: <T>(fn: (data: Readonly<VaultData>) => T) => T;
-  getVaultFilePath: () => string | null;
   /** Postavka iz Postavki: automatski pritisni Enter nakon lozinke. */
   autoEnter: () => boolean;
-}
-
-/**
- * Ulazna točka globalnog prečaca. Ako je sef zaključan, samo fokusira prozor
- * i javlja rendereru da prikaže ekran za otključavanje; Auto-Type se nastavlja
- * nakon otključavanja (main.ts -> 'autotype:resume').
- */
-export async function registerAutoType(
-  ctx: AutoTypeContext,
-  capturedWindow?: ActiveWindowInfo | null,
-): Promise<void> {
-  ctx.focusWindow();
-  if (!ctx.isUnlocked) return;
-  await runAutoType(ctx, capturedWindow);
 }
 
 /**
@@ -126,15 +109,30 @@ const typist: AutoTypeTypist = {
   },
 };
 
-/** Najbolji trud: obavijesti korisnika da je Auto-Type prekinut zbog promjene fokusa. */
-async function notifyAutoTypeAborted(): Promise<void> {
+export type AutoTypeAbortReason = 'focus-changed' | 'qpass-active' | 'no-match';
+
+const AUTO_TYPE_ABORT_MESSAGES: Record<AutoTypeAbortReason, { title: string; body: string }> = {
+  'focus-changed': {
+    title: 'QPass — Auto-Type prekinut',
+    body: 'Ciljni prozor više nije aktivan. Unos je zaustavljen bez pritiska na Enter.',
+  },
+  'qpass-active': {
+    title: 'QPass — Auto-Type prekinut',
+    body: 'Aktivan je QPass prozor umjesto ciljnog. Unos je zaustavljen bez pritiska na Enter.',
+  },
+  'no-match': {
+    title: 'QPass — Auto-Type',
+    body: 'Nijedan zapis ne odgovara aktivnom prozoru. Unos nije pokrenut.',
+  },
+};
+
+/** Najbolji trud: obavijesti korisnika zašto Auto-Type nije pokrenut ili je prekinut. */
+export async function notifyAutoTypeAborted(reason: AutoTypeAbortReason = 'focus-changed'): Promise<void> {
   try {
     const { Notification } = await import('electron');
     if (!Notification.isSupported()) return;
-    new Notification({
-      title: 'QPass — Auto-Type prekinut',
-      body: 'Ciljni prozor više nije aktivan. Unos je zaustavljen bez pritiska na Enter.',
-    }).show();
+    const message = AUTO_TYPE_ABORT_MESSAGES[reason];
+    new Notification({ title: message.title, body: message.body }).show();
   } catch {
     // Notifikacija ne smije srušiti main proces.
   }
@@ -149,7 +147,10 @@ export async function runAutoType(
   if (!win) return;
 
   const matches = ctx.readEntries((d) => matchEntries(d.entries, win));
-  if (matches.length === 0) return;
+  if (matches.length === 0) {
+    await notifyAutoTypeAborted('no-match');
+    return;
+  }
 
   const entry = matches.length === 1 ? matches[0]! : await pickQuickPicker(matches);
   if (!entry) return;
@@ -170,7 +171,7 @@ export async function runAutoType(
     undefined,
     guard,
   );
-  if (!completed) await notifyAutoTypeAborted();
+  if (!completed) await notifyAutoTypeAborted('focus-changed');
 }
 
 /**

@@ -117,7 +117,7 @@ Außerhalb des Portable-Modus werden Geheimnisse in einem verschlüsselten Elect
 
 ### ⌨️ Globales Auto-Type
 
-Der Standard-Shortcut ist **`Ctrl+Alt+A`** (KeePass-Stil). Sie können eine der angebotenen Kombinationen (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) wählen oder eine eigene eingeben. Die Option *Nach dem Passwort automatisch Enter drücken* ist standardmäßig deaktiviert. Unter Windows werden aktives Fenster und passender Eintrag anhand des Fenstertitels erkannt (Hostnamen-Abgleich wird nur auf Plattformen verwendet, die die URL des aktiven Browser-Tabs bereitstellen). Die Konfiguration wird in `auto-type.json` im `userData`-Ordner gespeichert.
+Der Standard-Shortcut ist **`Ctrl+Alt+A`** (KeePass-Stil). Sie können eine der angebotenen Kombinationen (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) wählen oder eine eigene eingeben. Die Option *Nach dem Passwort automatisch Enter drücken* ist standardmäßig deaktiviert. Unter Windows werden aktives Fenster und passender Eintrag anhand des Fenstertitels erkannt (Hostnamen-Abgleich wird nur auf Plattformen verwendet, die die URL des aktiven Browser-Tabs bereitstellen). Die Konfiguration wird in `auto-type.json` im `userData`-Ordner gespeichert. Ist der Tresor beim Drücken des Kurzbefehls gesperrt, fordert QPass zum Entsperren auf und setzt danach Auto-Type im selben Fenster fort (die Anfrage gilt 60 Sekunden; ist das Zielfenster nicht mehr aktiv oder passt kein Eintrag, wird nichts eingegeben und eine Benachrichtigung angezeigt).
 
 ### 🧩 Browser-Erweiterung
 

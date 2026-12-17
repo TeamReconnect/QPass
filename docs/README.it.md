@@ -117,7 +117,7 @@ Al di fuori della modalità Portable i segreti sono conservati in un archivio ci
 
 ### ⌨️ Auto-Type globale
 
-La scorciatoia predefinita è **`Ctrl+Alt+A`** (stile KeePass). È possibile scegliere una delle combinazioni proposte (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) o inserirne una personalizzata. L'opzione *Premi Invio automaticamente dopo la password* è disattivata per impostazione predefinita. Su Windows la finestra attiva e la voce corrispondente vengono riconosciute in base al titolo della finestra (la corrispondenza per nome host viene usata solo sulle piattaforme che espongono l'URL della scheda del browser). La configurazione viene salvata in `auto-type.json` nella cartella `userData`.
+La scorciatoia predefinita è **`Ctrl+Alt+A`** (stile KeePass). È possibile scegliere una delle combinazioni proposte (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) o inserirne una personalizzata. L'opzione *Premi Invio automaticamente dopo la password* è disattivata per impostazione predefinita. Su Windows la finestra attiva e la voce corrispondente vengono riconosciute in base al titolo della finestra (la corrispondenza per nome host viene usata solo sulle piattaforme che espongono l'URL della scheda del browser). La configurazione viene salvata in `auto-type.json` nella cartella `userData`. Se la cassaforte è bloccata quando premi la scorciatoia, QPass chiede di sbloccarla e poi continua Auto-Type nella stessa finestra (la richiesta è valida per 60 secondi; se la finestra di destinazione non è più attiva o nessuna voce corrisponde, non viene digitato nulla e viene mostrata una notifica).
 
 ### 🧩 Estensione del browser
 

@@ -27,6 +27,12 @@ export const AUTO_TYPE_KEY_DELAY_MS = 25;
 export const AUTO_TYPE_CHAR_DELAY_MS = 40;
 
 /**
+ * Pauza nakon minimiziranja QPassa (nakon otključavanja) da OS vrati fokus
+ * ciljnom prozoru prije provjere identiteta (ms).
+ */
+export const AUTO_TYPE_REFOCUS_DELAY_MS = 250;
+
+/**
  * Provjera da je ciljni prozor još uvijek aktivan.
  * Uspoređuje isključivo identitet prozora (id + PID vlasnika); naslov se
  * namjerno ignorira jer se mijenja tijekom tipkanja (npr. Notepad "*").

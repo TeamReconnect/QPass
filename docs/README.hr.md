@@ -117,7 +117,7 @@ Izvan Portable moda tajne se čuvaju putem Electron `safeStorage` šifriranog sp
 
 ### ⌨️ Global Auto-Type
 
-Zadani prečac je **`Ctrl+Alt+A`** (KeePass stil). Moguće je odabrati jednu od ponuđenih kombinacija (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ili unijeti vlastitu. Opcija *Automatski pritisni Enter nakon lozinke* zadano je isključena. Na Windowsu se aktivni prozor i odgovarajući unos prepoznaju po naslovu prozora (podudaranje po hostnameu koristi se samo na platformama koje izlažu URL aktivne kartice preglednika). Konfiguracija se sprema u `auto-type.json` unutar `userData` mape.
+Zadani prečac je **`Ctrl+Alt+A`** (KeePass stil). Moguće je odabrati jednu od ponuđenih kombinacija (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ili unijeti vlastitu. Opcija *Automatski pritisni Enter nakon lozinke* zadano je isključena. Na Windowsu se aktivni prozor i odgovarajući unos prepoznaju po naslovu prozora (podudaranje po hostnameu koristi se samo na platformama koje izlažu URL aktivne kartice preglednika). Konfiguracija se sprema u `auto-type.json` unutar `userData` mape. Ako je sef zaključan kad pritisnete prečac, QPass zatraži otključavanje i zatim nastavi Auto-Type u istom prozoru (zahtjev vrijedi 60 sekundi; ako ciljni prozor više nije aktivan ili nijedan zapis ne odgovara, ne upisuje se ništa i prikaže se obavijest).
 
 ### 🧩 Browser ekstenzija
 
