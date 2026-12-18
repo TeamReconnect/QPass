@@ -73,7 +73,7 @@ Ova politika opisuje stanje u verziji QPass v1.2.2. Buduće izmjene bit će obja
 
 ### 10. Kontakt
 
-Pitanja o privatnosti mogu se uputiti putem službenog GitHub repozitorija projekta (Autor: Reconnect Dev).
+Pitanja o privatnosti mogu se uputiti putem službenog GitHub repozitorija projekta (Autor: Reconnect Dev) ili e-mailom na **teamreconnected@gmail.com**.
 
 ---
 
@@ -130,7 +130,7 @@ This policy describes QPass v1.2.2. Future changes will be published in the offi
 
 ### 10. Contact
 
-Privacy questions can be submitted through the project's official GitHub repository (Author: Reconnect Dev).
+Privacy questions can be submitted through the project's official GitHub repository (Author: Reconnect Dev) or by email to **teamreconnected@gmail.com**.
 
 ---
 

@@ -26,4 +26,4 @@ QPass uses open-source cryptographic and software components from third parties 
 
 ## 5. Contact
 
-Questions about licensing and distribution may be sent via the official GitHub repository of the Author: Reconnect Dev.
+Questions about licensing and distribution may be sent via the official GitHub repository of the Author: Reconnect Dev or by email to **teamreconnected@gmail.com**.
