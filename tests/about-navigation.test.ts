@@ -137,8 +137,8 @@ await step('N18: HELP i EULA postoje samo na HR i EN; de/fr/it appDoc vraća eng
   }
   const enEula = await read('EULA.md');
   const hrEula = await read('EULA_HR.md');
-  assert.ok(enEula.startsWith('# QPass — EULA and Licensing Terms'), 'EULA.md je engleska');
-  assert.ok(hrEula.startsWith('# QPass — EULA i uvjeti licenciranja'), 'EULA_HR.md je hrvatska');
+  assert.ok(enEula.startsWith('# QPass — License Notice and Disclaimer'), 'EULA.md je engleska');
+  assert.ok(hrEula.startsWith('# QPass — Obavijest o licenci i odricanje odgovornosti'), 'EULA_HR.md je hrvatska');
   const enHelp = await read('HELP.md');
   const hrHelp = await read('HELP_HR.md');
   assert.ok(enHelp.startsWith('# QPass — Help and Security Tips'), 'HELP.md je engleski');
@@ -207,6 +207,43 @@ await step('N18: HELP i EULA postoje samo na HR i EN; de/fr/it appDoc vraća eng
   }
   await walk(ROOT);
   assert.deepEqual(hits, [], `reference na uklonjene datoteke: ${hits.join(', ')}`);
+});
+
+await step('D3: SECURITY.md (EN) i SECURITY_HR.md (HR) bez DE/FR/IT; dokumentacija i paket ih uključuju', async () => {
+  const en = await read('SECURITY.md');
+  const hr = await read('SECURITY_HR.md');
+  assert.ok(en.startsWith('# QPass — Security Policy'), 'SECURITY.md je engleski');
+  assert.ok(hr.startsWith('# QPass — Sigurnosna politika'), 'SECURITY_HR.md je hrvatski');
+  for (const gone of ['Teil 3', 'Partie 4', 'Parte 5', 'Sicherheitsrichtlinie', 'Politique de sécurité', 'Politica di sicurezza']) {
+    assert.ok(!en.includes(gone), `SECURITY.md ne smije sadržavati: ${gone}`);
+    assert.ok(!hr.includes(gone), `SECURITY_HR.md ne smije sadržavati: ${gone}`);
+  }
+  assert.ok(!/Deutsch|Français|Italiano|njemačk|francus|talijan/i.test(en + hr), 'politika nema DE/FR/IT sadržaja');
+  assert.ok(hr.includes('Last synced with QPass v1.2.2'), 'HR politika ima oznaku usklađenosti');
+  assert.ok(en.includes('7 days') && en.includes('90 days'), 'EN politika: potvrda u 7 dana, 90 dana otkrivanja');
+  assert.ok(hr.includes('7 dana') && hr.includes('90 dana'), 'HR politika: potvrda u 7 dana, 90 dana otkrivanja');
+  assert.ok(en.includes('no independent security audit') && hr.includes('nije obavljena'), 'nije obavljena neovisna revizija');
+  assert.ok(en.includes('local-only') && hr.includes('samo lokalno'), 'zero-knowledge definiran kao lokalno');
+
+  const yml = await read('electron-builder.yml');
+  assert.ok(yml.includes('- SECURITY.md') && yml.includes('- SECURITY_*.md'), 'electron-builder uključuje SECURITY.md i SECURITY_*.md');
+
+  for (const doc of ['README.md', 'docs/README.hr.md', 'HELP.md', 'HELP_HR.md', 'PRIVACY.md']) {
+    const text = await read(doc);
+    assert.ok(text.includes('SECURITY_HR.md'), `${doc} upućuje na SECURITY_HR.md`);
+  }
+  const README_EN = await read('README.md');
+  const README_HR = await read('docs/README.hr.md');
+  assert.ok(README_EN.includes('(./SECURITY_HR.md)'), 'EN README linka HR politiku');
+  assert.ok(README_HR.includes('(../SECURITY_HR.md)'), 'HR README linka HR politiku');
+
+  // Nijedan dokument ne smije upućivati na nepostojeće jezične inačice politike.
+  for (const gone of ['SECURITY_DE.md', 'SECURITY_FR.md', 'SECURITY_IT.md']) {
+    for (const doc of ['README.md', 'docs/README.hr.md', 'HELP.md', 'HELP_HR.md', 'PRIVACY.md', 'EULA.md', 'EULA_HR.md', 'SECURITY.md', 'SECURITY_HR.md']) {
+      const text = await read(doc);
+      assert.ok(!text.includes(gone), `${doc} ne smije sadržavati ${gone}`);
+    }
+  }
 });
 
 console.log('\nSvi N15 testovi prošli. ✔');

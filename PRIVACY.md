@@ -1,18 +1,20 @@
 # QPass — Politika privatnosti / Privacy Policy
 
-**QPass v1.2.2** · Autor: Reconnect Dev · datum revizije: 2026-12-14
+**QPass v1.2.2** · Autor: Reconnect Dev · datum revizije: 2026-12-18
 
 Jezici / Languages: [Hrvatski](#hrvatski) · [English](#english)
 
-Povezani dokumenti: [`SECURITY.md`](./SECURITY.md) · [`EULA.md`](./EULA.md) · [`HELP.md`](./HELP.md) · [`LICENSE`](./LICENSE)
+Povezani dokumenti: [`SECURITY_HR.md`](./SECURITY_HR.md) · [`SECURITY.md`](./SECURITY.md) · [`EULA_HR.md`](./EULA_HR.md) · [`HELP_HR.md`](./HELP_HR.md) · [`LICENSE`](./LICENSE)
 
 ---
 
 ## Hrvatski
 
+Last synced with QPass v1.2.2
+
 ### 1. Sažetak
 
-QPass je **offline-first, zero-knowledge** upravitelj lozinkama. Aplikacija ne posjeduje poslužitelj, ne stvara korisničke račune i ne prikuplja telemetriju, analitiku ni podatke o korištenju. Svi podaci sefa ostaju na vašem uređaju, šifrirani vašom Master lozinkom, osim ako vi izričito ne pokrenete ručni backup na odredište koje sami odaberete.
+QPass je **offline-first, zero-knowledge (lokalno)** upravitelj lozinkama. Pojam „zero-knowledge” ovdje znači da aplikacija ne posjeduje poslužitelj, ne stvara korisničke račune i ne prikuplja telemetriju, analitiku ni podatke o korištenju, pa Master lozinka, DEK ni dekriptirani podaci nikada ne napuštaju vaš uređaj; to nije kriptografski protokol dokazivanja bez znanja. Svi podaci sefa ostaju na vašem uređaju, šifrirani vašom Master lozinkom, osim ako vi izričito ne pokrenete ručni backup na odredište koje sami odaberete.
 
 ### 2. Podaci koje QPass obrađuje lokalno
 
@@ -22,12 +24,12 @@ QPass je **offline-first, zero-knowledge** upravitelj lozinkama. Aplikacija ne p
 | Sigurnosne postavke (auto-lock, brisanje međuspremnika, zaključavanje pri mirovanju / zaključavanju zaslona) | Šifrirani sef (`.qpass`) | Pohrana sigurnosnih postavki zajedno sa sefom |
 | Jezik sučelja | Mapa `userData` (ili `vault-data` u Portable modu) | Odabrani jezik aplikacije |
 | Konfiguracija Auto-Typea | `auto-type.json` u mapi `userData` | Prečac i ponašanje automatskog upisa |
-| Token lokalnog mosta | `userData/bridge-token` (prava `0600`) | Autentifikacija browser ekstenzije prema `127.0.0.1` |
+| Token lokalnog mosta | `userData/bridge-token` (zatražena prava `0600`; na Windowsu vrijede ACL-ovi mape korisničkog profila) | Autentifikacija browser ekstenzije prema `127.0.0.1` |
 | Konfiguracija i odobrenja mosta | `userData/qpass-bridge.json`, `userData/qpass-bridge-approvals.json` | Fiksni port i domene kojima je korisnik trajno dopustio pristup |
 | Tajne za backup (GitHub PAT, WebDAV lozinka) | Šifrirani spremnik Electron `safeStorage`; u Portable modu samo memorija sesije | Pristup odabranom backup odredištu |
 | DEK i dekriptirani zapisi | Samo radna memorija procesa dok je sef otključan | Rad aplikacije; brišu se pri zaključavanju sefa |
 
-Svi navedeni podaci pohranjuju se isključivo na vašem računalu odnosno na USB mediju u Portable modu.
+Svi navedeni podaci pohranjuju se isključivo na vašem računalu odnosno na USB mediju u Portable modu. U Portable modu Windows izvan aplikacije može i dalje zadržati tragove (npr. Prefetch unose, Recent items/jump liste, crash dumpove ili povijest međuspremnika).
 
 ### 3. Što QPass ne prikuplja
 
@@ -47,11 +49,11 @@ Nema pozadinske sinkronizacije, automatskog slanja podataka ni provjere ažurnos
 
 ### 5. Brzo otključavanje i zaštita operativnog sustava
 
-Brzo otključavanje je isključeno po defaultu. Ako ga omogućite, na Windowsu se DEK štiti Electron `safeStorage` mehanizmom (DPAPI, opseg korisnika) — bez Windows Hello ni biometrijske potvrde; na macOS-u se čuva u Keychainu uz Touch ID potvrdu. QPass ne pristupa biometrijskim uzorcima. U Portable modu spremanje ključa je onemogućeno.
+Brzo otključavanje je isključeno po defaultu. Ako ga omogućite, na Windowsu se DEK štiti Electron `safeStorage` mehanizmom (DPAPI, opseg korisnika) — bez Windows Hello ni biometrijske potvrde. QPass ne pristupa biometrijskim uzorcima. U Portable modu spremanje ključa je onemogućeno.
 
 ### 6. Međuspremnik i lokalne datoteke
 
-Kopirani korisničko ime ili lozinka automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 sekundi). TOTP tajna se ne kopira u međuspremnik. Brisanje se izvršava samo ako je u međuspremniku još uvijek kopirana vrijednost (pamti se samo SHA-256 hash); ručno brisanje i zaključavanje sefa također brišu kopirani sadržaj. Na Windowsu QPass kopirani unos označava kao izuzet od Win+V povijesti i slanja u oblak, ali to ne vrijedi za već spremljene Win+V stavke, ne utječe na clipboard managere trećih strana i ne vrijedi za macOS/Linux. Sef se automatski zaključava nakon 5 minuta neaktivnosti (podesivo u Postavkama); zaključavanje pri mirovanju ili zaključavanju zaslona zadano je uključeno i može se isključiti isključivo u Postavkama. QPass ne zapisuje sadržaj sefa ni tajne u datoteke dnevnika (logove).
+Kopirani korisničko ime ili lozinka automatski se brišu iz međuspremnika nakon 20 sekundi (podesivo 10–120 sekundi). TOTP tajna se ne kopira u međuspremnik. Brisanje se izvršava samo ako je u međuspremniku još uvijek kopirana vrijednost (pamti se samo SHA-256 hash); ručno brisanje i zaključavanje sefa također brišu kopirani sadržaj. Na Windowsu QPass kopirani unos označava kao izuzet od Win+V povijesti i slanja u oblak; ako upis tih formata izuzeća ne uspije, QPass se vraća na običan tekstualni upis kako kopija ne bi bila izgubljena (tada izuzeće nije primijenjeno). To ne vrijedi za već spremljene Win+V stavke i ne utječe na clipboard managere trećih strana. Sef se automatski zaključava nakon 5 minuta neaktivnosti (podesivo u Postavkama); zaključavanje pri mirovanju ili zaključavanju zaslona zadano je uključeno i može se isključiti isključivo u Postavkama. QPass ne zapisuje sadržaj sefa ni tajne u datoteke dnevnika (logove).
 
 ### 7. Vaša prava i brisanje podataka
 
@@ -79,7 +81,7 @@ Pitanja o privatnosti mogu se uputiti putem službenog GitHub repozitorija proje
 
 ### 1. Summary
 
-QPass is an **offline-first, zero-knowledge** password manager. The application has no server, creates no user accounts and collects no telemetry, analytics or usage data. All vault data stays on your device, encrypted with your Master password, unless you explicitly trigger a manual backup to a destination of your choice.
+QPass is an **offline-first, zero-knowledge (local-only)** password manager. Here "zero-knowledge" means that the application has no server, creates no user accounts and collects no telemetry, analytics or usage data, so the Master password, DEK and decrypted data never leave your device; it is not a cryptographic zero-knowledge proof protocol. All vault data stays on your device, encrypted with your Master password, unless you explicitly trigger a manual backup to a destination of your choice.
 
 ### 2. Data processed locally
 
@@ -87,9 +89,11 @@ QPass processes only the data required for its operation, stored locally on your
 
 - the encrypted vault file (`.qpass`) you choose when creating the vault — it also contains the security settings (auto-lock timeout, clipboard clearing time, lock on system sleep / screen lock);
 - the UI language and Auto-Type configuration (`auto-type.json`) in the `userData` folder (or `vault-data` in Portable mode);
-- local bridge files: the token (`userData/bridge-token`, permissions `0600`), configuration (`userData/qpass-bridge.json` — fixed port) and permanently approved bridge domains (`userData/qpass-bridge-approvals.json`);
+- local bridge files: the token (`userData/bridge-token`, mode `0600` requested; on Windows the file relies on the ACLs of the user profile folder), configuration (`userData/qpass-bridge.json` — fixed port) and permanently approved bridge domains (`userData/qpass-bridge-approvals.json`);
 - backup credentials (GitHub PAT, WebDAV password), stored in the Electron `safeStorage` encrypted store — or in session memory only in Portable mode;
 - the DEK and decrypted records in process memory only while the vault is unlocked; they are wiped on lock.
+
+All of this data is stored only on your computer, or on the USB medium in Portable mode. In Portable mode, Windows outside the application may still keep traces (e.g. Prefetch entries, Recent items/jump lists, crash dumps or clipboard history).
 
 ### 3. What QPass does not collect
 
@@ -106,11 +110,11 @@ There is no background synchronization, automatic data transfer or update check 
 
 ### 5. Quick unlock and operating-system protection
 
-Quick unlock is off by default. If you enable it, on Windows the DEK is protected by Electron `safeStorage` (DPAPI, user scope) — without Windows Hello or biometric confirmation; on macOS it is stored in Keychain with Touch ID confirmation. QPass does not access biometric samples. In Portable mode key storage is disabled.
+Quick unlock is off by default. If you enable it, on Windows the DEK is protected by Electron `safeStorage` (DPAPI, user scope) — without Windows Hello or biometric confirmation. QPass does not access biometric samples. In Portable mode key storage is disabled.
 
 ### 6. Clipboard and local files
 
-Copied usernames and passwords are automatically cleared from the clipboard after 20 seconds (configurable 10–120 seconds). TOTP secrets are not copied to the clipboard. The clipboard is cleared only if it still holds the copied value (only a SHA-256 hash is kept); manual clear and vault lock also wipe the copied value. On Windows, QPass marks the copied value as excluded from Win+V history and cloud clipboard upload, but this does not cover entries already saved in Win+V, does not affect third-party clipboard managers, and does not apply to macOS/Linux. The vault locks automatically after 5 minutes of inactivity (configurable in Settings); locking on system sleep or screen lock is enabled by default and can be disabled only in Settings. QPass never writes vault contents or secrets to log files.
+Copied usernames and passwords are automatically cleared from the clipboard after 20 seconds (configurable 10–120 seconds). TOTP secrets are not copied to the clipboard. The clipboard is cleared only if it still holds the copied value (only a SHA-256 hash is kept); manual clear and vault lock also wipe the copied value. On Windows, QPass marks the copied value as excluded from Win+V history and cloud clipboard upload; if writing those exclusion formats fails, QPass falls back to a plain-text clipboard write so the copy is never lost (the exclusion is then not applied). This does not cover entries already saved in Win+V and does not affect third-party clipboard managers. The vault locks automatically after 5 minutes of inactivity (configurable in Settings); locking on system sleep or screen lock is enabled by default and can be disabled only in Settings. QPass never writes vault contents or secrets to log files.
 
 ### 7. Your rights and data deletion
 

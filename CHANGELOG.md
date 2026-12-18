@@ -15,16 +15,21 @@ This changelog starts with version 1.2.2; earlier history is not recorded here.
 - README installation section with download verification instructions (PowerShell `Get-FileHash -Algorithm SHA256` and `SHA256SUMS.txt`) and notes on unsigned binaries and SmartScreen.
 - Vault file format specification in [`docs/VAULT-FORMAT.md`](./docs/VAULT-FORMAT.md).
 - Security policy: explicit statement that no independent security audit has been performed, supported versions table, and release integrity notes.
+- Security policy split into [`SECURITY.md`](./SECURITY.md) (English) and [`SECURITY_HR.md`](./SECURITY_HR.md) (Croatian); German, French and Italian sections removed.
+- HELP: after-import checklist for TOTP secrets, Snipping Tool auto-save warning, and a precise description of Auto-Type window matching.
+- README: "Limitations" section (Windows 10/11 x64 only, no sync, no TOTP code generation, best-effort memory wiping and clipboard exclusion, Portable traces, unsigned/unaudited release).
 
 ### Changed
 
 - Only `.qpass` vault files are accepted; files with legacy `.qvault` or `.recdat` extensions are rejected with a clear message and must be renamed to `.qpass` if they are QPass vaults.
 - README and HELP documentation clarified that checksum verification is an integrity check, not proof of authenticity while binaries are unsigned.
+- Wording made more conservative: ML-KEM-768 key wrapping described without a "post-quantum key protection" claim (vault confidentiality depends on the Master password and Argon2id); "Zero-Knowledge" clarified as local-only; memory wiping, Portable mode and clipboard exclusion described with their limits; Windows-only platform (macOS/Linux claims removed); `0600` file modes qualified for Windows; TOTP import stores only the Base32 secret.
+- [`EULA.md`](./EULA.md) and [`EULA_HR.md`](./EULA_HR.md) renamed to "License notice and disclaimer"; they state that they do not change the MIT License and list the actual third-party components (removed the unused `otpauth` reference).
 
 ## [1.2.2] - 2026-12-14
 
 ### Added
 
 - Offline-first encrypted password vault (`.qpass`, `RECDAT` version 1 format) with Argon2id, ML-KEM-768 and XChaCha20-Poly1305.
-- Password entries, password generator, clipboard auto-clear, auto-lock and quick unlock (Windows account / Touch ID on macOS).
+- Password entries, password generator, clipboard auto-clear, auto-lock and quick unlock (Windows account).
 - Global Auto-Type, local browser extension bridge (Chromium MV3), manual backup (local folder, private GitHub repository, WebDAV), TOTP secret storage/import (external authenticator required) and Portable USB mode.

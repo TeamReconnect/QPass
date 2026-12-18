@@ -35,6 +35,7 @@ files:
   - HELP.md
   - HELP_*.md
   - SECURITY.md
+  - SECURITY_*.md
   - PRIVACY.md
   - THIRD-PARTY-NOTICES.md
 
@@ -91,13 +92,3 @@ appx:
     - runFullTrust
     - internetClient
     - privateNetworkClientServer
-
-mac:
-  target:
-    - dmg
-  category: public.app-category.productivity
-
-linux:
-  target:
-    - AppImage
-  category: Utility

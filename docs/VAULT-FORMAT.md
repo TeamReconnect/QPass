@@ -82,7 +82,7 @@ Cryptographic constants live in `src/main/crypto/constants.ts`; the key hierarch
 
 ### 4.1 Argon2id (Master password -> master key)
 
-- Password input: UTF-8 bytes of the NFKC-normalized Master password (`src/main/crypto/memory.ts`). The password must be non-empty and satisfy the Master password policy in the UI/backend; the KDF layer itself rejects only an empty password and invalid parameters.
+- Password input: UTF-8 bytes of the **NFKC-normalized** Master password (`passwordToBytes` in `src/main/crypto/memory.ts:34-35`, called for create, unlock and change-password in `src/main/index.ts:262,270,323`). Normalization happens **before** Argon2id. **This normalization must not be changed or removed:** it changes the KDF input bytes, so existing vaults would no longer unlock. Consequence for passwords with Unicode characters: NFKC folds canonically and compatibility-equivalent forms to one normalized form (for example, a composed `č` and `c` + combining caron, or full-width characters and their ASCII equivalents), so a password is defined by its NFKC form, not by the exact code points typed; different code-point sequences that normalize to the same string unlock the same vault, and characters that NFKC rewrites are not stored as typed. The password must be non-empty and satisfy the Master password policy in the UI/backend; the KDF layer itself rejects only an empty password and invalid parameters.
 - Salt: 32 random bytes (`SALT_LEN`), stored in `keys.kdf.salt`.
 - Output: 32-byte master key (`KEY_LEN`), Argon2id via `hash-wasm`.
 - Default parameters: `memoryKiB = 131072` (128 MiB), `iterations = 3`, `parallelism = 1`.
@@ -173,6 +173,7 @@ The application never reads or restores the `.bak` file automatically; it is a m
 |---|---|
 | Constants and limits | `src/main/crypto/constants.ts` |
 | Argon2id and HKDF | `src/main/crypto/kdf.ts` |
+| Master password NFKC normalization | `src/main/crypto/memory.ts` (`passwordToBytes`) |
 | Key hierarchy and wrapped keys | `src/main/crypto/keys.ts` |
 | XChaCha20-Poly1305 | `src/main/crypto/aead.ts` |
 | ML-KEM-768 wrapper | `src/main/crypto/pqc.ts` |
