@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { strongMasterPassword } from './password-policy.js';
+import { UI_LANGS } from './context-menu.js';
 
 export const IPC = {
   vaultCreate: 'vault:create',
@@ -25,6 +26,7 @@ export const IPC = {
   settingsGet: 'settings:get',
   settingsUpdate: 'settings:update',
   clipboardCopy: 'clipboard:copy',
+  clipboardCopyText: 'clipboard:copy-text',
   clipboardClear: 'clipboard:clear',
   generatePassword: 'generator:password',
   biometricAvailable: 'biometric:available',
@@ -41,6 +43,7 @@ export const IPC = {
   autoTypeStatus: 'autotype:status',
   windowMinimize: 'window:minimize',
   windowClose: 'window:close',
+  uiSetLanguage: 'ui:set-language',
   appInfo: 'app:info',
   appDoc: 'app:doc',
   bridgeInfo: 'bridge:info',
@@ -148,6 +151,10 @@ export const SettingsGetArgs = z.object({}).strict();
 export const SettingsUpdateArgs = SecuritySettingsSchema.partial().strict();
 
 export const ClipboardCopyArgs = z.object({ id: z.string().uuid(), field: z.enum(['password', 'username']) }).strict();
+/** N16: kopiranje proizvoljnog teksta iz forme (prikazana lozinka) kroz clipboardGuard. */
+export const ClipboardCopyTextArgs = z.object({ text: z.string().min(1).max(4096) }).strict();
+/** N16: jezik kontekstnog izbornika u main procesu (5 jezika aplikacije). */
+export const SetLanguageArgs = z.object({ lang: z.enum(UI_LANGS) }).strict();
 
 export const GeneratePasswordArgs = z
   .object({

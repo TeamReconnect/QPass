@@ -5,6 +5,7 @@ import { VaultView } from './components/VaultView.js';
 import { AboutView, type AboutTab } from './components/AboutView.js';
 import { BridgeConfirmModal } from './components/BridgeConfirmModal.js';
 import type { View } from './types.js';
+import { getLang, subscribeLang } from './i18n.js';
 
 export type { View };
 
@@ -14,6 +15,15 @@ export function App() {
   const [lockedPage, setLockedPage] = useState<'lock' | 'about'>('lock');
   const [aboutTab, setAboutTab] = useState<AboutTab>('about');
   const [bridgeRequests, setBridgeRequests] = useState<BridgeConfirmRequest[]>([]);
+
+  useEffect(() => {
+    // N16: main proces lokalizira kontekstni izbornik prema aktivnom jeziku aplikacije.
+    const send = () => {
+      void window.qvault.setLanguage(getLang());
+    };
+    send();
+    return subscribeLang(send);
+  }, []);
 
   useEffect(() => {
     window.qvault.vaultState().then((r) => setUnlocked(r.ok ? r.data.unlocked : false));

@@ -93,7 +93,7 @@ Napomena: HOTP zapisi (brojači koji se ne temelje na vremenu) nisu podržani i 
 
 Prije vraćanja kopirajte trenutnu datoteku sefa na sigurno mjesto. Zatim:
 
-1. **Lokalna mapa:** kopirajte željenu datoteku `qpass-backup-GGGG-MM-DD-HHmm.qpass` iz backup mape na sigurnu lokalnu lokaciju (npr. novu mapu). Preskočite kopiranje ako je želite otvoriti na mjestu.
+1. **Lokalna mapa:** kopirajte željenu datoteku `qpass-backup-YYYY-MM-DD-HHmm.qpass` iz backup mape na sigurnu lokalnu lokaciju (npr. novu mapu). Preskočite kopiranje ako je želite otvoriti na mjestu.
 2. **GitHub:** otvorite privatni repozitorij, dođite do konfigurirane putanje datoteke, otvorite datoteku i upotrijebite *Download raw file* (ili *Raw* → spremi kao) da spremite `.qpass` datoteku lokalno. Za stariju verziju otvorite *History* datoteke, odaberite željeni commit i preuzmite datoteku odande.
 3. **WebDAV:** preuzmite datoteku s konfiguriranog WebDAV URL-a svojim WebDAV klijentom ili preglednikom i spremite je lokalno.
 4. Pokrenite QPass, na ekranu za otključavanje odaberite **Otključaj sef** (*Odaberi postojeću .qpass datoteku*), odaberite vraćenu `.qpass` datoteku i unesite **Master lozinku koja je vrijedila u trenutku stvaranja tog backupa**.
@@ -101,6 +101,6 @@ Prije vraćanja kopirajte trenutnu datoteku sefa na sigurno mjesto. Zatim:
 
 ## 7. Ako nešto ne radi
 
-- Provjerite verziju u kartici *O aplikaciji* (na zaključanom sefu link *O aplikaciji · Pomoć · EULA*) i odjeljak 7 u `README.md` za samostalno buildanje.
+- Provjerite verziju u kartici *O aplikaciji* (na zaključanom sefu link *O aplikaciji · Pomoć · EULA*) i odjeljak 4 u `README.md` za samostalno buildanje.
 - Kriva Master lozinka ili izmijenjena datoteka javljaju istu poruku — to je namjerno, kako se ne bi otkrivalo koja je od dvije stvari pogrešna.
 - Sigurnosni problem prijavite privatno prema uputama u [`SECURITY.md`](./SECURITY.md); ne objavljujte javni issue s detaljima ranjivosti.

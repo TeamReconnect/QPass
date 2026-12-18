@@ -7,6 +7,8 @@
  * Modul je siguran za uvoz u Node testovima (nema DOM pristupa na vrhu modula).
  */
 import type { TotpImportErrorCode } from '../shared/totp-import.js';
+import { CONTEXT_MENU_LABELS } from '../shared/context-menu.js';
+import { TRAY_LABELS } from '../shared/tray.js';
 
 export type Lang = 'hr' | 'en' | 'de' | 'fr' | 'it';
 
@@ -21,6 +23,8 @@ export const LANG_LABELS: Record<Lang, string> = {
 };
 
 const hr = {
+  ...CONTEXT_MENU_LABELS.hr,
+  ...TRAY_LABELS.hr,
   'entry.loadQr': 'Učitaj QR sliku',
   'entry.pasteQr': 'Zalijepi QR (Ctrl+V)',
   'entry.pasteHint': 'Snimite QR kod (Win+Shift+S) i pritisnite Ctrl+V u ovom prozoru.',
@@ -174,6 +178,8 @@ export type I18nKey = keyof typeof hr;
 type Dict = Record<I18nKey, string>;
 
 const en: Dict = {
+  ...CONTEXT_MENU_LABELS.en,
+  ...TRAY_LABELS.en,
   'entry.loadQr': 'Load QR image',
   'entry.pasteQr': 'Paste QR (Ctrl+V)',
   'entry.pasteHint': 'Take a screenshot of the QR code (Win+Shift+S) and press Ctrl+V in this window.',
@@ -324,6 +330,8 @@ const en: Dict = {
 };
 
 const de: Dict = {
+  ...CONTEXT_MENU_LABELS.de,
+  ...TRAY_LABELS.de,
   'entry.loadQr': 'QR-Bild laden',
   'entry.pasteQr': 'QR einfügen (Strg+V)',
   'entry.pasteHint': 'QR-Code aufnehmen (Win+Umschalt+S) und in diesem Fenster Strg+V drücken.',
@@ -474,6 +482,8 @@ const de: Dict = {
 };
 
 const fr: Dict = {
+  ...CONTEXT_MENU_LABELS.fr,
+  ...TRAY_LABELS.fr,
   'entry.loadQr': 'Charger une image QR',
   'entry.pasteQr': 'Coller le QR (Ctrl+V)',
   'entry.pasteHint': 'Faites une capture du QR code (Win+Maj+S) puis appuyez sur Ctrl+V dans cette fenêtre.',
@@ -624,6 +634,8 @@ const fr: Dict = {
 };
 
 const it: Dict = {
+  ...CONTEXT_MENU_LABELS.it,
+  ...TRAY_LABELS.it,
   'entry.loadQr': 'Carica immagine QR',
   'entry.pasteQr': 'Incolla QR (Ctrl+V)',
   'entry.pasteHint': 'Cattura il codice QR (Win+Maiusc+S) e premi Ctrl+V in questa finestra.',

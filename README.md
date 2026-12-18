@@ -11,12 +11,12 @@
 [![Version](https://img.shields.io/badge/version-v1.2.2-2563EB?style=for-the-badge&logo=git&logoColor=white)](https://github.com/TeamReconnect/QPass/releases)
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](./LICENSE)
 [![Crypto](https://img.shields.io/badge/crypto-ML--KEM--768%20%2B%20Argon2id%20%2B%20XChaCha20--Poly1305-7C3AED?style=for-the-badge&logo=letsencrypt&logoColor=white)](#2-hybrid-post-quantum-architecture)
-[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20HR%20%7C%20DE%20%7C%20FR%20%7C%20IT-F59E0B?style=for-the-badge&logo=googletranslate&logoColor=white)](#5-documentation-index)
+[![Languages](https://img.shields.io/badge/languages-EN%20%7C%20HR-F59E0B?style=for-the-badge&logo=googletranslate&logoColor=white)](#5-documentation-index)
 [![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#4-build-from-source)
 
 **🌐 Languages:**
 
-🇬🇧 English | 🇭🇷 [Hrvatski](docs/README.hr.md) | 🇩🇪 [Deutsch](docs/README.de.md) | 🇫🇷 [Français](docs/README.fr.md) | 🇮🇹 [Italiano](docs/README.it.md)
+🇬🇧 English | 🇭🇷 [Hrvatski](docs/README.hr.md)
 
 </div>
 
@@ -215,7 +215,7 @@ To run the unpackaged application from source, use `npm start` (or `npm run dev`
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Complete list of third-party dependencies, versions and license texts |
 | [`LICENSE`](./LICENSE) | MIT License text — Copyright (c) 2026 Reconnect Dev |
 
-**Localized HELP & EULA:** [Hrvatski](./HELP_HR.md) · [Deutsch](./HELP_DE.md) · [Français](./HELP_FR.md) · [Italiano](./HELP_IT.md) — EULA: [HR](./EULA_HR.md) · [DE](./EULA_DE.md) · [FR](./EULA_FR.md) · [IT](./EULA_IT.md)
+**Localized HELP & EULA (EN / HR):** [English](./HELP.md) · [Hrvatski](./HELP_HR.md) — EULA: [EN](./EULA.md) · [HR](./EULA_HR.md)
 
 ---
 

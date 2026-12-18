@@ -22,6 +22,7 @@ import {
   type VaultState,
 } from '../shared/ipc.js';
 import type { BridgeInfo } from '../main/bridge.js';
+import type { UiLang } from '../shared/context-menu.js';
 
 export interface QVaultApi {
   vaultCreate(filePath: string, password: string): Promise<IpcResult<{ filePath: string }>>;
@@ -45,6 +46,8 @@ export interface QVaultApi {
   settingsGet(): Promise<IpcResult<{ settings: SecuritySettings }>>;
   settingsUpdate(settings: Partial<SecuritySettings>): Promise<IpcResult<{ settings: SecuritySettings }>>;
   clipboardCopy(id: string, field: 'password' | 'username'): Promise<IpcResult<{ clearedIn: number }>>;
+  /** N16: kopiranje prikazane lozinke iz forme kroz clipboardGuard. */
+  clipboardCopyText(text: string): Promise<IpcResult<{ clearedIn: number }>>;
   clipboardClear(): Promise<IpcResult<Record<string, never>>>;
   generatePassword(opts?: Record<string, unknown>): Promise<IpcResult<{ password: string }>>;
   biometricAvailable(): Promise<IpcResult<{ available: boolean; enabled: boolean; portable: boolean }>>;
@@ -62,6 +65,8 @@ export interface QVaultApi {
   onAutoTypeStatus(cb: (info: AutoTypeShortcutInfo) => void): () => void;
   windowMinimize(): Promise<void>;
   windowClose(): Promise<void>;
+  /** N16: javlja main procesu aktivni jezik za kontekstni izbornik. */
+  setLanguage(lang: UiLang): Promise<IpcResult<Record<string, never>>>;
   appInfo(): Promise<IpcResult<AppInfo>>;
   appDoc(kind: AppDocKind, lang: AppDocLang): Promise<IpcResult<AppDoc>>;
   bridgeInfo(): Promise<IpcResult<BridgeInfo>>;
@@ -109,6 +114,7 @@ contextBridge.exposeInMainWorld('qvault', {
   settingsUpdate: (settings: Partial<SecuritySettings>) =>
     invoke<{ settings: SecuritySettings }>(IPC.settingsUpdate, settings),
   clipboardCopy: (id: string, field: 'password' | 'username') => invoke(IPC.clipboardCopy, { id, field }),
+  clipboardCopyText: (text: string) => invoke(IPC.clipboardCopyText, { text }),
   clipboardClear: () => invoke(IPC.clipboardClear),
   generatePassword: (opts: Record<string, unknown> = {}) => invoke(IPC.generatePassword, opts),
   biometricAvailable: () => invoke(IPC.biometricAvailable),
@@ -134,6 +140,7 @@ contextBridge.exposeInMainWorld('qvault', {
     void ipcRenderer.invoke(IPC.windowClose);
     return Promise.resolve();
   },
+  setLanguage: (lang: UiLang) => invoke(IPC.uiSetLanguage, { lang }),
   appInfo: () => invoke<AppInfo>(IPC.appInfo),
   appDoc: (kind: AppDocKind, lang: AppDocLang) => invoke<AppDoc>(IPC.appDoc, { kind, lang }),
   bridgeInfo: () => invoke<BridgeInfo>(IPC.bridgeInfo),

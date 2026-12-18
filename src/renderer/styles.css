@@ -161,6 +161,19 @@ button { cursor: pointer; }
 .form .row { display: flex; gap: 12px; }
 .form .row > * { flex: 1; }
 
+/* N16: forma zapisa na punu širinu modala; polje lozinke punom širinom,
+   gumbi ispod polja, prikazana lozinka u monospace fontu bez ligatura. */
+.form.entry-editor { width: min(560px, 100%); }
+.form .password-input {
+  width: 100%;
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+  font-variant-numeric: slashed-zero tabular-nums;
+  letter-spacing: 0.02em;
+}
+.password-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
 .lock-screen {
   position: relative;
   isolation: isolate;

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent as ReactClipboardEvent } from 'react';
 import type { VaultEntryLite } from '../types.js';
 import { parseTotpQrContent, TotpImportError, type TotpAccount } from '../../shared/totp-import.js';
 import { decodeQrFromBlob, decodeQrFromFile, imageFromClipboardData, readQrFromClipboard } from '../lib/qr.js';
 import { useI18n } from '../useI18n.js';
 import { buildEntryPayload } from '../lib/entry-payload.js';
 import { INITIAL_PASSWORD_VISIBLE, reducePasswordVisibility } from '../lib/password-visibility.js';
+import { cutSelection, decideClipboardAction, selectedText } from '../lib/clipboard-field.js';
 import { TotpImportModal } from './TotpImportModal.js';
 
 interface Props {
@@ -195,6 +196,32 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
     }
   }
 
+  // N16: kopiranje/izrezivanje iz polja lozinke nikad ne smije ići nativnim putem.
+  // Maskirana lozinka: blokirano (Chromium ionako blokira). Prikazana lozinka:
+  // kroz clipboardGuard (hash, auto-brisanje, Win+V izuzeće, brisanje na lock).
+  function handlePasswordCopy(e: ReactClipboardEvent<HTMLInputElement>): void {
+    const action = decideClipboardAction('password', showPassword);
+    e.preventDefault();
+    if (action !== 'guard') return;
+    const input = e.currentTarget;
+    const text = selectedText(input.value, input.selectionStart, input.selectionEnd);
+    if (!text) return;
+    void window.qvault.clipboardCopyText(text);
+  }
+
+  function handlePasswordCut(e: ReactClipboardEvent<HTMLInputElement>): void {
+    const action = decideClipboardAction('password', showPassword);
+    e.preventDefault();
+    if (action !== 'guard') return;
+    const input = e.currentTarget;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const text = selectedText(input.value, start, end);
+    if (!text) return;
+    void window.qvault.clipboardCopyText(text);
+    setPassword((prev) => cutSelection(prev, start, end));
+  }
+
   async function save() {
     if (entry && (loading || loadError)) return;
     if (!title.trim()) {
@@ -242,7 +269,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
 
   return (
     <div className="content" style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,12,0.85)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div className="form" style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
+      <div className="form entry-editor" style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
         <h2 style={{ fontSize: 18 }}>{entry ? 'Uredi zapis' : 'Novi zapis'}</h2>
         <label>
           Naslov *
@@ -258,13 +285,16 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
         </label>
         <label>
           Lozinka
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={entry ? '(zadrži postojeću ako je prazno)' : ''}
-            />
+          <input
+            className="password-input"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onCopy={handlePasswordCopy}
+            onCut={handlePasswordCut}
+            placeholder={entry ? '(zadrži postojeću ako je prazno)' : ''}
+          />
+          <div className="password-actions">
             <button
               className="btn small"
               type="button"

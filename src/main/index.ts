@@ -8,7 +8,7 @@
  *  - lozinka se prima kao string samo jednom, pretvara u Uint8Array i nulira
  *  - DEK nikad ne napušta main proces
  */
-import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, nativeImage, powerMonitor, safeStorage, session, shell, systemPreferences, Tray, type NativeImage } from 'electron';
 import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
@@ -36,18 +36,21 @@ import {
   BridgeConfigureArgs,
   BridgeConfirmResponseArgs,
   ClipboardCopyArgs,
+  ClipboardCopyTextArgs,
   EntryGetArgs,
   IPC,
+  SetLanguageArgs,
   SettingsGetArgs,
   VaultChangePasswordArgs,
   VaultCreateArgs,
-  type AppDocKind,
-  type AppDocLang,
   type AutoTypeShortcutInfo,
   type AutoTypeShortcutStatus,
   type IpcResult,
 } from '../shared/ipc.js';
 import { captureActiveWindow, notifyAutoTypeAborted, runAutoType, type AutoTypeContext } from './autotype.js';
+import { buildContextMenuTemplate, langFromLocale, type UiLang } from '../shared/context-menu.js';
+import { TRAY_LABELS, TRAY_TOOLTIP, buildTrayMenuTemplate } from '../shared/tray.js';
+import { resolveAppDocFile } from './app-doc.js';
 import { AUTO_TYPE_REFOCUS_DELAY_MS, sameWindowIdentity, type ActiveWindowInfo } from './autotype-core.js';
 import { AUTO_TYPE_PENDING_TIMEOUT_MS, createPendingAutoType } from './autotype-pending.js';
 import {
@@ -85,28 +88,12 @@ vault.on('locked', () => {
   clearPendingAutoType();
 });
 
-/**
- * Whitelist datoteka dokumentacije — jedini način da renderer dobije HELP/EULA.
- * Engleski je zadani (EULA.md / HELP.md), ostali jezici imaju sufiks.
- */
-const APP_DOC_FILES: Record<AppDocKind, Record<AppDocLang, string>> = {
-  help: {
-    en: 'HELP.md',
-    hr: 'HELP_HR.md',
-    de: 'HELP_DE.md',
-    fr: 'HELP_FR.md',
-    it: 'HELP_IT.md',
-  },
-  eula: {
-    en: 'EULA.md',
-    hr: 'EULA_HR.md',
-    de: 'EULA_DE.md',
-    fr: 'EULA_FR.md',
-    it: 'EULA_IT.md',
-  },
-};
 let win: BrowserWindow | null = null;
+/** N17: tray referenca se čuva dok aplikacija radi (da ga GC ne ukloni). */
+let tray: Tray | null = null;
 let lastError: string | null = null;
+/** N16: aktivni jezik kontekstnog izbornika (renderer javlja promjenu kroz ui:set-language). */
+let uiLang: UiLang = 'hr';
 let autoTypeConfig: AutoTypeConfig = { ...DEFAULT_AUTO_TYPE_CONFIG };
 /** Prečac koji je registrirala ova aplikacija (null = nijedan). */
 let registeredShortcut: string | null = null;
@@ -116,6 +103,55 @@ let pendingAutoTypeTimer: NodeJS.Timeout | null = null;
 
 function rendererUrl(): string {
   return process.env['VITE_DEV_SERVER_URL'] ?? `file://${join(app.getAppPath(), 'dist', 'renderer', 'index.html')}`;
+}
+
+/** N17: ikone su u assets/ (u dev i u pakiranoj app.asar). */
+function assetPath(...parts: string[]): string {
+  return join(app.getAppPath(), 'assets', ...parts);
+}
+
+function windowIconPath(): string {
+  return process.platform === 'win32' ? assetPath('icon.ico') : assetPath('icons', '256.png');
+}
+
+function loadTrayIcon(): NativeImage {
+  return nativeImage.createFromPath(process.platform === 'win32' ? assetPath('icon.ico') : assetPath('icons', '32.png'));
+}
+
+/** Prikazuje i fokusira glavni prozor (iz trayja). */
+function showMainWindow(): void {
+  if (!win || win.isDestroyed()) {
+    createWindow();
+    return;
+  }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
+
+/** Osvježava izbornik trayja za trenutni jezik (5 jezika). */
+function refreshTrayMenu(): void {
+  if (!tray) return;
+  const template = buildTrayMenuTemplate(TRAY_LABELS[uiLang], {
+    open: () => showMainWindow(),
+    lock: () => { vault.lock('manual'); },
+    quit: () => { app.quit(); },
+  });
+  tray.setContextMenu(Menu.buildFromTemplate(template));
+}
+
+/**
+ * N17: tray ikona s izbornikom (Otvori QPass, Zaključaj sef, Izlaz).
+ * Zatvaranje prozora (X) ostaje nepromijenjeno — aplikacija se i dalje zatvara;
+ * tray se uništava u before-quit.
+ */
+function createTray(): void {
+  if (tray) return;
+  tray = new Tray(loadTrayIcon());
+  tray.setToolTip(TRAY_TOOLTIP);
+  tray.on('click', () => showMainWindow());
+  tray.on('double-click', () => showMainWindow());
+  refreshTrayMenu();
 }
 
 function ok<T>(data: T): IpcResult<T> {
@@ -161,6 +197,7 @@ function createWindow(): void {
     backgroundColor: DARK_BG,
     darkTheme: true,
     title: 'QPass',
+    icon: windowIconPath(),
     autoHideMenuBar: true,
     titleBarStyle: darkTitleBar ? 'hidden' : 'default',
     ...(darkTitleBar
@@ -180,6 +217,16 @@ function createWindow(): void {
   vault.on('unlocked', () => win?.webContents.send('vault:unlocked'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
+  // N16: Electron nema ugrađeni kontekstni izbornik. Prikazuje se samo za
+  // tekstualna polja za unos (input, textarea); za sve ostalo ništa.
+  // Maskirano polje lozinke nema cut/copy (Chromium ih blokira); prikazana
+  // lozinka kopira se kroz clipboardGuard u rendereru (onCopy/onCut).
+  win.webContents.on('context-menu', (_event, params) => {
+    if (!win) return;
+    const template = buildContextMenuTemplate(params, uiLang);
+    if (template.length === 0) return;
+    Menu.buildFromTemplate(template).popup({ window: win });
+  });
   void win.loadURL(rendererUrl());
 }
 
@@ -379,6 +426,14 @@ function registerIpc(): void {
     }),
   );
 
+  ipcMain.handle(IPC.clipboardCopyText, (_e, args) =>
+    wrap(async () => {
+      const a = parse(ClipboardCopyTextArgs, args);
+      const seconds = vault.read((d) => d.settings.clipboardClearSeconds);
+      return clipboardGuard.copy(a.text, seconds);
+    }),
+  );
+
   ipcMain.handle(IPC.clipboardClear, () => wrap(() => { clipboardGuard.clearManual(); return {}; }));
 
   ipcMain.handle(IPC.generatePassword, (_e, args) =>
@@ -482,6 +537,15 @@ function registerIpc(): void {
   ipcMain.handle(IPC.windowMinimize, () => wrap(() => { win?.minimize(); return {}; }));
   ipcMain.handle(IPC.windowClose, () => wrap(() => { win?.close(); return {}; }));
 
+  ipcMain.handle(IPC.uiSetLanguage, (_e, args) =>
+    wrap(() => {
+      const a = parse(SetLanguageArgs, args);
+      uiLang = a.lang;
+      refreshTrayMenu();
+      return {};
+    }),
+  );
+
   ipcMain.handle(IPC.appInfo, () =>
     wrap(() => ({
       name: app.getName(),
@@ -497,7 +561,8 @@ function registerIpc(): void {
   ipcMain.handle(IPC.appDoc, (_e, args) =>
     wrap(async () => {
       const a = AppDocArgs.parse(args);
-      const fileName = APP_DOC_FILES[a.kind][a.lang];
+      // N18: whitelist i fallback (HELP/EULA postoje samo HR + EN; ostali jezici → engleski).
+      const fileName = resolveAppDocFile(a.kind, a.lang);
       const content = await readFile(join(app.getAppPath(), fileName), 'utf8');
       return { kind: a.kind, lang: a.lang, fileName, content };
     }),
@@ -668,10 +733,15 @@ function registerAutoTypeResume(): void {
 // Portable preusmjeravanje MORA prije app.whenReady(): nakon ready Electron
 // već kreira zadanu %APPDATA%/QPass mapu i ondje ostavlja tragove.
 portable = applyPortableMode();
+// N17: AUMID mora odgovarati electron-builder `appId` (com.reconnectdev.qpass).
+// U dev-u bez njega Windows taskbar grupira prozor pod electron.exe i prikazuje
+// Electronovu ikonu umjesto naše; s AUMID-om taskbar koristi ikonu prozora.
+app.setAppUserModelId('com.reconnectdev.qpass');
 
 app.whenReady().then(() => {
   initBackup(app.getPath('userData'));
   autoTypeConfig = loadAutoTypeConfig(app.getPath('userData'));
+  uiLang = langFromLocale(app.getLocale());
   // Dopusti čitanje slike iz međuspremnika (Ctrl+V / Clipboard API) isključivo
   // glavnom prozoru QPassa; sve ostale dozvole su odbijene.
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => {
@@ -683,6 +753,7 @@ app.whenReady().then(() => {
   registerIpc();
   registerAutoTypeResume();
   createWindow();
+  createTray();
   // Slušatelji se registriraju jednom; svaki događaj čita trenutnu postavku.
   registerSystemLock({ powerMonitor, vault, focusWindow: () => win?.focus() });
   registerAutoTypeShortcut();
@@ -711,6 +782,8 @@ app.on('before-quit', () => {
   vault.lock('quit');
   globalShortcut.unregisterAll();
   void stopBridge();
+  tray?.destroy();
+  tray = null;
 });
 
 void safeStorage;

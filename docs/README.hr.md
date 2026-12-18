@@ -2,7 +2,7 @@
 
 # 🔐 QPass
 
-**Lokalni post-kvantni upravitelj lozinkama za Windows**
+**Offline-first post-kvantni upravitelj lozinkama za Windows**
 
 *Zero-Knowledge · ML-KEM-768 · Argon2id · XChaCha20-Poly1305*
 
@@ -11,12 +11,12 @@
 [![Verzija](https://img.shields.io/badge/verzija-v1.2.2-2563EB?style=for-the-badge&logo=git&logoColor=white)](https://github.com/TeamReconnect/QPass/releases)
 [![Licenca](https://img.shields.io/badge/licenca-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](../LICENSE)
 [![Kriptografija](https://img.shields.io/badge/kriptografija-ML--KEM--768%20%2B%20Argon2id%20%2B%20XChaCha20--Poly1305-7C3AED?style=for-the-badge&logo=letsencrypt&logoColor=white)](#2-hibridna-post-kvantna-arhitektura)
-[![Jezici](https://img.shields.io/badge/jezici-EN%20%7C%20HR%20%7C%20DE%20%7C%20FR%20%7C%20IT-F59E0B?style=for-the-badge&logo=googletranslate&logoColor=white)](#5-indeks-dokumentacije)
+[![Jezici](https://img.shields.io/badge/jezici-EN%20%7C%20HR-F59E0B?style=for-the-badge&logo=googletranslate&logoColor=white)](#5-indeks-dokumentacije)
 [![Platforma](https://img.shields.io/badge/platforma-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#4-samostalno-kompajliranje-iz-izvornog-koda)
 
 **🌐 Jezici:**
 
-[🇬🇧 English](../README.md) | 🇭🇷 **Hrvatski** | 🇩🇪 [Deutsch](README.de.md) | 🇫🇷 [Français](README.fr.md) | 🇮🇹 [Italiano](README.it.md)
+[🇬🇧 English](../README.md) | 🇭🇷 **Hrvatski**
 
 </div>
 
@@ -107,7 +107,7 @@ QPass **nema pozadinsku sinkronizaciju**. Prijenos se izvršava isključivo izri
 
 Dostupna odredišta:
 
-1. **Lokalna mapa** — odaberite lokalnu sinkroniziranu mapu servisa kao što su **Google Drive** ili **OneDrive**. Naziv datoteke oblika je `qpass-backup-GGGG-MM-DD-HHmm.qpass`; kod sudara dodaje se sufiks `-2`, `-3` itd.
+1. **Lokalna mapa** — odaberite lokalnu sinkroniziranu mapu servisa kao što su **Google Drive** ili **OneDrive**. Naziv datoteke oblika je `qpass-backup-YYYY-MM-DD-HHmm.qpass`; kod sudara dodaje se sufiks `-2`, `-3` itd.
 2. **Privatni GitHub repozitorij** — koristite **privatni** repozitorij i **fine-grained PAT ograničen na taj jedan repozitorij** s pravom `Contents: read and write` (izbjegavajte klasične tokene sa širokim pristupom). Potrebni su vlasnik repozitorija, naziv i putanja datoteke. Token se šalje kao `Authorization: Bearer …` na GitHub Contents API; kod ažuriranja postojeće datoteke automatski se dohvaća njezin SHA. Svako slanje stvara novi commit, pa starije šifrirane verzije sefa ostaju u povijesti repozitorija: nakon promjene Master lozinke smatrajte da se starije verzije još mogu otvoriti starom lozinkom — koristite novi repozitorij ili očistite povijest ako je to važno.
 3. **WebDAV** — potreban je **`https://` URL** (`http://` se odbija pri validaciji i prije slanja) i, opcionalno, korisničko ime i lozinka za Basic autentifikaciju.
 
@@ -214,6 +214,8 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 | [`EULA_HR.md`](../EULA_HR.md) | Uvjeti licenciranja: MIT licenca |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Cjelovit popis ovisnosti trećih strana, verzija i tekstova licenci |
 | [`LICENSE`](../LICENSE) | Tekst MIT licence — Copyright (c) 2026 Reconnect Dev |
+
+**Lokalizirani HELP i EULA (EN / HR):** [English](../HELP.md) · [Hrvatski](../HELP_HR.md) — EULA: [EN](../EULA.md) · [HR](../EULA_HR.md)
 
 ---
 

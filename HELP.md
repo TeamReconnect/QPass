@@ -101,6 +101,6 @@ Before restoring, copy the current vault file to a safe place. Then:
 
 ## 7. If something does not work
 
-- Check the version under the *About* tab (on the locked screen click the *About · Help · EULA* link) and Section 7 of `README.md` for building from source.
+- Check the version under the *About* tab (on the locked screen click the *About · Help · EULA* link) and Section 4 of `README.md` for building from source.
 - A wrong Master password or a modified file produce the same message — this is intentional, so that it is not revealed which of the two is wrong.
 - Report a security issue privately according to the instructions in [`SECURITY.md`](./SECURITY.md); do not publish a public issue with vulnerability details.
