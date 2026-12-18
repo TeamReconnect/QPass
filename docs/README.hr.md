@@ -12,7 +12,7 @@
 [![Licenca](https://img.shields.io/badge/licenca-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](../LICENSE)
 [![Kriptografija](https://img.shields.io/badge/kriptografija-ML--KEM--768%20%2B%20Argon2id%20%2B%20XChaCha20--Poly1305-7C3AED?style=for-the-badge&logo=letsencrypt&logoColor=white)](#2-hibridna-post-kvantna-arhitektura)
 [![Jezici](https://img.shields.io/badge/jezici-EN%20%7C%20HR-F59E0B?style=for-the-badge&logo=googletranslate&logoColor=white)](#5-indeks-dokumentacije)
-[![Platforma](https://img.shields.io/badge/platforma-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#4-samostalno-kompajliranje-iz-izvornog-koda)
+[![Platforma](https://img.shields.io/badge/platforma-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#5-samostalno-kompajliranje-iz-izvornog-koda)
 
 **🌐 Jezici:**
 
@@ -29,9 +29,10 @@ QPass je desktop aplikacija za lokalno pohranjivanje i upravljanje lozinkama, TO
 1. [Otvoreni kod i MIT licenca](#1-otvoreni-kod-i-mit-licenca)
 2. [Hibridna post-kvantna arhitektura](#2-hibridna-post-kvantna-arhitektura)
 3. [Ključne značajke](#3-ključne-značajke)
-4. [Samostalno kompajliranje iz izvornog koda](#4-samostalno-kompajliranje-iz-izvornog-koda)
-5. [Indeks dokumentacije](#5-indeks-dokumentacije)
-6. [Licenca](#6-licenca)
+4. [Instalacija](#4-instalacija)
+5. [Samostalno kompajliranje iz izvornog koda](#5-samostalno-kompajliranje-iz-izvornog-koda)
+6. [Indeks dokumentacije](#6-indeks-dokumentacije)
+7. [Licenca](#7-licenca)
 
 ---
 
@@ -39,7 +40,7 @@ QPass je desktop aplikacija za lokalno pohranjivanje i upravljanje lozinkama, TO
 
 QPass je **softver otvorenog koda**. Cijeli izvorni kod, konfiguracija, testovi i dokumentacija javno su dostupni na službenom GitHub repozitoriju pod **MIT licencom** — vidi [`LICENSE`](../LICENSE).
 
-Svatko tko želi koristiti QPass može samostalno kompajlirati aplikaciju iz izvornog koda prema [odjeljku 4](#4-samostalno-kompajliranje-iz-izvornog-koda). Direktoriji `release/` i `build/` namjerno su isključeni iz verziranja (`.gitignore`).
+Svatko tko želi koristiti QPass može samostalno kompajlirati aplikaciju iz izvornog koda prema [odjeljku 5](#5-samostalno-kompajliranje-iz-izvornog-koda). Direktoriji `release/` i `build/` namjerno su isključeni iz verziranja (`.gitignore`).
 
 Detalji licenciranja navedeni su u [`EULA_HR.md`](../EULA_HR.md), a puni tekst licence u [`LICENSE`](../LICENSE).
 
@@ -56,7 +57,7 @@ Detalji licenciranja navedeni su u [`EULA_HR.md`](../EULA_HR.md), a puni tekst l
 | Zaprečivanje ključeva | **HKDF** | Zasebne oznake za password KEK, ML-KEM secret-key wrap i hibridni KEK. |
 | Zapisi na disk | Atomski zapis | `tmp → fsync → rename`, uz `.bak` kopiju; privremeni tajni podaci brišu se u `finally` blokovima. |
 
-Format datoteke je `.qpass`, uz kompatibilnost pri čitanju starijih `.qvault` i `.recdat` datoteka. Kriptografske konstante nalaze se u `src/main/crypto/`, a implementacija sefa u `src/main/vault/`.
+Format datoteke je `.qpass` (magic `RECDAT`, verzija formata 1; vidi [`docs/VAULT-FORMAT.md`](./VAULT-FORMAT.md)); prihvaćaju se samo `.qpass` datoteke. Kriptografske konstante nalaze se u `src/main/crypto/`, a implementacija sefa u `src/main/vault/`.
 
 ---
 
@@ -72,7 +73,7 @@ Pri stvaranju i rotaciji Master lozinke obavezno je ispuniti **svih pet uvjeta**
 - najmanje jedan **broj** (0–9),
 - najmanje jedan **specijalni znak** iz skupa `?=*!@#$%^&()-_+[]{}|;:,.<>/~`.
 
-Entropijska procjena (`@zxcvbn-ts/core`) prikazuje se kao dodatna informacija i ne može zamijeniti navedena pravila.
+Navedenih pet pravila provjerava se i u korisničkom sučelju i u backend validaciji; zasebna entropijska procjena se ne prikazuje.
 
 ### 🪟 Brzo otključavanje (Windows račun)
 
@@ -157,7 +158,45 @@ QPass **pohranjuje i uvozi TOTP tajne** u šifrirani sef za korištenje u vanjsk
 
 ---
 
-## 4. Samostalno kompajliranje iz izvornog koda
+## 4. Instalacija
+
+Unaprijed izgrađene Windows binarne datoteke objavljuju se na stranici [GitHub Releases](https://github.com/TeamReconnect/QPass/releases). Svako izdanje sadrži i `SHA256SUMS.txt` sa SHA-256 sažetcima datoteka iz izdanja.
+
+### Preduvjeti
+
+- **Windows 10 ili Windows 11 (x64)**. Službeni release buildovi izgrađeni su samo za Windows; macOS i Linux buildovi nisu dostupni.
+- Za unaprijed izgrađene binarne datoteke nisu potrebni Node.js ni npm (potrebni su samo za samostalno kompajliranje iz izvornog koda, vidi odjeljak 5).
+
+### Mogućnosti instalacije
+
+1. **Portable (`QPass-1.2.2-portable.exe`)** — radi bez instalacije; kopirajte ga bilo gdje (npr. na USB medij). Za Portable USB način rada (`portable.flag` / `vault-data`) vidi odjeljak 3.
+2. **Instalater (`QPass-1.2.2-x64.exe`, NSIS)** — instalacija za trenutnog korisnika (`perMachine: false`), omogućuje odabir mape instalacije i stvara prečace na radnoj površini i u izborniku Start.
+3. **MSIX (`QPass-1.2.2-x64.msix`)** — Windows paket. Za instalaciju je potreban pouzdan certifikat za potpisivanje koda čiji se subjekt podudara s izdavačem paketa; projekt ne distribuira certifikat za potpisivanje. Ako Windows odbije paket jer nije potpisan ili certifikat nije pouzdan, upotrijebite portable ili instalatersku inačicu.
+
+Pri prvom pokretanju odaberite **Novi sef**, odaberite putanju datoteke (npr. `moj-sef.qpass`) i postavite Master lozinku koja ispunjava svih pet pravila (odjeljak 3); lozinka se ne može obnoviti. Za otvaranje postojećeg sefa odaberite **Otključaj sef** i odaberite `.qpass` datoteku.
+
+### Provjera preuzimanja
+
+Svako izdanje sadrži `SHA256SUMS.txt` s jednim retkom po artefaktu u obliku `<hex>  <ime datoteke>` (sortirano, samo imena datoteka), kompatibilno s `sha256sum -c`.
+
+Na Windowsu (PowerShell), u mapi u koju ste preuzeli datoteke:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\QPass-1.2.2-x64.exe
+Get-Content .\SHA256SUMS.txt
+```
+
+Usporedite vrijednost `Hash` s retkom za istu datoteku u `SHA256SUMS.txt` (hex usporedba ne razlikuje velika i mala slova). Na Linuxu/macOS-u s `sha256sum` pokrenite `sha256sum -c SHA256SUMS.txt` u mapi s preuzetim datotekama.
+
+**Što sažetak dokazuje:** podudaran SHA-256 potvrđuje da datoteka nije oštećena ni skraćena tijekom preuzimanja i da odgovara objavljenom sažetku. **Što ne dokazuje:** `SHA256SUMS.txt` objavljuje se u istom izdanju i nije digitalno potpisan, a QPass binarne datoteke trenutačno **nisu potpisane**. Sažetak zato sam po sebi ne dokazuje autentičnost — ako bi izvor izdanja bio kompromitiran, i binarna datoteka i sažetak mogli bi biti zamijenjeni zajedno. Dok binarne datoteke ne budu potpisane, preuzimajte samo sa službenog repozitorija i tretirajte sažetak kao provjeru integriteta, ne kao dokaz autorstva.
+
+**SmartScreen i antivirus:** budući da binarne datoteke nisu potpisane, Windows Defender SmartScreen može prikazati „Windows protected your PC”. Odaberite **More info → Run anyway** samo nakon što provjerite sažetak i da datoteka dolazi sa službenog izdanja. Neki antivirusni programi mogu označiti Auto-Type (koristi sintetski unos tipkovnice); vidi [`HELP_HR.md`](../HELP_HR.md) odjeljak 7.
+
+**Status sigurnosnog pregleda:** neovisna sigurnosna revizija QPassa nije obavljena; kod je pregledan internim pregledom uz pomoć AI alata, što nije zamjena za neovisnu reviziju. Vidi [`SECURITY.md`](../SECURITY.md).
+
+---
+
+## 5. Samostalno kompajliranje iz izvornog koda
 
 ### Preduvjeti
 
@@ -204,12 +243,14 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 
 ---
 
-## 5. Indeks dokumentacije
+## 6. Indeks dokumentacije
 
 | Dokument | Sadržaj |
 |---|---|
 | [`HELP_HR.md`](../HELP_HR.md) | Praktični korisnički vodič: prvi koraci, 2FA/TOTP savjeti o tajnama, QR čitač i skupni uvoz, Auto-Type, browser ekstenzija, backup i Portable mod |
 | [`SECURITY.md`](../SECURITY.md) | Sigurnosna politika (HR / EN / DE / FR / IT): zero-knowledge model, kriptografija, granice povjerenja, Electron hardening i odgovorna prijava ranjivosti |
+| [`docs/VAULT-FORMAT.md`](./VAULT-FORMAT.md) | Specifikacija formata datoteke sefa: raspored `RECDAT` zaglavlja, verzija, AAD, granice KDF-a, omotani ključevi, noncevi i pravila ekstenzije `.qpass` |
+| [`CHANGELOG.md`](../CHANGELOG.md) | Povijest izdanja u Keep a Changelog formatu |
 | [`PRIVACY.md`](../PRIVACY.md) | Politika privatnosti: bez telemetrije, bez QPass servera, svi podaci sefa ostaju na vašem uređaju |
 | [`EULA_HR.md`](../EULA_HR.md) | Uvjeti licenciranja: MIT licenca |
 | [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) | Cjelovit popis ovisnosti trećih strana, verzija i tekstova licenci |
@@ -219,7 +260,7 @@ Za pokretanje nepakirane aplikacije iz izvornog koda koristite `npm start` (ili 
 
 ---
 
-## 6. Licenca
+## 7. Licenca
 
 Izvorni kod: **MIT**, Copyright (c) 2026 Reconnect Dev — vidi [`LICENSE`](../LICENSE).
 

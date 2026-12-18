@@ -293,7 +293,7 @@ function registerIpc(): void {
     wrap(async () => {
       const res = await dialog.showOpenDialog(win!, {
         title: 'Odaberite QPass datoteku',
-        filters: [{ name: 'QPass', extensions: ['qpass', 'qvault', 'recdat'] }],
+        filters: [{ name: 'QPass', extensions: ['qpass'] }],
         properties: ['openFile'],
       });
       return { filePath: res.canceled || res.filePaths.length === 0 ? null : res.filePaths[0] };

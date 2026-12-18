@@ -96,8 +96,7 @@ export function AboutView({ initialTab = 'about', onBack }: Props) {
               <br />
               {t('about.crypto')}
               <br />
-              {t('about.formatPrefix')} <code>.qpass</code> {t('about.formatCompat')} <code>.qvault</code>{' '}
-              {t('about.and')} <code>.recdat</code>).
+              {t('about.formatPrefix')} <code>.qpass</code>.
               <br />
               {t('about.versionPrefix')} v{info?.version ?? '…'}
               {info?.portable ? ` | ${t('about.portableOn')}` : ''}

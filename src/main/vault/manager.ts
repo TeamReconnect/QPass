@@ -12,6 +12,7 @@ import { buildPrefix, decodeFile, encodeFile, VaultFormatError, type VaultHeader
 import { createEmptyVaultData, VaultDataSchema, type VaultData } from './types.js';
 import { writeFileAtomic } from './fs-atomic.js';
 import { masterPasswordPolicyMessage } from '../../shared/password-policy.js';
+import { assertSupportedVaultExtension } from '../../shared/vault-file.js';
 
 export const APP_SIGNATURE = 'QPass — Autor: Reconnect Dev';
 
@@ -105,6 +106,7 @@ export async function createVault(filePath: string, password: Uint8Array): Promi
 }
 
 export async function unlockVault(filePath: string, password: Uint8Array): Promise<UnlockedVault> {
+  assertSupportedVaultExtension(filePath);
   const info = await stat(filePath);
   if (info.size > MAX_VAULT_FILE_BYTES) throw new VaultFormatError('datoteka je prevelika');
 
@@ -129,6 +131,7 @@ export async function unlockVault(filePath: string, password: Uint8Array): Promi
  * DEK se NE nulira u finally — vlasništvo prelazi na pozivatelja/sesiju.
  */
 export async function unlockVaultWithDek(filePath: string, dek: Uint8Array): Promise<UnlockedVault> {
+  assertSupportedVaultExtension(filePath);
   const info = await stat(filePath);
   if (info.size > MAX_VAULT_FILE_BYTES) throw new VaultFormatError('datoteka je prevelika');
 

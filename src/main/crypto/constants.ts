@@ -3,7 +3,7 @@
  * Autor: Reconnect Dev
  */
 
-/** Magični potpis datoteke sefa (zadnja ekstenzija: .qpass; stari .qvault i .recdat se čitaju) */
+/** Magični potpis datoteke sefa (.qpass) */
 export const MAGIC = Buffer.from('RECDAT', 'ascii');
 export const FORMAT_VERSION = 1;
 

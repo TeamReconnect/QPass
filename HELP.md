@@ -8,6 +8,15 @@ The [`README.md`](./README.md) document contains installation and technical deta
 
 ## 1. First steps
 
+Download QPass from the [GitHub Releases](https://github.com/TeamReconnect/QPass/releases) page (see `README.md` Section 4 for install options and requirements). Every release includes `SHA256SUMS.txt`; before the first start, verify the downloaded file in PowerShell (in the download folder):
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\QPass-1.2.2-x64.exe
+Get-Content .\SHA256SUMS.txt
+```
+
+Compare the `Hash` value with the line for the same file name in `SHA256SUMS.txt`. The checksum protects against a corrupted or incomplete download, but it does not prove authenticity while the binaries are not code-signed (the checksum file is published in the same release and is not signed either). Because the binaries are unsigned, Windows SmartScreen may warn you when starting QPass; see Section 7.
+
 1. Launch QPass and choose *New vault* and a file path (e.g. `my-vault.qpass`).
 2. Set a **Master password** that satisfies all five rules: at least 12 characters, a lowercase and an uppercase letter, a digit and a special character. You cannot recover the password — be sure to remember it or store it in a safe place outside QPass.
 3. Add entries (title, username, password, URL, optional TOTP secret key).
@@ -101,6 +110,12 @@ Before restoring, copy the current vault file to a safe place. Then:
 
 ## 7. If something does not work
 
-- Check the version under the *About* tab (on the locked screen click the *About · Help · EULA* link) and Section 4 of `README.md` for building from source.
-- A wrong Master password or a modified file produce the same message — this is intentional, so that it is not revealed which of the two is wrong.
+- Check the version under the *About* tab (on the locked screen click the *About · Help · EULA* link), Section 4 of `README.md` for installation and download verification, and Section 5 of `README.md` for building from source.
+- **Only `.qpass` vault files are accepted:** a file with any other extension (for example an old vault file) shows the message "Format više nije podržan; preimenuj datoteku u .qpass ako je ovo QPass sef". If the file is a QPass vault, rename it to `.qpass` and open it again.
+- **Forgotten Master password:** there is no recovery, backdoor or password reset — without the password QPass cannot decrypt the vault. If you have a backup (local folder, GitHub or WebDAV), restore it as described in Section 6 and use the Master password that was valid when that backup was created. Without a backup the data cannot be recovered.
+- **Corrupted vault / `.bak` file:** QPass writes atomically (`tmp → fsync → rename`) and, before replacing an existing vault file, copies it to `<vault>.qpass.bak` (created on every save after the first one). QPass never reads or restores the `.bak` file automatically. To attempt a manual recovery, close QPass, copy `<vault>.qpass.bak` to a new file (e.g. `recovered.qpass`) and try to unlock it with the Master password valid when that backup was saved. Leave the original file and `.bak` untouched until you confirm the recovered copy works.
+- **Wrong password vs. modified file:** both produce the same error message — this is intentional, so that it is not revealed which of the two is wrong. Check Caps Lock and keyboard layout; if the file was edited, copied or synced, compare it with a known-good backup.
+- **Browser extension cannot connect:** QPass must be running (the bridge starts with the app, even while the vault is locked, but returns HTTP 423 while locked). In *Settings → Browser extension*, copy the current **port** and **token** and enter `127.0.0.1` with those values in the extension; after rotating the token or changing the port, re-enter them. Firefox is not supported. If a fixed port is busy, QPass falls back to a random port — use the port shown in Settings. The first request for a domain with matching entries requires confirmation in the QPass window (30 seconds); denied or unanswered requests return no entries.
+- **Auto-Type does not type anything:** make sure the target window is active and not elevated (Windows UIPI blocks synthetic input into administrator windows); the window title must match an entry, or choose the right entry in the Quick-Picker when several entries match. Check the shortcut in Settings (`Ctrl+Alt+A` by default) — another application may already use it; pick a different combination. If the vault was locked, the request is valid for 60 seconds and resumes only if the same target window is still active after unlock. Antivirus or endpoint protection may block `SendInput`; add QPass to the allow list. Some applications that read raw key codes may mistype non-US layout or AltGr characters.
+- **SmartScreen or antivirus warning:** release binaries are currently not code-signed, so Windows Defender SmartScreen may show "Windows protected your PC"; choose *More info → Run anyway* only after verifying `SHA256SUMS.txt` (Section 1) and that the file came from the official release. The SHA-256 checksum detects corrupted downloads but does not prove authenticity while the binaries are unsigned. Antivirus false positives may be caused by Auto-Type's synthetic keyboard input.
 - Report a security issue privately according to the instructions in [`SECURITY.md`](./SECURITY.md); do not publish a public issue with vulnerability details.

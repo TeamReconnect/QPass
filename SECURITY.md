@@ -17,6 +17,8 @@ QPass je **Zero-Knowledge, Offline-First** upravitelj lozinki:
 - **Zero-Knowledge** — ne postoji QPass server, račun ni klaud u vlasništvu projekta koji ikad vidi vašu Master lozinku, DEK ili dekriptirane zapise. Sve što napusti uređaj (npr. ručni backup na GitHub ili WebDAV) već je šifrirana `.qpass` datoteka.
 - **Offline-First** — čitanje, pisanje, pretraga, pohrana TOTP tajni i Auto-Type rade bez mrežne veze. Mreža se koristi isključivo za ručni backup koji korisnik izričito pokrene.
 - **Otvoreni kod** — cijeli izvorni kod dostupan je na službenom GitHub repozitoriju pod **MIT licencom** (`LICENSE`). Kriptografija namjerno koristi renomirane, javno revidirane biblioteke; "security by obscurity" nije dio modela.
+- **Status sigurnosnog pregleda:** neovisna sigurnosna revizija QPassa **nije obavljena**. Kod je pregledan internim pregledom uz pomoć AI alata; to je interni pregled, nije neovisna revizija i ne predstavlja jamstvo sigurnosti.
+- **Integritet izdanja:** svakom GitHub izdanju prilaže se `SHA256SUMS.txt` sa SHA-256 sažetcima artefakata (format kompatibilan s `sha256sum -c`; provjera u PowerShellu opisana je u `README.md`, odjeljak 4). Sažetak štiti od oštećenog ili nepotpunog preuzimanja, ali **ne dokazuje autentičnost**: datoteka sa sažecima nije potpisana, a binarne datoteke QPassa trenutačno **nisu potpisane** (Windows SmartScreen može prikazati upozorenje). Dok binarne datoteke ne budu potpisane, preuzimajte samo sa službenog repozitorija.
 
 ### 2. Kriptografija i format datoteke
 
@@ -51,7 +53,14 @@ DEK se pri svakoj promjeni Master lozinke **rotira** — stara lozinka i stara k
 
 Ovo je isključivo *instalacijska* ovisnost: `@mapbox/node-pre-gyp` izvršava se samo u `install` skripti paketa `get-windows` tijekom `npm install`, za preuzimanje i raspakiranje prebuilt nativnog modula. Aplikacija ga u radu ne učitava niti njime raspakirava nepouzdane arhive; `tar` se ne izvršava u runtimeu. `npm audit --omit=dev` ga ipak prijavljuje jer se nalazi u produkcijskom stablu ovisnosti. Automatski ispravak nije primijenjen: `overrides` na `tar@8.1.8` lomi `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) i `get-windows` postinstall ne uspije, a 7.x ispravak ne postoji. Kriptografske i mrežne ovisnosti koje se izvršavaju u produkciji (`@noble/*`, `hash-wasm`, `zod`, `react`) te Auto-Type ovisnosti (`get-windows` nativni modul, `@nut-tree-fork/libnut-win32`, `koffi`) **nemaju prijavljenih ranjivosti**. Nalaz se prati i ponovno procjenjuje pri svakom ažuriranju ovisnosti.
 
-### 5. Odgovorna prijava ranjivosti
+### 5. Podržane verzije
+
+| Verzija | Podržano |
+|---|---|
+| 1.2.2 (trenutno izdanje) | Da |
+| Starije verzije | Ne |
+
+### 6. Odgovorna prijava ranjivosti
 
 Molimo **ne otvarajte javni GitHub issue** za sigurnosne nedostatke. Prijavite ih privatno:
 
@@ -61,7 +70,7 @@ Molimo **ne otvarajte javni GitHub issue** za sigurnosne nedostatke. Prijavite i
 4. Potvrda primitka šalje se u najkraćem mogućem roku; koordinirano otkrivanje detalja javnosti provodi se nakon dostupnosti ispravka (standardno 90 dana, uz mogućnost produženja).
 5. Prijave u dobroj vjeri koje ne krše privatnost drugih korisnika neće biti predmet pravnih postupaka.
 
-### 6. Izvan opsega modela
+### 7. Izvan opsega modela
 
 QPass ne može zaštititi od: kompromitiranog operacijskog sustava ili antivirusa s pristupom memoriji procesa, slabe ili ponovno korištene Master lozinke, fizičkog pristupa otključanom uređaju, keyloggera ni zlonamjernih proširenja preglednika kojima ste sami dali token mosta.
 
@@ -76,6 +85,8 @@ QPass is a **Zero-Knowledge, Offline-First** password manager:
 - **Zero-Knowledge** — there is no QPass server, account, or project-controlled cloud that ever sees your Master Password, DEK, or decrypted entries. Anything leaving the device (e.g. manual backup to GitHub or WebDAV) is already an encrypted `.qpass` file.
 - **Offline-First** — reading, writing, search, TOTP secret storage and Auto-Type work without network access. The network is used only for a manual backup explicitly triggered by the user.
 - **Open source** — the entire codebase is published on the official GitHub repository under the **MIT license** (`LICENSE`). The cryptography intentionally uses well-known, publicly reviewed libraries; security by obscurity is not part of the model.
+- **Security review status:** no independent security audit of QPass has been performed. The code has been reviewed internally with the help of AI tools; that internal review is not an independent audit and does not constitute a security guarantee.
+- **Release integrity:** every GitHub Release includes `SHA256SUMS.txt` with SHA-256 checksums of the artifacts (format compatible with `sha256sum -c`; PowerShell verification is described in `README.md` Section 4). The checksum protects against a corrupted or incomplete download, but does **not** prove authenticity: the checksum file is not signed and the QPass binaries are currently **not code-signed** (Windows SmartScreen may warn). Until the binaries are code-signed, download only from the official repository.
 
 ### 2. Cryptography and file format
 
@@ -110,7 +121,14 @@ The DEK is **rotated** whenever the Master Password changes — an old password 
 
 This is an *install-time-only* dependency: `@mapbox/node-pre-gyp` runs only in `get-windows`'s `install` script during `npm install` to download and extract the prebuilt native module. The running application does not load it or extract untrusted archives with it; `tar` is not executed at runtime. `npm audit --omit=dev` still reports it because it sits in the production dependency tree. No automatic fix is applied: `overrides` to `tar@8.1.8` breaks `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) and `get-windows` postinstall fails, and no 7.x fix exists. Production-runtime crypto/network dependencies (`@noble/*`, `hash-wasm`, `zod`, `react`) and Auto-Type dependencies (`get-windows` native module, `@nut-tree-fork/libnut-win32`, `koffi`) have **no reported advisories**. The finding is tracked and re-evaluated on every dependency update.
 
-### 5. Responsible disclosure
+### 5. Supported versions
+
+| Version | Supported |
+|---|---|
+| 1.2.2 (current release) | Yes |
+| Older versions | No |
+
+### 6. Responsible disclosure
 
 Please **do not open a public GitHub issue** for security flaws. Report privately:
 
@@ -120,7 +138,7 @@ Please **do not open a public GitHub issue** for security flaws. Report privatel
 4. Receipt is acknowledged as soon as possible; public disclosure is coordinated after a fix is available (90 days by default, extendable where needed).
 5. Good-faith reports that respect other users' privacy will not be subject to legal action.
 
-### 6. Out of scope
+### 7. Out of scope
 
 QPass cannot protect against: a compromised operating system or antivirus with process-memory access, a weak or reused Master Password, physical access to an unlocked device, keyloggers, or malicious browser extensions to which you have given the bridge token yourself.
 

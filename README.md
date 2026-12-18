@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/license-MIT-22C55E?style=for-the-badge&logo=opensourceinitiative&logoColor=white)](./LICENSE)
 [![Crypto](https://img.shields.io/badge/crypto-ML--KEM--768%20%2B%20Argon2id%20%2B%20XChaCha20--Poly1305-7C3AED?style=for-the-badge&logo=letsencrypt&logoColor=white)](#2-hybrid-post-quantum-architecture)
 [![Languages](https://img.shields.io/badge/languages-EN%20%7C%20HR-F59E0B?style=for-the-badge&logo=googletranslate&logoColor=white)](#5-documentation-index)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#4-build-from-source)
+[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge&logo=windows11&logoColor=white)](#5-build-from-source)
 
 **🌐 Languages:**
 
@@ -29,9 +29,10 @@ QPass is a desktop application for storing and managing passwords, TOTP secrets 
 1. [Open-Source & MIT License](#1-open-source--mit-license)
 2. [Hybrid Post-Quantum Architecture](#2-hybrid-post-quantum-architecture)
 3. [Key Features](#3-key-features)
-4. [Build from Source](#4-build-from-source)
-5. [Documentation Index](#5-documentation-index)
-6. [License](#6-license)
+4. [Install](#4-install)
+5. [Build from Source](#5-build-from-source)
+6. [Documentation Index](#6-documentation-index)
+7. [License](#7-license)
 
 ---
 
@@ -39,7 +40,7 @@ QPass is a desktop application for storing and managing passwords, TOTP secrets 
 
 QPass is **open-source software**. The complete source code, configuration, tests and documentation are publicly available on the official GitHub repository under the **MIT License** — see [`LICENSE`](./LICENSE).
 
-Anyone who wants to use QPass can compile the application from source by following [Section 4](#4-build-from-source). The `release/` and `build/` directories are intentionally excluded from version control (`.gitignore`).
+Anyone who wants to use QPass can compile the application from source by following [Section 5](#5-build-from-source). The `release/` and `build/` directories are intentionally excluded from version control (`.gitignore`).
 
 Licensing details are provided in [`EULA.md`](./EULA.md), and the complete license text in [`LICENSE`](./LICENSE).
 
@@ -56,7 +57,7 @@ Licensing details are provided in [`EULA.md`](./EULA.md), and the complete licen
 | Key wrapping | **HKDF** | Separate labels for the password KEK, ML-KEM secret-key wrap and hybrid KEK. |
 | Disk writes | Atomic write | `tmp → fsync → rename`, with a `.bak` copy; temporary secret buffers are zeroed in `finally` blocks. |
 
-The vault file format is `.qpass`, with read compatibility for legacy `.qvault` and `.recdat` files. Cryptographic constants live in `src/main/crypto/`, and the vault implementation in `src/main/vault/`.
+The vault file format is `.qpass` (magic `RECDAT`, format version 1; see [`docs/VAULT-FORMAT.md`](./docs/VAULT-FORMAT.md)); only `.qpass` files are accepted. Cryptographic constants live in `src/main/crypto/`, and the vault implementation in `src/main/vault/`.
 
 ---
 
@@ -72,7 +73,7 @@ When creating or rotating the Master password, **all five conditions** are manda
 - at least one **digit** (0–9),
 - at least one **special character** from the set `?=*!@#$%^&()-_+[]{}|;:,.<>/~`.
 
-The entropy estimate (`@zxcvbn-ts/core`) is displayed as additional information and cannot replace these rules.
+The five rules above are enforced both in the UI and in backend validation; no separate entropy estimate is displayed.
 
 ### 🪟 Quick Unlock (Windows account)
 
@@ -157,7 +158,45 @@ QPass **stores and imports TOTP secrets** in the encrypted vault for use with an
 
 ---
 
-## 4. Build from Source
+## 4. Install
+
+Prebuilt Windows binaries are published on the [GitHub Releases](https://github.com/TeamReconnect/QPass/releases) page. Every release also provides `SHA256SUMS.txt` with SHA-256 checksums of the release files.
+
+### Requirements
+
+- **Windows 10 or Windows 11 (x64)**. Official release builds target Windows only; macOS and Linux builds are not provided.
+- No Node.js or npm is needed for the prebuilt binaries (they are required only to build from source, see Section 5).
+
+### Install options
+
+1. **Portable (`QPass-1.2.2-portable.exe`)** — runs without installation; copy it anywhere (for example to a USB drive). For Portable USB mode (`portable.flag` / `vault-data`) see Section 3.
+2. **Installer (`QPass-1.2.2-x64.exe`, NSIS)** — per-user installation (`perMachine: false`), lets you choose the installation directory and creates Desktop and Start Menu shortcuts.
+3. **MSIX (`QPass-1.2.2-x64.msix`)** — Windows package. Installation requires a trusted code-signing certificate whose subject matches the package publisher; the project does not distribute a signing certificate. If Windows rejects the package because it is not signed or the certificate is not trusted, use the portable or installer build.
+
+On first start, choose **New vault**, pick a file path (for example `my-vault.qpass`) and set a Master password that satisfies all five rules (Section 3); the password cannot be recovered. To open an existing vault, choose **Unlock vault** and select the `.qpass` file.
+
+### Verify the download
+
+Each release includes `SHA256SUMS.txt` with one line per artifact in the format `<hex>  <file name>` (sorted, file names only), compatible with `sha256sum -c`.
+
+On Windows (PowerShell), in the folder where you downloaded the files:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\QPass-1.2.2-x64.exe
+Get-Content .\SHA256SUMS.txt
+```
+
+Compare the `Hash` value with the line for the same file name in `SHA256SUMS.txt` (hex comparison is case-insensitive). On Linux/macOS with `sha256sum`, run `sha256sum -c SHA256SUMS.txt` in the download folder.
+
+**What the checksum proves:** a matching SHA-256 confirms that the file was not corrupted or truncated during download and matches the published checksum. **What it does not prove:** `SHA256SUMS.txt` is published in the same release and is not digitally signed, and the QPass binaries are currently **not code-signed**. A checksum therefore does not establish authenticity on its own — if the release source were compromised, both the binary and the checksum could be replaced together. Until release binaries are code-signed, download only from the official repository and treat the checksum as an integrity check, not as proof of authorship.
+
+**SmartScreen and antivirus:** because the binaries are unsigned, Windows Defender SmartScreen may show "Windows protected your PC". Choose **More info → Run anyway** only after verifying the checksum and that the file came from the official release. Some antivirus products may flag Auto-Type (it uses synthetic keyboard input); see [`HELP.md`](./HELP.md) Section 7.
+
+**Security review status:** no independent security audit of QPass has been performed; the code has been reviewed internally with the help of AI tools, which is not a substitute for an independent audit. See [`SECURITY.md`](./SECURITY.md).
+
+---
+
+## 5. Build from Source
 
 ### Prerequisites
 
@@ -204,12 +243,14 @@ To run the unpackaged application from source, use `npm start` (or `npm run dev`
 
 ---
 
-## 5. Documentation Index
+## 6. Documentation Index
 
 | Document | Contents |
 |---|---|
 | [`HELP.md`](./HELP.md) | Practical user guide: first steps, 2FA/TOTP secret advice, QR scanning and bulk import, Auto-Type, browser extension, backup and Portable mode |
 | [`SECURITY.md`](./SECURITY.md) | Security policy (HR / EN / DE / FR / IT): zero-knowledge model, cryptography, trust boundaries, Electron hardening and responsible vulnerability disclosure |
+| [`docs/VAULT-FORMAT.md`](./docs/VAULT-FORMAT.md) | Vault file format specification: `RECDAT` header layout, version, AAD, KDF bounds, key wrapping, nonces and `.qpass` extension rules |
+| [`CHANGELOG.md`](./CHANGELOG.md) | Release history in Keep a Changelog format |
 | [`PRIVACY.md`](./PRIVACY.md) | Privacy policy: no telemetry, no QPass servers, all vault data stays on your device |
 | [`EULA.md`](./EULA.md) | Licensing terms: MIT License |
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Complete list of third-party dependencies, versions and license texts |
@@ -219,7 +260,7 @@ To run the unpackaged application from source, use `npm start` (or `npm run dev`
 
 ---
 
-## 6. License
+## 7. License
 
 Source code: **MIT**, Copyright (c) 2026 Reconnect Dev — see [`LICENSE`](./LICENSE).
 

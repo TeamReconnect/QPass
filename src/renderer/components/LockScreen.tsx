@@ -1,5 +1,6 @@
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { evaluateMasterPassword, MASTER_PASSWORD_RULES, masterPasswordPolicyMessage } from '../../shared/password-policy.js';
+import { UNSUPPORTED_VAULT_FORMAT_MESSAGE } from '../../shared/vault-file.js';
 import { useI18n } from '../useI18n.js';
 import { quickUnlockButtonKey, shouldShowQuickUnlock } from '../lib/quick-unlock.js';
 import { StatusBadges } from './StatusBadges.js';
@@ -7,7 +8,7 @@ import type { AboutTab } from './AboutView.js';
 
 type Mode = 'welcome' | 'unlock' | 'create';
 
-const VAULT_EXTENSIONS = /\.(qpass|qvault|recdat)$/i;
+const VAULT_EXTENSIONS = /\.qpass$/i;
 
 interface Props {
   onUnlocked: () => void;
@@ -171,7 +172,7 @@ export function LockScreen({ onUnlocked, onOpenAbout }: Props) {
     const file = Array.from(e.dataTransfer.files)[0];
     if (!file) return;
     if (!VAULT_EXTENSIONS.test(file.name)) {
-      setError('Podržane su samo .qpass, .qvault i .recdat datoteke.');
+      setError(UNSUPPORTED_VAULT_FORMAT_MESSAGE);
       return;
     }
     const droppedPath = window.qvault.pathForFile(file);

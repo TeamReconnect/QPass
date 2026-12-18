@@ -8,6 +8,15 @@ Dokument [`README.md`](./README.md) sadrži instalaciju i tehničke detalje, [`S
 
 ## 1. Prvi koraci
 
+Preuzmite QPass sa stranice [GitHub Releases](https://github.com/TeamReconnect/QPass/releases) (mogućnosti instalacije i preduvjete vidi u `README.md` odjeljak 4). Svako izdanje sadrži `SHA256SUMS.txt`; prije prvog pokretanja provjerite preuzetu datoteku u PowerShellu (u mapi s preuzetom datotekom):
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\QPass-1.2.2-x64.exe
+Get-Content .\SHA256SUMS.txt
+```
+
+Usporedite vrijednost `Hash` s retkom za istu datoteku u `SHA256SUMS.txt`. Sažetak štiti od oštećenog ili nepotpunog preuzimanja, ali ne dokazuje autentičnost dok binarne datoteke nisu potpisane (ni datoteka sa sažecima nije potpisana i objavljuje se u istom izdanju). Budući da binarne datoteke nisu potpisane, Windows SmartScreen može prikazati upozorenje pri pokretanju QPassa; vidi odjeljak 7.
+
 1. Pokrenite QPass i odaberite *Novi sef* te putanju datoteke (npr. `moj-sef.qpass`).
 2. Postavite **Master lozinku** koja ispunjava svih pet pravila: najmanje 12 znakova, malo i veliko slovo, broj i specijalni znak. Lozinku ne možete obnoviti — obavezno je zapamćajte ili sačuvajte na sigurnom mjestu izvan QPassa.
 3. Dodajte zapise (naslov, korisničko ime, lozinka, URL, opcionalni TOTP tajni ključ).
@@ -101,6 +110,12 @@ Prije vraćanja kopirajte trenutnu datoteku sefa na sigurno mjesto. Zatim:
 
 ## 7. Ako nešto ne radi
 
-- Provjerite verziju u kartici *O aplikaciji* (na zaključanom sefu link *O aplikaciji · Pomoć · EULA*) i odjeljak 4 u `README.md` za samostalno buildanje.
-- Kriva Master lozinka ili izmijenjena datoteka javljaju istu poruku — to je namjerno, kako se ne bi otkrivalo koja je od dvije stvari pogrešna.
+- Provjerite verziju u kartici *O aplikaciji* (na zaključanom sefu link *O aplikaciji · Pomoć · EULA*), odjeljak 4 u `README.md` za instalaciju i provjeru preuzimanja te odjeljak 5 u `README.md` za samostalno buildanje.
+- **Prihvaćaju se samo `.qpass` datoteke sefa:** datoteka s bilo kojom drugom ekstenzijom (npr. stara datoteka sefa) prikazuje poruku „Format više nije podržan; preimenuj datoteku u .qpass ako je ovo QPass sef”. Ako je datoteka QPass sef, preimenujte je u `.qpass` i otvorite ponovno.
+- **Zaboravljena Master lozinka:** oporavak, stražnja vrata ni reset lozinke ne postoje — bez lozinke QPass ne može dešifrirati sef. Ako imate backup (lokalna mapa, GitHub ili WebDAV), vratite ga prema odjeljku 6 i upotrijebite Master lozinku koja je vrijedila u trenutku stvaranja tog backupa. Bez backupa podatke nije moguće vratiti.
+- **Oštećen sef / `.bak` datoteka:** QPass piše atomično (`tmp → fsync → rename`) i prije zamjene postojeće datoteke sefa kopira je u `<vault>.qpass.bak` (stvara se pri svakom spremanju nakon prvog). QPass nikada ne čita ni automatski ne vraća `.bak` datoteku. Za ručni pokušaj oporavka zatvorite QPass, kopirajte `<vault>.qpass.bak` u novu datoteku (npr. `recovered.qpass`) i pokušajte je otključati Master lozinkom koja je vrijedila u trenutku spremanja tog backupa. Ostavite izvornu datoteku i `.bak` netaknutima dok ne potvrdite da oporavljena kopija radi.
+- **Kriva lozinka ili izmijenjena datoteka:** oboje daje istu poruku greške — to je namjerno, kako se ne bi otkrilo što je od toga pogrešno. Provjerite Caps Lock i raspored tipkovnice; ako je datoteka uređivana, kopirana ili sinkronizirana, usporedite je s poznatim ispravnim backupom.
+- **Browser ekstenzija se ne može povezati:** QPass mora biti pokrenut (most se pokreće s aplikacijom, i dok je sef zaključan, ali tada vraća HTTP 423). U *Postavkama → Browser ekstenzija* kopirajte trenutni **port** i **token** te u ekstenziju unesite `127.0.0.1` s tim vrijednostima; nakon rotacije tokena ili promjene porta unesite ih ponovno. Firefox nije podržan. Ako je fiksni port zauzet, QPass prelazi na slučajan port — upotrijebite port prikazan u Postavkama. Prvi zahtjev za domenu s odgovarajućim zapisima traži potvrdu u QPass prozoru (30 sekundi); odbijeni ili neodgovoreni zahtjevi ne vraćaju zapise.
+- **Auto-Type ne upisuje ništa:** provjerite je li ciljni prozor aktivan i nije povišen (Windows UIPI blokira sintetski unos u administratorske prozore); naslov prozora mora odgovarati zapisu ili odaberite točan zapis u Quick-Pickeru kad se podudara više zapisa. Provjerite prečac u Postavkama (zadano `Ctrl+Alt+A`) — možda ga već koristi druga aplikacija; odaberite drugu kombinaciju. Ako je sef bio zaključan, zahtjev vrijedi 60 sekundi i nastavlja se samo ako je isti ciljni prozor i dalje aktivan nakon otključavanja. Antivirus ili endpoint zaštita može blokirati `SendInput`; dodajte QPass na popis dopuštenih. Neke aplikacije koje čitaju sirove kodove tipki mogu pogrešno otipkati znakove ne-US layouta ili AltGr znakove.
+- **SmartScreen ili antivirusno upozorenje:** binarne datoteke izdanja trenutačno nisu potpisane, pa Windows Defender SmartScreen može prikazati „Windows protected your PC”; odaberite *More info → Run anyway* samo nakon što provjerite `SHA256SUMS.txt` (odjeljak 1) i da datoteka dolazi sa službenog izdanja. SHA-256 sažetak otkriva oštećeno preuzimanje, ali ne dokazuje autentičnost dok binarne datoteke nisu potpisane. Lažne antivirusne pozitive može izazvati Auto-Typeov sintetski unos tipkovnice.
 - Sigurnosni problem prijavite privatno prema uputama u [`SECURITY.md`](./SECURITY.md); ne objavljujte javni issue s detaljima ranjivosti.

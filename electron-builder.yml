@@ -4,6 +4,9 @@ appId: com.reconnectdev.qpass
 productName: QPass
 copyright: Copyright © 2026 Reconnect Dev
 
+# Generira SHA256SUMS.txt (sha256sum -c format) nakon što su svi artefakti izgrađeni.
+afterAllArtifactBuild: ./scripts/sha256sums.js
+
 directories:
   output: release
   buildResources: build
