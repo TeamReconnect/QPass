@@ -41,8 +41,11 @@ export const IPC = {
   autoTypeConfig: 'autotype:config',
   autoTypeConfigure: 'autotype:configure',
   autoTypeStatus: 'autotype:status',
+  appSettingsGet: 'app-settings:get',
+  appSettingsUpdate: 'app-settings:update',
   windowMinimize: 'window:minimize',
   windowClose: 'window:close',
+  windowHideToTray: 'window:hide-to-tray',
   uiSetLanguage: 'ui:set-language',
   appInfo: 'app:info',
   appDoc: 'app:doc',
@@ -145,6 +148,18 @@ export const SecuritySettingsSchema = z
   })
   .strict();
 export type SecuritySettings = z.infer<typeof SecuritySettingsSchema>;
+
+/** N21/N22: postavke aplikacije izvan sefa (userData/app-settings.json). */
+export const AppSettingsSchema = z
+  .object({
+    closeToTray: z.boolean(),
+    lockOnHideToTray: z.boolean(),
+  })
+  .strict();
+export type AppSettings = z.infer<typeof AppSettingsSchema>;
+export const AppSettingsGetArgs = z.object({}).strict();
+export const AppSettingsUpdateArgs = AppSettingsSchema.partial().strict();
+export const WindowHideToTrayArgs = z.object({}).strict();
 
 /** settings:get ne prima polja (strict: nepoznata polja su greška). */
 export const SettingsGetArgs = z.object({}).strict();

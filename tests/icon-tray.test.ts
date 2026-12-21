@@ -6,7 +6,8 @@
  *  - i18n parnost tray stringova u 5 jezika
  *  - tray izbornik sadrži točno tri stavke (Otvori QPass, Zaključaj sef, Izlaz)
  *  - statička provjera main procesa: Tray referenca, tooltip "QPass", klik/dvoklik,
- *    uništenje pri izlasku, ikona na BrowserWindow, X zatvara aplikaciju kao i prije
+ *    uništenje pri izlasku, ikona na BrowserWindow, N21 minimize/close ponašanje
+ *    (minimize u tray, X zatvara osim uz opciju closeToTray)
  *  - statička provjera electron-builder konfiguracije (ikona + asarUnpack + npmRebuild)
  *
  * Pokretanje: npm run test:icon-tray
@@ -161,9 +162,13 @@ await step('Main proces: Tray referenca, tooltip, klik/dvoklik, ikona prozora i 
   assert.match(src, /before-quit[\s\S]*?tray\?\.destroy\(\);\s*\n\s*tray = null;/, 'tray se uništava pri izlasku');
   assert.match(src, /lock: \(\) => \{ vault\.lock\('manual'\); \}/, 'Zaključaj sef zaključava sef');
   assert.match(src, /quit: \(\) => \{ app\.quit\(\); \}/, 'Izlaz zatvara aplikaciju');
-  assert.match(src, /window-all-closed[\s\S]*?app\.quit\(\)/, 'X i dalje zatvara aplikaciju');
-  assert.ok(!/win\.on\('close'|\.on\('close',\s*\([^)]*\)\s*=>\s*\{[^}]*preventDefault/.test(src), 'nema blokiranja zatvaranja prozora');
-  assert.ok(!/win\.hide\(\)/.test(src.replace(/win\?\.minimize\(\)/g, '')), 'nema minimiziranja u tray pri zatvaranju');
+  assert.match(src, /window-all-closed[\s\S]*?app\.quit\(\)/, 'zatvaranje zadnjeg prozora i dalje izlazi iz aplikacije');
+  // N21: minimize skriva u tray, X poštuje opciju closeToTray i bez nje zatvara aplikaciju.
+  assert.match(src, /win\.on\('minimize',[\s\S]*?requestWindowAction\('minimize'\)/, 'minimize skriva u tray');
+  assert.match(src, /win\.on\('close',[\s\S]*?decideWindowAction\('close'/, 'X poštuje odluku closeToTray');
+  assert.match(src, /win\.on\('close',[\s\S]*?e\.preventDefault\(\)/, 'X se blokira kad skriva u tray');
+  assert.match(src, /function hideMainWindowToTray[\s\S]*?win\.hide\(\)/, 'skrivanje u tray koristi win.hide()');
+  assert.match(src, /function showMainWindow[\s\S]*?win\.restore\(\)[\s\S]*?win\.show\(\)[\s\S]*?win\.focus\(\)/, 'vraćanje prozora: restore + show + focus');
 });
 
 await step('electron-builder: ikona (exe/installer/portable), asarUnpack za nativne module i npmRebuild', async () => {

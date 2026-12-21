@@ -18,9 +18,12 @@ This changelog starts with version 1.2.2; earlier history is not recorded here.
 - Security policy split into [`SECURITY.md`](./SECURITY.md) (English) and [`SECURITY_HR.md`](./SECURITY_HR.md) (Croatian); German, French and Italian sections removed.
 - HELP: after-import checklist for TOTP secrets, Snipping Tool auto-save warning, and a precise description of Auto-Type window matching.
 - README: "Limitations" section (Windows 10/11 x64 only, no sync, no TOTP code generation, best-effort memory wiping and clipboard exclusion, Portable traces, unsigned/unaudited release).
+- Tray hiding: minimizing hides the window to the tray (removed from the taskbar), the tray icon and the Auto-Type shortcut restore and focus it; Escape hides to the tray only when no dialog, entry editor or active text input is open; optional *Closing (X) hides to tray* (off by default) and *Lock vault when hiding to tray* (on by default; applies only to user-initiated hiding, never to Auto-Type resume, and never locks twice).
+- Lock-screen *Application settings* section (language, Auto-Type shortcut, tray options) stored outside the vault in `userData/app-settings.json`; vault security settings (auto-lock, clipboard clearing, lock on system sleep/screen lock) remain inside the encrypted vault. Shortcut changes apply without restart and are validated (at least one modifier, `Ctrl+Alt+Delete` rejected); if the shortcut is taken, a clear message is shown and the previous shortcut stays active, and a notification is shown at startup.
 
 ### Changed
 
+- Auto-Type resume after unlocking now hides QPass to the tray instead of minimizing it and never locks the vault; if focus did not return to the target window, QPass returns to the foreground and shows a notification.
 - Only `.qpass` vault files are accepted; files with legacy `.qvault` or `.recdat` extensions are rejected with a clear message and must be renamed to `.qpass` if they are QPass vaults.
 - README and HELP documentation clarified that checksum verification is an integrity check, not proof of authenticity while binaries are unsigned.
 - Wording made more conservative: ML-KEM-768 key wrapping described without a "post-quantum key protection" claim (vault confidentiality depends on the Master password and Argon2id); "Zero-Knowledge" clarified as local-only; memory wiping, Portable mode and clipboard exclusion described with their limits; Windows-only platform (macOS/Linux claims removed); `0600` file modes qualified for Windows; TOTP import stores only the Base32 secret.

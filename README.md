@@ -102,7 +102,7 @@ When Portable mode is active:
 - the `userData` folder is redirected to `vault-data` on the USB drive — vault data and settings are stored on the USB drive instead of the host computer. Portable mode **minimizes** traces on the host, but it cannot guarantee that none remain: Windows may still record traces outside the application, such as Prefetch entries, Recent items/jump lists, crash dumps or clipboard history;
 - quick unlock key storage is disabled;
 - backup secrets (GitHub PAT, WebDAV password) stay **in session memory only** and are never written to disk;
-- Auto-Type settings and the local bridge token are stored in the redirected `vault-data` folder.
+- Auto-Type settings, application settings (`app-settings.json`) and the local bridge token are stored in the redirected `vault-data` folder.
 
 Detection runs before `app.whenReady()` in `src/main/portable.ts`.
 
@@ -122,7 +122,14 @@ Outside Portable mode, secrets are kept in an Electron `safeStorage` encrypted s
 
 ### ⌨️ Global Auto-Type
 
-The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of the offered combinations (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) or enter a custom one. The *Press Enter automatically after password* option is disabled by default. On Windows, matching uses the active window title (case-insensitive substring match in both directions against the entry title, or the hostname of the entry URL appearing in the window title); the browser tab URL hostname is used only when the platform exposes it, and the process name is not used for matching. Configuration is stored in `auto-type.json` inside the `userData` folder. If the vault is locked when you press the shortcut, QPass asks you to unlock it and then continues Auto-Type in the same window (the request is valid for 60 seconds; if the target window is no longer active or no entry matches, nothing is typed and a notification is shown).
+The default shortcut is **`Ctrl+Alt+A`** (KeePass style). You can pick one of the offered combinations (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) or enter a custom one (in Settings or on the lock screen under *Application settings*; the change applies without restart, the shortcut must include at least one modifier and `Ctrl+Alt+Delete` is not allowed; if it is already in use by another application, the previous shortcut stays active and a message is shown). The *Press Enter automatically after password* option is disabled by default. On Windows, matching uses the active window title (case-insensitive substring match in both directions against the entry title, or the hostname of the entry URL appearing in the window title); the browser tab URL hostname is used only when the platform exposes it, and the process name is not used for matching. Configuration is stored in `auto-type.json` inside the `userData` folder. If the vault is locked when you press the shortcut, QPass asks you to unlock it, then hides to the tray (without locking the vault) and continues Auto-Type in the same window (the request is valid for 60 seconds; if the target window is no longer active or no entry matches, nothing is typed and a notification is shown).
+
+### 🪟 Window and tray
+
+- Minimizing (`-`) hides the window to the tray (it is removed from the taskbar); clicking or double-clicking the tray icon restores and focuses the window. Pressing the Auto-Type shortcut while the vault is locked also brings QPass to the foreground for unlock; while the vault is unlocked, the shortcut runs Auto-Type in the active window instead.
+- Closing (`X`) closes the application by default. The option *Closing (X) hides to tray* is off by default; *Lock vault when hiding to tray* is on by default and applies only to user-initiated hiding (minimize, Escape, and `X` when set to hide to tray), not to the automatic hiding during Auto-Type resume.
+- `Escape` hides the window to the tray only when no dialog, entry editor or active text input is open.
+- The lock screen has a collapsible *Application settings* section (language, Auto-Type shortcut, tray options). These settings are stored outside the vault (`userData/app-settings.json`, `userData/auto-type.json`; in Portable mode inside `vault-data`) and are available while the vault is locked; the vault security settings (auto-lock, clipboard clearing, lock on system sleep/screen lock) remain inside the encrypted vault. If the saved shortcut is taken at startup, QPass shows a notification and the status is visible in the settings.
 
 ### 🧩 Browser Extension
 

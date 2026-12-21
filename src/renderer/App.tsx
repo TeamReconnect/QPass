@@ -6,6 +6,7 @@ import { AboutView, type AboutTab } from './components/AboutView.js';
 import { BridgeConfirmModal } from './components/BridgeConfirmModal.js';
 import type { View } from './types.js';
 import { getLang, subscribeLang } from './i18n.js';
+import { decideEscapeAction, isEditableElement } from './lib/escape-hide.js';
 
 export type { View };
 
@@ -23,6 +24,25 @@ export function App() {
     };
     send();
     return subscribeLang(send);
+  }, []);
+
+  // N21: Escape skriva glavni prozor u tray samo kad nema otvorenog modala,
+  // forme zapisa ni aktivnog unosa u polje; inače se ne radi ništa.
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent): void {
+      const action = decideEscapeAction({
+        key: e.key,
+        hasModal: document.querySelector('.totp-modal-backdrop') !== null,
+        hasEntryForm: document.querySelector('[data-entry-editor]') !== null,
+        isEditable: isEditableElement(document.activeElement),
+        repeat: e.repeat,
+      });
+      if (action !== 'hide') return;
+      e.preventDefault();
+      void window.qvault.windowHideToTray();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   useEffect(() => {

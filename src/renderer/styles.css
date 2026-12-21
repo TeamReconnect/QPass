@@ -177,11 +177,13 @@ button { cursor: pointer; }
 .lock-screen {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   height: 100%;
+  padding: 16px 0;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   flex-direction: column;
   gap: 16px;
 }
@@ -229,6 +231,65 @@ button { cursor: pointer; }
   text-decoration: underline;
 }
 .lock-about-links .link-btn:hover { color: var(--accent); }
+
+/* N22: "Postavke aplikacije" na lock screenu (postavke izvan sefa). */
+.lock-app-settings {
+  width: 400px;
+  max-width: calc(100% - 32px);
+  flex: none;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 12px;
+  background: rgba(12, 18, 29, 0.55);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text);
+  text-align: left;
+}
+.lock-app-settings > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  user-select: none;
+}
+.lock-app-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lock-app-settings .meta { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.lock-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text);
+  font-size: 12px;
+}
+.lock-setting-row select,
+.lock-shortcut-row input {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+}
+.lock-setting-row select:focus,
+.lock-shortcut-row input:focus { border-color: var(--accent); }
+.lock-setting-block { display: flex; flex-direction: column; gap: 6px; }
+.lock-shortcut-row { display: flex; gap: 8px; align-items: center; }
+.lock-shortcut-row input { flex: 1; min-width: 0; }
+.lock-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+.lock-check-row input { width: 16px; }
 .lock-screen .author-line {
   color: var(--muted);
   font-size: 13px;

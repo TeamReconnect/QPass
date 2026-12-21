@@ -4,6 +4,7 @@ import { UNSUPPORTED_VAULT_FORMAT_MESSAGE } from '../../shared/vault-file.js';
 import { useI18n } from '../useI18n.js';
 import { quickUnlockButtonKey, shouldShowQuickUnlock } from '../lib/quick-unlock.js';
 import { StatusBadges } from './StatusBadges.js';
+import { AppSettingsSection } from './AppSettingsSection.js';
 import type { AboutTab } from './AboutView.js';
 
 type Mode = 'welcome' | 'unlock' | 'create';
@@ -319,6 +320,8 @@ export function LockScreen({ onUnlocked, onOpenAbout }: Props) {
           </div>
         )}
       </div>
+
+      <AppSettingsSection />
 
       {onOpenAbout && (
         <nav className="lock-about-links" aria-label={t('about.lockLinksLabel')}>

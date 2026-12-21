@@ -112,23 +112,26 @@ try {
     assert.ok(src.includes('if (target) armPendingAutoType(target);'), 'prečac na zaključanom sefu sprema cilj');
     assert.ok(src.includes('win?.webContents.send(\'autotype:request\');'), 'renderer i dalje dobiva obavijest');
 
-    // Resume: minimiziraj QPass → provjeri identitet → tek onda tipkaj.
+    // N21: resume skriva QPass u tray (hide, ne minimize), bez zaključavanja sefa.
     const resumeStart = src.indexOf('async function resumePendingAutoType');
     const resumeEnd = src.indexOf('function registerAutoTypeResume', resumeStart);
     assert.ok(resumeStart >= 0 && resumeEnd > resumeStart, 'postoji resumePendingAutoType');
     const resume = src.slice(resumeStart, resumeEnd);
     assert.ok(resume.includes('pendingAutoType.take(Date.now())'), 'take je single-use i provjerava rok');
-    assert.ok(resume.includes('win?.minimize()'), 'QPass se minimizira da fokus vrati ciljnom prozoru');
+    assert.ok(resume.includes("decideWindowAction('autotype-resume'"), 'resume skriva u tray bez zaključavanja');
+    assert.ok(resume.includes('hideMainWindowToTray('), 'skrivanje ide kroz zajedničku funkciju');
+    assert.equal(resume.includes('win?.minimize()'), false, 'nema win.minimize() u resumeu');
+    assert.equal(resume.includes('vault.lock'), false, 'resume ne zaključava sef');
     assert.ok(resume.includes('await sleep(AUTO_TYPE_REFOCUS_DELAY_MS)'), 'pauza prije provjere fokusa');
     assert.ok(resume.includes('if (!sameWindowIdentity(target, current))'), 'guard prije tipkanja');
     assert.ok(resume.includes("notifyAutoTypeAborted(current?.processId === process.pid ? 'qpass-active' : 'focus-changed')"),
       'aktivni QPass prekida unos i javlja notifikacijom');
-    assert.ok(resume.includes('win?.restore()'), 'QPass se vraća ako fokus nije na ciljnom prozoru');
+    assert.ok(resume.includes('showMainWindow()'), 'QPass se vraća u prednji plan ako fokus nije na ciljnom prozoru');
     assert.ok(resume.includes('await runAutoType(autoTypeContext(), target)'), 'tipkanje ide u uhvaćeni ciljni prozor');
-    const minimizeAt = resume.indexOf('win?.minimize()');
+    const hideAt = resume.indexOf("decideWindowAction('autotype-resume'");
     const guardAt = resume.indexOf('if (!sameWindowIdentity(target, current))');
     const typeAt = resume.indexOf('await runAutoType(autoTypeContext(), target)');
-    assert.ok(minimizeAt < guardAt && guardAt < typeAt, 'redoslijed: minimiziraj → provjeri → tipkaj');
+    assert.ok(hideAt < guardAt && guardAt < typeAt, 'redoslijed: skrij u tray → provjeri → tipkaj');
     assert.equal((resume.match(/runAutoType\(/g) ?? []).length, 1, 'točno jedan poziv tipkanja u resumeu');
   });
 

@@ -10,6 +10,7 @@ import {
   type AppDocKind,
   type AppDocLang,
   type AppInfo,
+  type AppSettings,
   type AutoTypeShortcutInfo,
   type BackupDestination,
   type BackupSendRecord,
@@ -63,8 +64,12 @@ export interface QVaultApi {
   autotypeConfig(): Promise<IpcResult<AutoTypeShortcutInfo>>;
   autotypeConfigure(patch: { shortcut?: string; autoEnter?: boolean }): Promise<IpcResult<AutoTypeShortcutInfo>>;
   onAutoTypeStatus(cb: (info: AutoTypeShortcutInfo) => void): () => void;
+  appSettingsGet(): Promise<IpcResult<{ settings: AppSettings }>>;
+  appSettingsUpdate(settings: Partial<AppSettings>): Promise<IpcResult<{ settings: AppSettings }>>;
   windowMinimize(): Promise<void>;
   windowClose(): Promise<void>;
+  /** N21: Escape skriva prozor u tray (renderer odlučuje kad je dopušteno). */
+  windowHideToTray(): Promise<void>;
   /** N16: javlja main procesu aktivni jezik za kontekstni izbornik. */
   setLanguage(lang: UiLang): Promise<IpcResult<Record<string, never>>>;
   appInfo(): Promise<IpcResult<AppInfo>>;
@@ -132,12 +137,19 @@ contextBridge.exposeInMainWorld('qvault', {
     invoke<AutoTypeShortcutInfo>(IPC.autoTypeConfigure, patch),
   onAutoTypeStatus: (cb: (info: AutoTypeShortcutInfo) => void) =>
     subscribe(IPC.autoTypeStatus, cb as (...args: unknown[]) => void),
+  appSettingsGet: () => invoke<{ settings: AppSettings }>(IPC.appSettingsGet),
+  appSettingsUpdate: (settings: Partial<AppSettings>) =>
+    invoke<{ settings: AppSettings }>(IPC.appSettingsUpdate, settings),
   windowMinimize: () => {
     void ipcRenderer.invoke(IPC.windowMinimize);
     return Promise.resolve();
   },
   windowClose: () => {
     void ipcRenderer.invoke(IPC.windowClose);
+    return Promise.resolve();
+  },
+  windowHideToTray: () => {
+    void ipcRenderer.invoke(IPC.windowHideToTray);
     return Promise.resolve();
   },
   setLanguage: (lang: UiLang) => invoke(IPC.uiSetLanguage, { lang }),

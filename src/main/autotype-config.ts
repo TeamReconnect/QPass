@@ -10,21 +10,30 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
+import { validateAutoTypeShortcut } from '../shared/autotype-shortcut.js';
 
 /** Predložene kombinacije; korisnik može unijeti i vlastitu kombinaciju. */
 export const AUTO_TYPE_PRESETS = ['Ctrl+Alt+A', 'Ctrl+Shift+L', 'Ctrl+Alt+P'] as const;
 export const DEFAULT_AUTO_TYPE_SHORTCUT = AUTO_TYPE_PRESETS[0];
 
-/** Electron accelerator: barem jedan modifier i jedno slovo/broj/F-tipka. */
+const ACCELERATOR_MESSAGES = {
+  'modifier-required': 'Prečac mora imati barem jedan modifikator (Ctrl, Alt, Shift).',
+  'ctrl-alt-delete': 'Prečac Ctrl+Alt+Delete nije dopušten.',
+  invalid: 'Prečac mora biti oblika Ctrl+Alt+A, Ctrl+Shift+L ili slično.',
+} as const;
+
+/** Electron accelerator: barem jedan modifier, bez Ctrl+Alt+Delete. */
 export const AutoTypeAcceleratorSchema = z
   .string()
   .trim()
   .min(3)
   .max(64)
-  .regex(
-    /^(?:(?:CmdOrCtrl|CommandOrControl|Ctrl|Control|Alt|Shift|Cmd|Command|Super|Meta)\+){1,4}(?:[A-Za-z]|\d|F(?:[1-9]|1[0-2]))$/,
-    'Prečac mora biti oblika Ctrl+Alt+A, Ctrl+Shift+L ili slično.',
-  );
+  .superRefine((value, ctx) => {
+    const result = validateAutoTypeShortcut(value);
+    if (!result.ok) {
+      ctx.addIssue({ code: 'custom', message: ACCELERATOR_MESSAGES[result.code] });
+    }
+  });
 
 export const AutoTypeConfigSchema = z
   .object({

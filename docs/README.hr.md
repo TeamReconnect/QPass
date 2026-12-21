@@ -104,7 +104,7 @@ Kada je Portable mod aktivan:
 - `userData` mapa preusmjerava se u `vault-data` na USB mediju — podaci sefa i postavke spremaju se na USB medij umjesto na host računalo. Portable mod **smanjuje** tragove na host računalu, ali ne može jamčiti da ih nema: Windows izvan aplikacije može i dalje zabilježiti tragove kao što su Prefetch unosi, Recent items/jump liste, crash dumpovi ili povijest međuspremnika;
 - spremanje ključa za brzo otključavanje je onemogućeno;
 - tajne za backup (GitHub PAT, WebDAV lozinka) ostaju **samo u memoriji sesije** i ne zapisuju se na disk;
-- postavke Auto-Typea i token lokalnog mosta spremaju se u preusmjerenu `vault-data` mapu.
+- postavke Auto-Typea, postavke aplikacije (`app-settings.json`) i token lokalnog mosta spremaju se u preusmjerenu `vault-data` mapu.
 
 Detekcija se provodi prije `app.whenReady()` u modulu `src/main/portable.ts`.
 
@@ -124,7 +124,14 @@ Izvan Portable moda tajne se čuvaju putem Electron `safeStorage` šifriranog sp
 
 ### ⌨️ Global Auto-Type
 
-Zadani prečac je **`Ctrl+Alt+A`** (KeePass stil). Moguće je odabrati jednu od ponuđenih kombinacija (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ili unijeti vlastitu. Opcija *Automatski pritisni Enter nakon lozinke* zadano je isključena. Na Windowsu se podudaranje temelji na naslovu aktivnog prozora (bez obzira na velika i mala slova, podniz u oba smjera prema naslovu zapisa ili hostnameu iz URL-a zapisa koji se pojavljuje u naslovu prozora); hostname URL-a kartice preglednika koristi se samo kad ga platforma izloži, a naziv procesa se ne koristi za podudaranje. Konfiguracija se sprema u `auto-type.json` unutar `userData` mape. Ako je sef zaključan kad pritisnete prečac, QPass zatraži otključavanje i zatim nastavi Auto-Type u istom prozoru (zahtjev vrijedi 60 sekundi; ako ciljni prozor više nije aktivan ili nijedan zapis ne odgovara, ne upisuje se ništa i prikaže se obavijest).
+Zadani prečac je **`Ctrl+Alt+A`** (KeePass stil). Moguće je odabrati jednu od ponuđenih kombinacija (`Ctrl+Alt+A`, `Ctrl+Shift+L`, `Ctrl+Alt+P`) ili unijeti vlastitu (u Postavkama ili na ekranu za otključavanje u odjeljku *Postavke aplikacije*; promjena vrijedi bez restarta, prečac mora imati barem jedan modifikator i `Ctrl+Alt+Delete` nije dopušten; ako ga već koristi druga aplikacija, prethodni prečac ostaje aktivan i prikaže se poruka). Opcija *Automatski pritisni Enter nakon lozinke* zadano je isključena. Na Windowsu se podudaranje temelji na naslovu aktivnog prozora (bez obzira na velika i mala slova, podniz u oba smjera prema naslovu zapisa ili hostnameu iz URL-a zapisa koji se pojavljuje u naslovu prozora); hostname URL-a kartice preglednika koristi se samo kad ga platforma izloži, a naziv procesa se ne koristi za podudaranje. Konfiguracija se sprema u `auto-type.json` unutar `userData` mape. Ako je sef zaključan kad pritisnete prečac, QPass zatraži otključavanje, zatim se skriva u tray (bez zaključavanja sefa) i nastavi Auto-Type u istom prozoru (zahtjev vrijedi 60 sekundi; ako ciljni prozor više nije aktivan ili nijedan zapis ne odgovara, ne upisuje se ništa i prikaže se obavijest).
+
+### 🪟 Prozor i tray
+
+- Minimiziranje (`-`) skriva prozor u tray (uklanja ga iz taskbara); klik ili dvoklik na tray ikonu vraća i fokusira prozor. Pritisak Auto-Type prečaca dok je sef zaključan također prikazuje QPass u prednjem planu radi otključavanja; dok je sef otključan, prečac pokreće Auto-Type u aktivnom prozoru.
+- Zatvaranje (`X`) po defaultu zatvara aplikaciju. Opcija *Zatvaranje (X) skriva u tray* isključena je po defaultu; *Zaključaj sef pri skrivanju u tray* uključeno je po defaultu i vrijedi samo za skrivanje koje pokrene korisnik (minimize, Escape i `X` kad je uključeno skrivanje u tray), ne za automatsko skrivanje tijekom Auto-Type resumea.
+- `Escape` skriva prozor u tray samo kad nema otvorenog modala, forme zapisa ni aktivnog unosa u tekstualno polje.
+- Na ekranu za otključavanje nalazi se sklopivi odjeljak *Postavke aplikacije* (jezik, Auto-Type prečac, tray opcije). Te postavke spremaju se izvan sefa (`userData/app-settings.json`, `userData/auto-type.json`; u Portable modu unutar `vault-data`) i dostupne su i dok je sef zaključan; sigurnosne postavke sefa (auto-lock, brisanje međuspremnika, zaključavanje pri mirovanju / zaključavanju zaslona) ostaju unutar šifriranog sefa. Ako je spremljeni prečac zauzet pri pokretanju, QPass prikaže obavijest, a status je vidljiv u postavkama.
 
 ### 🧩 Browser ekstenzija
 

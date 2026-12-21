@@ -5,7 +5,8 @@
  *  1. Prije fokusiranja QPass prozora očita se aktivni prozor (get-windows).
  *  2. Ako je sef zaključan -> main zapamti ciljni prozor (autotype-pending.ts,
  *     rok 60 s), fokusira QPass i nakon otključavanja (vault.on('unlocked'))
- *     minimizira QPass i nastavlja unos u isti ciljni prozor.
+ *     skriva QPass u tray (bez zaključavanja sefa) i nastavlja unos u isti
+ *     ciljni prozor.
  *  3. Uparivanje: hostname iz URL-a aktivnog prozora ili naslov zapisa vs.
  *     naslov prozora.
  *  4. Više podudaranja -> Quick-Picker (renderer) bira zapis; nijedno ->

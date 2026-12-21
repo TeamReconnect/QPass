@@ -245,7 +245,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
 
   if (loading || loadError) {
     return (
-      <div className="content" style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,12,0.85)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div data-entry-editor="true" className="content" style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,12,0.85)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div className="form" style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 24, maxWidth: 420 }}>
           <h2 style={{ fontSize: 18 }}>Uredi zapis</h2>
           {loading ? (
@@ -268,7 +268,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
   }
 
   return (
-    <div className="content" style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,12,0.85)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div data-entry-editor="true" className="content" style={{ position: 'fixed', inset: 0, background: 'rgba(5,8,12,0.85)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div className="form entry-editor" style={{ background: 'var(--panel)', border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 24 }}>
         <h2 style={{ fontSize: 18 }}>{entry ? 'Uredi zapis' : 'Novi zapis'}</h2>
         <label>

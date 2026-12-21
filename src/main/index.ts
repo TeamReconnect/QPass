@@ -8,7 +8,7 @@
  *  - lozinka se prima kao string samo jednom, pretvara u Uint8Array i nulira
  *  - DEK nikad ne napušta main proces
  */
-import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, nativeImage, powerMonitor, safeStorage, session, shell, systemPreferences, Tray, type NativeImage } from 'electron';
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, powerMonitor, safeStorage, session, shell, systemPreferences, Tray, type NativeImage } from 'electron';
 import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
@@ -29,6 +29,8 @@ import { registerSystemLock } from './system-lock.js';
 import { backupSend, configureBackup, getBackupStatus, initBackup, saveBackupSecret } from './sync.js';
 import {
   AppDocArgs,
+  AppSettingsGetArgs,
+  AppSettingsUpdateArgs,
   AutoTypeConfigureArgs,
   BackupConfigureArgs,
   BackupSaveSecretArgs,
@@ -43,6 +45,8 @@ import {
   SettingsGetArgs,
   VaultChangePasswordArgs,
   VaultCreateArgs,
+  WindowHideToTrayArgs,
+  type AppSettings,
   type AutoTypeShortcutInfo,
   type AutoTypeShortcutStatus,
   type IpcResult,
@@ -53,6 +57,10 @@ import { TRAY_LABELS, TRAY_TOOLTIP, buildTrayMenuTemplate } from '../shared/tray
 import { resolveAppDocFile } from './app-doc.js';
 import { AUTO_TYPE_REFOCUS_DELAY_MS, sameWindowIdentity, type ActiveWindowInfo } from './autotype-core.js';
 import { AUTO_TYPE_PENDING_TIMEOUT_MS, createPendingAutoType } from './autotype-pending.js';
+import { APP_SETTINGS_LABELS, DEFAULT_APP_SETTINGS, formatAppSettingsLabel } from '../shared/app-settings.js';
+import { loadAppSettings, updateAppSettings } from './app-settings.js';
+import { decideWindowAction, type WindowActionDecision, type WindowActionTrigger } from './window-behavior.js';
+import { createAutoTypeShortcutRegistrar, type AutoTypeShortcutRegistrar, type ShortcutRegistrationResult } from './autotype-shortcut.js';
 import {
   AUTO_TYPE_PRESETS,
   AutoTypeConfigSchema,
@@ -95,8 +103,14 @@ let lastError: string | null = null;
 /** N16: aktivni jezik kontekstnog izbornika (renderer javlja promjenu kroz ui:set-language). */
 let uiLang: UiLang = 'hr';
 let autoTypeConfig: AutoTypeConfig = { ...DEFAULT_AUTO_TYPE_CONFIG };
-/** Prečac koji je registrirala ova aplikacija (null = nijedan). */
-let registeredShortcut: string | null = null;
+/** N21: postavke aplikacije izvan sefa (tray ponašanje) — dostupne i pri zaključanom sefu. */
+let appSettings: AppSettings = { ...DEFAULT_APP_SETTINGS };
+/** N21: prozor je skriven u tray (sprječava dvostruko zaključavanje pri ponovnom skrivanju). */
+let hiddenToTray = false;
+/** N21: tijekom izlaska (before-quit) close handler ne blokira zatvaranje prozora. */
+let isQuitting = false;
+/** N22: registracija globalnog prečaca kroz injektirani globalShortcut. */
+let shortcutRegistrar: AutoTypeShortcutRegistrar | null = null;
 /** N10: odgođeni Auto-Type — ciljni prozor uhvaćen prije fokusiranja QPassa. */
 const pendingAutoType = createPendingAutoType();
 let pendingAutoTypeTimer: NodeJS.Timeout | null = null;
@@ -118,15 +132,44 @@ function loadTrayIcon(): NativeImage {
   return nativeImage.createFromPath(process.platform === 'win32' ? assetPath('icon.ico') : assetPath('icons', '32.png'));
 }
 
-/** Prikazuje i fokusira glavni prozor (iz trayja). */
+/** Prikazuje, vraća u prednji plan i fokusira glavni prozor (iz trayja ili prečacem). */
 function showMainWindow(): void {
   if (!win || win.isDestroyed()) {
     createWindow();
+    hiddenToTray = false;
     return;
   }
   if (win.isMinimized()) win.restore();
+  win.setSkipTaskbar(false);
   win.show();
   win.focus();
+  hiddenToTray = false;
+}
+
+/**
+ * N21: skriva glavni prozor u tray (uklanja iz taskbara). Sef se zaključava
+ * samo kad čista odluka to traži; već skriven prozor odluka ignorira pa nema
+ * dvostrukog zaključavanja.
+ */
+function hideMainWindowToTray(decision: WindowActionDecision): void {
+  if (decision.action !== 'hide') return;
+  if (win && !win.isDestroyed()) {
+    win.hide();
+    win.setSkipTaskbar(true);
+  }
+  hiddenToTray = true;
+  if (decision.lock) vault.lock('manual');
+}
+
+/** N21: jedinstvena odluka za minimize/escape/close/autotype-resume. */
+function requestWindowAction(trigger: WindowActionTrigger): void {
+  const decision = decideWindowAction(trigger, appSettings, { hidden: hiddenToTray });
+  if (decision.action === 'ignore') return;
+  if (decision.action === 'close') {
+    win?.close();
+    return;
+  }
+  hideMainWindowToTray(decision);
 }
 
 /** Osvježava izbornik trayja za trenutni jezik (5 jezika). */
@@ -142,8 +185,8 @@ function refreshTrayMenu(): void {
 
 /**
  * N17: tray ikona s izbornikom (Otvori QPass, Zaključaj sef, Izlaz).
- * Zatvaranje prozora (X) ostaje nepromijenjeno — aplikacija se i dalje zatvara;
- * tray se uništava u before-quit.
+ * N21: minimize, Escape i (opcionalno) X skrivaju prozor u tray; sam X
+ * (bez uključene opcije) i dalje zatvara aplikaciju, a tray se uništava u before-quit.
  */
 function createTray(): void {
   if (tray) return;
@@ -213,6 +256,22 @@ function createWindow(): void {
     },
   });
   win.once('ready-to-show', () => win?.show());
+  hiddenToTray = false;
+  // N21: minimize uvijek skriva u tray (uklanja iz taskbara). X zatvara aplikaciju,
+  // osim kad je uključena opcija "Zatvaranje (X) skriva u tray". Skrivanje
+  // zaključava sef samo ako je uključeno "Zaključaj sef pri skrivanju u tray"
+  // i prozor nije već skriven (bez dvostrukog zaključavanja).
+  win.on('minimize', () => {
+    if (isQuitting) return;
+    requestWindowAction('minimize');
+  });
+  win.on('close', (e) => {
+    if (isQuitting) return;
+    const decision = decideWindowAction('close', appSettings, { hidden: hiddenToTray });
+    if (decision.action === 'close') return;
+    e.preventDefault();
+    hideMainWindowToTray(decision);
+  });
   vault.on('locked', (reason) => win?.webContents.send('vault:locked', reason));
   vault.on('unlocked', () => win?.webContents.send('vault:unlocked'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -526,15 +585,38 @@ function registerIpc(): void {
       }
       const next: AutoTypeConfig = { ...autoTypeConfig, ...patch };
       saveAutoTypeConfig(app.getPath('userData'), next);
-      const shortcutChanged = next.shortcut !== autoTypeConfig.shortcut;
       autoTypeConfig = next;
-      if (shortcutChanged) registerAutoTypeShortcut();
+      // Registracija je idempotentna za isti prečac i provjerava zauzetost novog.
+      if (patch.shortcut !== undefined) registerAutoTypeShortcut();
       else notifyAutoTypeStatus();
       return autoTypeShortcutInfo();
     }),
   );
 
-  ipcMain.handle(IPC.windowMinimize, () => wrap(() => { win?.minimize(); return {}; }));
+  // N22: postavke aplikacije izvan sefa (tray ponašanje) — dostupne i pri zaključanom sefu.
+  ipcMain.handle(IPC.appSettingsGet, (_e, args) =>
+    wrap(() => {
+      parse(AppSettingsGetArgs, args ?? {});
+      return { settings: appSettings };
+    }),
+  );
+
+  ipcMain.handle(IPC.appSettingsUpdate, (_e, args) =>
+    wrap(() => {
+      const a = parse(AppSettingsUpdateArgs, args);
+      appSettings = updateAppSettings(app.getPath('userData'), a);
+      return { settings: appSettings };
+    }),
+  );
+
+  ipcMain.handle(IPC.windowMinimize, () => wrap(() => { requestWindowAction('minimize'); return {}; }));
+  ipcMain.handle(IPC.windowHideToTray, (_e, args) =>
+    wrap(() => {
+      parse(WindowHideToTrayArgs, args ?? {});
+      requestWindowAction('escape');
+      return {};
+    }),
+  );
   ipcMain.handle(IPC.windowClose, () => wrap(() => { win?.close(); return {}; }));
 
   ipcMain.handle(IPC.uiSetLanguage, (_e, args) =>
@@ -611,11 +693,11 @@ function autoTypeContext(): AutoTypeContext {
 function autoTypeShortcutInfo(): AutoTypeShortcutInfo {
   const accelerator = autoTypeConfig.shortcut;
   let status: AutoTypeShortcutStatus = 'taken';
-  let message = `Prečac ${accelerator} je zauzet — odaberite drugu kombinaciju.`;
+  let message = formatAppSettingsLabel(uiLang, 'appSettings.shortcutTakenStatus', { shortcut: accelerator });
   try {
-    if (registeredShortcut === accelerator && globalShortcut.isRegistered(accelerator)) {
+    if (getShortcutRegistrar().isRegistered(accelerator)) {
       status = 'registered';
-      message = `Prečac ${accelerator} je aktivan.`;
+      message = formatAppSettingsLabel(uiLang, 'appSettings.shortcutActive', { shortcut: accelerator });
     }
   } catch (err) {
     status = 'error';
@@ -633,45 +715,53 @@ function notifyAutoTypeStatus(): void {
   win?.webContents.send(IPC.autoTypeStatus, autoTypeShortcutInfo());
 }
 
-/** Registrira (ili ponovno registrira) globalni prečac iz postavki. */
-function registerAutoTypeShortcut(): void {
-  const accelerator = autoTypeConfig.shortcut;
-
-  if (registeredShortcut && registeredShortcut !== accelerator) {
-    if (globalShortcut.isRegistered(registeredShortcut)) globalShortcut.unregister(registeredShortcut);
-    registeredShortcut = null;
-  }
-  if (registeredShortcut === accelerator && globalShortcut.isRegistered(accelerator)) {
-    notifyAutoTypeStatus();
-    return;
-  }
-
+/** N22: pri pokretanju, ako je prečac zauzet, korisnik dobiva obavijest (uz status u Postavkama). */
+function notifyShortcutTaken(): void {
   try {
-    const registered = globalShortcut.register(accelerator, () => {
-      void (async () => {
-        // active-win mora očitati ciljani prozor PRIJE nego što fokusiramo QPass.
-        const target = await captureActiveWindow();
-        if (!vault.isUnlocked) {
-          // Zaključan sef: zapamti ciljni prozor (vrijedi 60 s) i fokusiraj QPass;
-          // Auto-Type se nastavlja nakon otključavanja (vault.on('unlocked')).
-          if (target) armPendingAutoType(target);
-          win?.show();
-          win?.focus();
-          win?.webContents.send('autotype:request');
-          return;
-        }
-        await runAutoType(autoTypeContext(), target);
-      })();
-    });
-    registeredShortcut = registered ? accelerator : null;
-    if (!registered) {
-      console.warn(`QPass: globalni prečac ${accelerator} nije registriran (već zauzet?).`);
+    if (!Notification.isSupported()) return;
+    new Notification({
+      title: APP_SETTINGS_LABELS[uiLang]['appSettings.notifyTitle'],
+      body: APP_SETTINGS_LABELS[uiLang]['appSettings.shortcutTaken'],
+    }).show();
+  } catch {
+    // Notifikacija ne smije srušiti main proces.
+  }
+}
+
+function getShortcutRegistrar(): AutoTypeShortcutRegistrar {
+  if (!shortcutRegistrar) shortcutRegistrar = createAutoTypeShortcutRegistrar(globalShortcut);
+  return shortcutRegistrar;
+}
+
+/** Okidač globalnog Auto-Type prečaca. */
+function onAutoTypeShortcut(): void {
+  void (async () => {
+    // active-win mora očitati ciljani prozor PRIJE nego što fokusiramo QPass.
+    const target = await captureActiveWindow();
+    if (!vault.isUnlocked) {
+      // Zaključan sef: zapamti ciljni prozor (vrijedi 60 s) i fokusiraj QPass;
+      // Auto-Type se nastavlja nakon otključavanja (vault.on('unlocked')).
+      if (target) armPendingAutoType(target);
+      showMainWindow();
+      win?.webContents.send('autotype:request');
+      return;
     }
-  } catch (err) {
-    registeredShortcut = null;
-    console.warn('QPass: registracija globalnog prečaca nije uspjela —', err);
+    await runAutoType(autoTypeContext(), target);
+  })();
+}
+
+/** Registrira (ili ponovno registrira) globalni prečac iz postavki. */
+function registerAutoTypeShortcut(options: { notifyOnTaken?: boolean } = {}): ShortcutRegistrationResult {
+  const accelerator = autoTypeConfig.shortcut;
+  const result = getShortcutRegistrar().register(accelerator, onAutoTypeShortcut);
+  if (result.status === 'taken') {
+    console.warn(`QPass: globalni prečac ${accelerator} nije registriran (već zauzet?).`);
+    if (options.notifyOnTaken) notifyShortcutTaken();
+  } else if (result.status === 'error') {
+    console.warn('QPass: registracija globalnog prečaca nije uspjela —', result.error);
   }
   notifyAutoTypeStatus();
+  return result;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -700,10 +790,11 @@ function clearPendingAutoType(): void {
 
 /**
  * N10: nakon otključavanja nastavi Auto-Type u isti ciljni prozor ako je zahtjev
- * još valjan (60 s, single-use). QPass se minimizira da fokus vrati ciljnom
- * prozoru; identitet (id + PID) provjerava se prije tipkanja i prije svakog
- * znaka. Ako aktivni prozor nije ciljni (npr. još je aktivan QPass), unos se
- * prekida i korisnik dobiva notifikaciju.
+ * još valjan (60 s, single-use). N21: QPass se skriva u tray (hide, ne minimize)
+ * da fokus vrati ciljnom prozoru, ali resume NIKAD ne zaključava sef. Identitet
+ * (id + PID) provjerava se prije tipkanja i prije svakog znaka. Ako aktivni
+ * prozor nije ciljni (npr. još je aktivan QPass), unos se prekida, QPass se
+ * vraća u prednji plan i korisnik dobiva notifikaciju.
  */
 async function resumePendingAutoType(): Promise<void> {
   const target = pendingAutoType.take(Date.now());
@@ -711,13 +802,15 @@ async function resumePendingAutoType(): Promise<void> {
     clearTimeout(pendingAutoTypeTimer);
     pendingAutoTypeTimer = null;
   }
-  if (!target || !vault.isUnlocked) return;
-  win?.minimize();
+  if (!target || !vault.isUnlocked) {
+    return;
+  }
+  // N21: hide u tray bez zaključavanja sefa (odluka autotype-resume uvijek lock: false).
+  hideMainWindowToTray(decideWindowAction('autotype-resume', appSettings));
   await sleep(AUTO_TYPE_REFOCUS_DELAY_MS);
   const current = await captureActiveWindow();
   if (!sameWindowIdentity(target, current)) {
-    win?.restore();
-    win?.focus();
+    showMainWindow();
     await notifyAutoTypeAborted(current?.processId === process.pid ? 'qpass-active' : 'focus-changed');
     return;
   }
@@ -741,6 +834,7 @@ app.setAppUserModelId('com.reconnectdev.qpass');
 app.whenReady().then(() => {
   initBackup(app.getPath('userData'));
   autoTypeConfig = loadAutoTypeConfig(app.getPath('userData'));
+  appSettings = loadAppSettings(app.getPath('userData'));
   uiLang = langFromLocale(app.getLocale());
   // Dopusti čitanje slike iz međuspremnika (Ctrl+V / Clipboard API) isključivo
   // glavnom prozoru QPassa; sve ostale dozvole su odbijene.
@@ -756,12 +850,12 @@ app.whenReady().then(() => {
   createTray();
   // Slušatelji se registriraju jednom; svaki događaj čita trenutnu postavku.
   registerSystemLock({ powerMonitor, vault, focusWindow: () => win?.focus() });
-  registerAutoTypeShortcut();
+  // N22: ako je prečac pri pokretanju zauzet, korisnik dobiva obavijest + status u Postavkama.
+  registerAutoTypeShortcut({ notifyOnTaken: true });
   // Lokalni most za browser ekstenziju (127.0.0.1, token-auth, potvrda po domeni). Ne blokira UI.
   void startBridge(vault, app.getPath('userData'), {
     onConfirmRequest: (req) => {
-      win?.show();
-      win?.focus();
+      showMainWindow();
       win?.webContents.send(IPC.bridgeConfirmRequest, req);
     },
     onConfirmCancel: (id) => {
@@ -778,8 +872,10 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  isQuitting = true;
   clearPendingAutoType();
   vault.lock('quit');
+  shortcutRegistrar?.dispose();
   globalShortcut.unregisterAll();
   void stopBridge();
   tray?.destroy();

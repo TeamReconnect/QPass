@@ -24,6 +24,7 @@ QPass je **offline-first, zero-knowledge (lokalno)** upravitelj lozinkama. Pojam
 | Sigurnosne postavke (auto-lock, brisanje međuspremnika, zaključavanje pri mirovanju / zaključavanju zaslona) | Šifrirani sef (`.qpass`) | Pohrana sigurnosnih postavki zajedno sa sefom |
 | Jezik sučelja | Mapa `userData` (ili `vault-data` u Portable modu) | Odabrani jezik aplikacije |
 | Konfiguracija Auto-Typea | `auto-type.json` u mapi `userData` | Prečac i ponašanje automatskog upisa |
+| Postavke aplikacije (tray ponašanje) | `app-settings.json` u mapi `userData` | Zatvaranje (X) u tray i zaključavanje pri skrivanju u tray (dostupno i pri zaključanom sefu) |
 | Token lokalnog mosta | `userData/bridge-token` (zatražena prava `0600`; na Windowsu vrijede ACL-ovi mape korisničkog profila) | Autentifikacija browser ekstenzije prema `127.0.0.1` |
 | Konfiguracija i odobrenja mosta | `userData/qpass-bridge.json`, `userData/qpass-bridge-approvals.json` | Fiksni port i domene kojima je korisnik trajno dopustio pristup |
 | Tajne za backup (GitHub PAT, WebDAV lozinka) | Šifrirani spremnik Electron `safeStorage`; u Portable modu samo memorija sesije | Pristup odabranom backup odredištu |
@@ -88,7 +89,7 @@ QPass is an **offline-first, zero-knowledge (local-only)** password manager. Her
 QPass processes only the data required for its operation, stored locally on your device:
 
 - the encrypted vault file (`.qpass`) you choose when creating the vault — it also contains the security settings (auto-lock timeout, clipboard clearing time, lock on system sleep / screen lock);
-- the UI language and Auto-Type configuration (`auto-type.json`) in the `userData` folder (or `vault-data` in Portable mode);
+- the UI language and Auto-Type configuration (`auto-type.json`) in the `userData` folder (or `vault-data` in Portable mode), plus application settings (`app-settings.json`: hide to tray / lock on hide, available while the vault is locked);
 - local bridge files: the token (`userData/bridge-token`, mode `0600` requested; on Windows the file relies on the ACLs of the user profile folder), configuration (`userData/qpass-bridge.json` — fixed port) and permanently approved bridge domains (`userData/qpass-bridge-approvals.json`);
 - backup credentials (GitHub PAT, WebDAV password), stored in the Electron `safeStorage` encrypted store — or in session memory only in Portable mode;
 - the DEK and decrypted records in process memory only while the vault is unlocked; they are wiped on lock.
