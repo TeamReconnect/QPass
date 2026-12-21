@@ -44,9 +44,10 @@ export interface EntryListItem {
   updatedAt: string;
 }
 
-/** Podaci za editor (entry:get) — uključuje TOTP tajnu, ali nikad lozinku ni povijest lozinki. */
+/** Podaci za editor (entry:get) — uključuje TOTP tajnu i spremljenu lozinku radi prikaza u formi, ali nikad povijest lozinki. */
 export interface EntryEditorData extends EntryListItem {
   totpSecret: string | null;
+  password: string;
 }
 
 export function toEntryListItem(e: VaultEntry): EntryListItem {
@@ -65,7 +66,7 @@ export function toEntryListItem(e: VaultEntry): EntryListItem {
 }
 
 export function toEntryEditorData(e: VaultEntry): EntryEditorData {
-  return { ...toEntryListItem(e), totpSecret: e.totpSecret };
+  return { ...toEntryListItem(e), totpSecret: e.totpSecret, password: e.password };
 }
 
 /** Traži zapis po id-u za entry:get; baca EntryNotFoundError ako ne postoji. */

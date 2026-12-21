@@ -65,6 +65,7 @@ try {
     assert.equal(items.length, 2);
     const serialized = JSON.stringify(items);
     assert.equal(serialized.includes(TOTP), false, 'popis ne smije sadržavati TOTP tajnu');
+    assert.equal(serialized.includes(SECRET), false, 'popis ne smije sadržavati lozinku');
     assert.equal(serialized.includes('totpSecret'), false, 'popis ne smije imati polje totpSecret');
     const a = items.find((i) => i.id === withTotp.id)!;
     const b = items.find((i) => i.id === withoutTotp.id)!;
@@ -75,10 +76,10 @@ try {
     ]);
   });
 
-  await step('entry:get vraća tajnu samo za valjan id i dok je sef otključan', () => {
+  await step('entry:get vraća tajnu i spremljenu lozinku samo za valjan id i dok je sef otključan', () => {
     const data = session.read((d) => getEntryForEditor(d, withTotp.id));
     assert.equal(data.totpSecret, TOTP);
-    assert.equal('password' in (data as unknown as Record<string, unknown>), false, 'editor ne dobiva lozinku');
+    assert.equal(data.password, SECRET, 'editor dobiva spremljenu lozinku za prikaz u formi');
     assert.equal('passwordHistory' in (data as unknown as Record<string, unknown>), false);
     assert.throws(() => session.read((d) => getEntryForEditor(d, '00000000-0000-4000-8000-000000000000')), EntryNotFoundError);
 

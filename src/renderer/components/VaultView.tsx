@@ -137,8 +137,17 @@ export function VaultView({ view, setView, onLocked }: Props) {
         <EntryEditor
           entry={editing === 'new' ? null : editing}
           categories={categories}
+          defaultCategory={category}
           onClose={() => setEditing(null)}
-          onSaved={refresh}
+          onSaved={(savedCategory) => {
+            // Ako je zapis spremljen u drugu kategoriju od aktivnog filtra, očisti filtar
+            // da korisnik odmah vidi spremljeni zapis.
+            if (category && savedCategory && savedCategory !== category) {
+              setCategory(undefined);
+            } else {
+              void refresh();
+            }
+          }}
         />
       )}
     </>

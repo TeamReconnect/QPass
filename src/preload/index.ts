@@ -37,7 +37,7 @@ export interface QVaultApi {
   pathForFile(file: File): string;
   vaultChangePassword(current: string, next: string): Promise<IpcResult<VaultChangePasswordResult>>;
   entryList(query?: string, category?: string): Promise<IpcResult<{ entries: unknown[]; categories: string[] }>>;
-  /** Puni podaci zapisa (uključujući TOTP tajnu) — samo za otvaranje editora. */
+  /** Puni podaci zapisa (uključujući TOTP tajnu i lozinku) — samo za otvaranje editora. */
   entryGet(id: string): Promise<IpcResult<{ entry: unknown }>>;
   entryAdd(entry: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;
   entryUpdate(id: string, patch: Record<string, unknown>): Promise<IpcResult<{ id: string }>>;

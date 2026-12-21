@@ -11,11 +11,13 @@ import { TotpImportModal } from './TotpImportModal.js';
 interface Props {
   entry: VaultEntryLite | null;
   categories: string[];
+  /** Kategorija koja je trenutno odabrana kao filtar u sefu (zadana za novi zapis). */
+  defaultCategory?: string;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (savedCategory?: string) => void;
 }
 
-export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
+export function EntryEditor({ entry, categories, defaultCategory, onClose, onSaved }: Props) {
   const { t, errorText } = useI18n();
   const [title, setTitle] = useState(entry?.title ?? '');
   const [url, setUrl] = useState(entry?.url ?? '');
@@ -26,7 +28,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
   const [notes, setNotes] = useState(entry?.notes ?? '');
   const [totpSecret, setTotpSecret] = useState('');
   const [totpTouched, setTotpTouched] = useState(false);
-  const [category, setCategory] = useState(entry?.category ?? categories[0] ?? 'Općenito');
+  const [category, setCategory] = useState(entry?.category ?? defaultCategory ?? categories[0] ?? 'Općenito');
   const [favorite, setFavorite] = useState(entry?.favorite ?? false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,11 +51,13 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
       }
       const e = r.data.entry as {
         title: string; url: string; username: string; notes: string; totpSecret: string | null;
-        category: string; favorite: boolean;
+        category: string; favorite: boolean; password: string;
       };
       setTitle(e.title);
       setUrl(e.url);
       setUsername(e.username);
+      // Spremljena lozinka se učitava maskirana; "Prikaži lozinku" je otkriva.
+      setPassword(e.password ?? '');
       setNotes(e.notes);
       setTotpSecret(e.totpSecret ?? '');
       setCategory(e.category);
@@ -236,7 +240,7 @@ export function EntryEditor({ entry, categories, onClose, onSaved }: Props) {
       : await window.qvault.entryAdd(buildEntryPayload(false, values));
     setBusy(false);
     if (r.ok) {
-      onSaved();
+      onSaved(category);
       hideAndClose();
     } else {
       setError(r.error);
