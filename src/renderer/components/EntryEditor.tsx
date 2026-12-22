@@ -35,14 +35,17 @@ export function EntryEditor({ entry, categories, defaultCategory, onClose, onSav
   // TOTP tajna se ne dobiva kroz entry:list — dohvaća se izričito kroz entry:get pri otvaranju editora.
   const [loading, setLoading] = useState(Boolean(entry));
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Označava da su tajne izbrisane (lock/close) pa se zakasnjeli entry:get odgovor ignorira.
+  const wipedRef = useRef(false);
 
   useEffect(() => {
+    wipedRef.current = false;
     if (!entry) return;
     let cancelled = false;
     setLoading(true);
     setLoadError(null);
     void window.qvault.entryGet(entry.id).then((r) => {
-      if (cancelled) return;
+      if (cancelled || wipedRef.current) return;
       if (!r.ok) {
         // Neuspjeli dohvat: forma se ne prikazuje i spremanje je blokirano da se tajna ne bi prepisala.
         setLoadError(r.error);
@@ -73,6 +76,8 @@ export function EntryEditor({ entry, categories, defaultCategory, onClose, onSav
   // N14: sakrij lozinku na zaključavanje sefa i gubitak fokusa prozora.
   useEffect(() => {
     const offLock = window.qvault.onLocked(() => {
+      wipedRef.current = true;
+      wipeSecrets();
       setShowPassword((v) => reducePasswordVisibility(v, 'lock'));
     });
     const onBlur = () => {
@@ -86,6 +91,7 @@ export function EntryEditor({ entry, categories, defaultCategory, onClose, onSav
   }, []);
 
   function hideAndClose(): void {
+    wipeSecrets();
     setShowPassword((v) => reducePasswordVisibility(v, 'close'));
     onClose();
   }
@@ -98,6 +104,15 @@ export function EntryEditor({ entry, categories, defaultCategory, onClose, onSav
   const [importAccounts, setImportAccounts] = useState<TotpAccount[] | null>(null);
   const [importSkipped, setImportSkipped] = useState(0);
   const qrFileRef = useRef<HTMLInputElement | null>(null);
+
+  // Skraćuje vrijeme držanja tajni u React stateu (stringove u JS-u nije moguće pouzdano obrisati).
+  function wipeSecrets(): void {
+    setPassword('');
+    setTotpSecret('');
+    setTotpTouched(false);
+    setImportAccounts(null);
+    setImportSkipped(0);
+  }
 
   function applyQrText(text: string): void {
     const trimmed = text.trim();

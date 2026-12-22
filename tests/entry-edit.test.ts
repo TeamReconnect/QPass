@@ -101,6 +101,45 @@ try {
     assert.ok(vaultSrc.includes('savedCategory !== category'), 'spremljeni zapis u drugoj kategoriji čisti filtar');
   });
 
+  await step('Zatvaranje editora briše tajne iz statea prije onClose', async () => {
+    const src = await readFile('src/renderer/components/EntryEditor.tsx', 'utf8');
+    const wipeStart = src.indexOf('function wipeSecrets(): void {');
+    assert.notEqual(wipeStart, -1, 'postoji wipeSecrets');
+    const wipeBody = src.slice(wipeStart, src.indexOf('\n  }', wipeStart));
+    for (const call of [
+      "setPassword('')",
+      "setTotpSecret('')",
+      'setTotpTouched(false)',
+      'setImportAccounts(null)',
+      'setImportSkipped(0)',
+    ]) {
+      assert.ok(wipeBody.includes(call), `wipeSecrets mora sadržavati ${call}`);
+    }
+    const closeStart = src.indexOf('function hideAndClose(): void {');
+    assert.notEqual(closeStart, -1, 'postoji hideAndClose');
+    const closeBody = src.slice(closeStart, src.indexOf('\n  }', closeStart));
+    const wipeIdx = closeBody.indexOf('wipeSecrets()');
+    const closeIdx = closeBody.indexOf('onClose()');
+    assert.ok(wipeIdx !== -1 && closeIdx !== -1 && wipeIdx < closeIdx, 'hideAndClose zove wipeSecrets prije onClose');
+  });
+
+  await step('vault:locked briše tajne i ignorira zakasnjeli entry:get odgovor', async () => {
+    const src = await readFile('src/renderer/components/EntryEditor.tsx', 'utf8');
+    const lockStart = src.indexOf('window.qvault.onLocked(');
+    assert.notEqual(lockStart, -1, 'postoji onLocked handler');
+    const lockBody = src.slice(lockStart, src.indexOf('});', lockStart));
+    const wipeIdx = lockBody.indexOf('wipeSecrets()');
+    const hideIdx = lockBody.indexOf("reducePasswordVisibility(v, 'lock')");
+    assert.ok(lockBody.includes('wipedRef.current = true'), 'onLocked postavlja wipedRef');
+    assert.ok(wipeIdx !== -1 && hideIdx !== -1 && wipeIdx < hideIdx, 'onLocked zove wipeSecrets prije setShowPassword');
+    assert.ok(src.includes('if (cancelled || wipedRef.current) return;'), 'entry:get odgovor se ignorira nakon wipe-a');
+    assert.match(
+      src,
+      /useEffect\(\(\) => \{\s*wipedRef\.current = false;\s*if \(!entry\) return;/,
+      'wipedRef se resetira na početku [entry] efekta',
+    );
+  });
+
   console.log('\nSvi EntryEditor testovi prošli. ✔');
 } finally {
   session.lock('quit');
