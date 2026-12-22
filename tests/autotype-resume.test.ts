@@ -110,7 +110,7 @@ try {
 
     // Zaključan sef: arm + fokus, bez tipkanja.
     assert.ok(src.includes('if (target) armPendingAutoType(target);'), 'prečac na zaključanom sefu sprema cilj');
-    assert.ok(src.includes('win?.webContents.send(\'autotype:request\');'), 'renderer i dalje dobiva obavijest');
+    assert.ok(src.includes("sendToRenderer('autotype:request');"), 'renderer i dalje dobiva obavijest');
 
     // N21: resume skriva QPass u tray (hide, ne minimize), bez zaključavanja sefa.
     const resumeStart = src.indexOf('async function resumePendingAutoType');

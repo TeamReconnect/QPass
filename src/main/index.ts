@@ -132,6 +132,14 @@ function loadTrayIcon(): NativeImage {
   return nativeImage.createFromPath(process.platform === 'win32' ? assetPath('icon.ico') : assetPath('icons', '32.png'));
 }
 
+/** Sigurno slanje glavnom prozoru: tijekom izlaska/zatvaranja prozor može već biti uništen. */
+function sendToRenderer(channel: string, ...args: unknown[]): void {
+  if (!win || win.isDestroyed()) return;
+  const contents = win.webContents;
+  if (contents.isDestroyed()) return;
+  contents.send(channel, ...args);
+}
+
 /** Prikazuje, vraća u prednji plan i fokusira glavni prozor (iz trayja ili prečacem). */
 function showMainWindow(): void {
   if (!win || win.isDestroyed()) {
@@ -272,8 +280,6 @@ function createWindow(): void {
     e.preventDefault();
     hideMainWindowToTray(decision);
   });
-  vault.on('locked', (reason) => win?.webContents.send('vault:locked', reason));
-  vault.on('unlocked', () => win?.webContents.send('vault:unlocked'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   // N16: Electron nema ugrađeni kontekstni izbornik. Prikazuje se samo za
@@ -712,7 +718,7 @@ function autoTypeShortcutInfo(): AutoTypeShortcutInfo {
 }
 
 function notifyAutoTypeStatus(): void {
-  win?.webContents.send(IPC.autoTypeStatus, autoTypeShortcutInfo());
+  sendToRenderer(IPC.autoTypeStatus, autoTypeShortcutInfo());
 }
 
 /** N22: pri pokretanju, ako je prečac zauzet, korisnik dobiva obavijest (uz status u Postavkama). */
@@ -743,7 +749,7 @@ function onAutoTypeShortcut(): void {
       // Auto-Type se nastavlja nakon otključavanja (vault.on('unlocked')).
       if (target) armPendingAutoType(target);
       showMainWindow();
-      win?.webContents.send('autotype:request');
+      sendToRenderer('autotype:request');
       return;
     }
     await runAutoType(autoTypeContext(), target);
@@ -846,6 +852,9 @@ app.whenReady().then(() => {
   );
   registerIpc();
   registerAutoTypeResume();
+  // Slušatelji se registriraju jednom (bez dupliciranja pri ponovnom stvaranju prozora).
+  vault.on('locked', (reason) => sendToRenderer('vault:locked', reason));
+  vault.on('unlocked', () => sendToRenderer('vault:unlocked'));
   createWindow();
   createTray();
   // Slušatelji se registriraju jednom; svaki događaj čita trenutnu postavku.
@@ -856,10 +865,10 @@ app.whenReady().then(() => {
   void startBridge(vault, app.getPath('userData'), {
     onConfirmRequest: (req) => {
       showMainWindow();
-      win?.webContents.send(IPC.bridgeConfirmRequest, req);
+      sendToRenderer(IPC.bridgeConfirmRequest, req);
     },
     onConfirmCancel: (id) => {
-      win?.webContents.send(IPC.bridgeConfirmCancel, id);
+      sendToRenderer(IPC.bridgeConfirmCancel, id);
     },
   }).catch((err: unknown) => {
     console.warn('QPass: lokalni most nije pokrenut —', err instanceof Error ? err.message : err);

@@ -372,7 +372,11 @@ await step('Main: minimize/close/escape/resume kroz odluku; prečac kroz registr
   assert.ok(main.includes("if (isQuitting) return;"), 'izlazak ne blokira close handler');
   assert.ok(main.includes('isQuitting = true;'), 'before-quit postavlja zastavicu izlaska');
   assert.ok(main.includes('shortcutRegistrar?.dispose()'), 'prečac se odjavljuje pri izlasku');
-  assert.match(main, /showMainWindow\(\);\s*\n\s*win\?\.webContents\.send\('autotype:request'\)/, 'prečac na zaključanom sefu vraća prozor u fokus');
+  assert.match(main, /showMainWindow\(\);\s*\n\s*sendToRenderer\('autotype:request'\)/, 'prečac na zaključanom sefu vraća prozor u fokus');
+  assert.ok(main.includes('function sendToRenderer('), 'postoji sigurno slanje rendereru');
+  assert.match(main, /function sendToRenderer[\s\S]*?win\.isDestroyed\(\)[\s\S]*?contents\.isDestroyed\(\)/, 'guard za uništen prozor i webContents');
+  assert.equal(/win\?\.webContents\.send/.test(main), false, 'nema sirovog win?.webContents.send');
+  assert.ok(main.includes("vault.on('locked', (reason) => sendToRenderer('vault:locked', reason))"), 'vault:locked ide kroz sigurno slanje');
   assert.ok(main.includes('hiddenToTray = true;'), 'skrivanje bilježi stanje');
 
   const app = await read('src/renderer/App.tsx');

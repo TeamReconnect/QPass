@@ -33,6 +33,7 @@ This changelog starts with version 1.2.2; earlier history is not recorded here.
 
 - Editing an entry now loads the stored password into the masked password field, so *Show password* (and clicking the field) reveals the saved password instead of an empty value; the password is returned only by the explicit `entry:get` call when the editor opens, never by `entry:list`. Saving an unchanged password does not add a password-history entry.
 - New entries default to the category currently selected in the vault filter; if an entry is saved into a different category than the active filter, the filter is cleared so the saved entry stays visible.
+- Closing the app with `X` (or quitting while the vault is unlocked) no longer crashes the main process with `TypeError: Object has been destroyed`: messages to the renderer (`vault:locked`, `vault:unlocked`, Auto-Type status/request, bridge confirmations) are skipped when the window or its `webContents` is already destroyed, and the vault event listeners are registered once at startup instead of on every window creation.
 
 ## [1.2.2] - 2026-12-14
 
