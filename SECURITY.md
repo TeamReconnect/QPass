@@ -1,302 +1,79 @@
-# Sigurnosna politika / Security Policy / Sicherheitsrichtlinie / Politique de sécurité / Politica di sicurezza
+# QPass — Security Policy
 
-**QPass v1.2.2** · Autor: Reconnect Dev · datum revizije: 2026-12-14
+**QPass v1.2.2** · Author: Reconnect Dev · Revision date: 2026-12-18
 
-Jezici / Languages: [Hrvatski](#dio-1--hrvatski) · [English](#part-2--english) · [Deutsch](#teil-3--deutsch) · [Français](#partie-4--français) · [Italiano](#parte-5--italiano)
+Languages: English | [Hrvatski](./SECURITY_HR.md)
 
-Povezani dokumenti: [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) · [`LICENSE`](./LICENSE) · [`EULA.md`](./EULA.md) · [`HELP.md`](./HELP.md)
-
----
-
-## Dio 1 — Hrvatski
-
-### 1. Sigurnosni model
-
-QPass je **Zero-Knowledge, Offline-First** upravitelj lozinki:
-
-- **Zero-Knowledge** — ne postoji QPass server, račun ni klaud u vlasništvu projekta koji ikad vidi vašu Master lozinku, DEK ili dekriptirane zapise. Sve što napusti uređaj (npr. ručni backup na GitHub ili WebDAV) već je šifrirana `.qpass` datoteka.
-- **Offline-First** — čitanje, pisanje, pretraga, TOTP i Auto-Type rade bez mrežne veze. Mreža se koristi isključivo za ručni backup koji korisnik izričito pokrene.
-- **Otvoreni kod** — cijeli izvorni kod dostupan je na službenom GitHub repozitoriju pod **MIT licencom** (`LICENSE`). Kriptografija namjerno koristi renomirane, javno revidirane biblioteke; "security by obscurity" nije dio modela.
-
-### 2. Kriptografija i format datoteke
-
-| Sloj | Mehanizam | Detalji |
-|---|---|---|
-| Master lozinka → ključ | **Argon2id** (`hash-wasm`) | Zadano 128 MiB / 3 iteracije / paralelizam 1; parametri se provjeravaju unutar sigurnih granica pri svakom otključavanju. |
-| Post-kvantna zaštita | **ML-KEM-768** (`@noble/post-quantum`) | Tajni KEM ključ omotan je HKDF-ključem izvedenim iz Master lozinke; DEK je omotan hibridnim KEK-om (password + KEM shared secret). |
-| Šifriranje podataka | **XChaCha20-Poly1305** (`@noble/ciphers`) | 256-bitni ključ, 192-bitni nonce, AEAD tag; svako spremanje koristi novi nasumični nonce. |
-| Vezivanje datoteke | **`RECDAT` AAD** | Magični potpis, verzija, duljina i cijelo JSON zaglavlje ulaze u dodatne autentificirane podatke. Izmjena zaglavlja ili zamjena ključeva poništava autentifikaciju. |
-| Zaprečivanje ključeva | **HKDF-SHA256** | Zasebne domenske oznake za `kek-password`, `mlkem-sk-wrap` i `kek-hybrid`. |
-| Zapis na disk | atomski `tmp → fsync → rename` | Privremene datoteke s pravima `0600`, `.bak` kopija i brisanje privremenih tajnih bajtova u `finally` blokovima. |
-
-DEK se pri svakoj promjeni Master lozinke **rotira** — stara lozinka i stara kopija datoteke ne otključavaju novu verziju sefa.
-
-### 3. Granice povjerenja u aplikaciji
-
-- **Electron izolacija:** oba prozora (glavni i Quick-Picker) imaju `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`; navigacija i otvaranje novih prozora su zabranjeni.
-- **CSP:** oba HTML documenta imaju strogi `Content-Security-Policy` — bez `eval`, inline skripti, plugina, frejmova i vanjskih izvora. Jedina iznimka je `'unsafe-inline'` u `style-src`, potreban za Reactova inline `style` svojstva; stilovi ne izvršavaju kod. U produkcijskom buildanom paketu `connect-src` je isključivo `'self'`; Vite HMR `ws:` izuzetak dodaje se samo u razvojnom načinu (`vite.config.ts`, `apply: 'serve'`).
-- **IPC:** svaki kanal main procesa validira strogu `zod` shemu; renderer komunicira samo kroz tipizirani `contextBridge` i nema izravan pristup Node API-ju. Tajne se nikad ne vraćaju rendereru osim eksplicitno zatraženog zapisa (kopiranje u međuspremnik / prikaz uređivača).
-- **Memorija i logovi:** Master lozinke, derivirani ključevi, ML-KEM tajni ključ i DEK drže se u `Uint8Array` i brišu `.fill(0)` u `finally` blokovima; `VaultSession.lock()` nulira DEK i uklanja zapise iz memorije. Nikakve lozinke, ključevi ni dekriptirani zapisi ne ispisuju se u konzolu ni u porukama grešaka.
-- **Međuspremnik:** automatsko čišćenje nakon 10–120 s (zadano 20 s).
-- **Lokalni most za ekstenziju:** HTTP poslužitelj sluša **isključivo na `127.0.0.1`**, nasumičnom portu, uz obavezno zaglavlje `Authorization: Bearer <token>` (token od 32 bajta, CSPRNG, `timingSafeEqual`, CORS samo za `chrome-extension://` / `moz-extension://`). Dostupna je samo ruta `POST /match`; nema pisanja, enumeracije ni izlaganja Master lozinke/DEK-a. Token u ekstenziji čuva se u `chrome.storage.local`, a u QPassu u `userData/bridge-token` s pravima `0600`.
-- **Biometrija:** Windows Hello / TouchID čuvaju samo DEK u OS sigurnosnom spremniku (`safeStorage`); u Portable modu biometrija je isključena.
-- **Backup:** samo ručni prijenos već šifrirane datoteke; GitHub PAT i WebDAV lozinka čuvaju se putem `safeStorage`, a u Portable modu samo u memoriji sesije.
-
-### 4. Poznati nalazi revizije ovisnosti
-
-`npm audit --omit=dev` (2026-12-14) prijavljuje **16 ranjivosti: 1 kritičnu, 5 visokih i 10 umjerenih**. Sve potječu iz *transitivnih alata za instalaciju/build*:
-
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (kritična `node-tar` ranjivost);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (umjerena ranjivost ASF parsera).
-
-Ovi paketi služe za izradu nativnih modula i rad s slikama tijekom instalacije/razvoja; aplikacija ih ne koristi za parsiranje nepouzdanih ulaza u radu niti izlaže mrežne usluge koje bi ih dosegnule. Kriptografske i mrežne ovisnosti koje se izvršavaju u produkciji (`@noble/*`, `hash-wasm`, `zod`, `react`) **nemaju prijavljenih ranjivosti**. Sigurni automatski ispravak trenutačno ne postoji: `npm audit fix --force` predlaže *downgrade* `active-win` na 7.7.2 (breaking change), što je namjerno izostavljeno prije završnog izdanja. Nalaz se prati i ponovno procjenjuje pri svakom ažuriranju ovisnosti.
-
-### 5. Odgovorna prijava ranjivosti
-
-Molimo **ne otvarajte javni GitHub issue** za sigurnosne nedostatke. Prijavite ih privatno:
-
-1. Otvorite **Security → Report a vulnerability** (privatna prijava) na službenom GitHub repozitoriju projekta Autora: Reconnect Dev. Ako ta opcija nije dostupna, kontaktirajte Autora privatnom porukom putem GitHub profila.
-2. U prijavi navedite: verziju QPassa, platformu, korake za reprodukciju, dokaz koncepta i procijenjeni utjecaj.
-3. **Ne uključujte** stvarne lozinke, TOTP tajne ni podatke iz vlastitog sefa u prijavu.
-4. Potvrda primitka šalje se u najkraćem mogućem roku; koordinirano otkrivanje detalja javnosti provodi se nakon dostupnosti ispravka (standardno 90 dana, uz mogućnost produženja).
-5. Prijave u dobroj vjeri koje ne krše privatnost drugih korisnika neće biti predmet pravnih postupaka.
-
-### 6. Izvan opsega modela
-
-QPass ne može zaštititi od: kompromitiranog operacijskog sustava ili antivirusa s pristupom memoriji procesa, slabe ili ponovno korištene Master lozinke, fizičkog pristupa otključanom uređaju, keyloggera ni zlonamjernih proširenja preglednika kojima ste sami dali token mosta.
+Related documents: [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) · [`LICENSE`](./LICENSE) · [`EULA.md`](./EULA.md) · [`HELP.md`](./HELP.md)
 
 ---
-
-## Part 2 — English
 
 ### 1. Security model
 
-QPass is a **Zero-Knowledge, Offline-First** password manager:
+QPass is a **Zero-Knowledge, Offline-First** password manager for **Windows 10/11 x64**:
 
-- **Zero-Knowledge** — there is no QPass server, account, or project-controlled cloud that ever sees your Master Password, DEK, or decrypted entries. Anything leaving the device (e.g. manual backup to GitHub or WebDAV) is already an encrypted `.qpass` file.
-- **Offline-First** — reading, writing, search, TOTP and Auto-Type work without network access. The network is used only for a manual backup explicitly triggered by the user.
+- **Zero-Knowledge (local-only)** — in this document the term is used in its practical, local-only sense: there is no QPass server, account, or project-controlled cloud that ever receives your Master Password, DEK, or decrypted entries; encryption and decryption happen only on your device. It is not a cryptographic zero-knowledge proof protocol and makes no claim about other software running on your device while the vault is unlocked. Anything leaving the device (e.g. manual backup to GitHub or WebDAV) is already an encrypted `.qpass` file.
+- **Offline-First** — reading, writing, search, TOTP secret storage and Auto-Type work without network access. The network is used only for a manual backup explicitly triggered by the user.
 - **Open source** — the entire codebase is published on the official GitHub repository under the **MIT license** (`LICENSE`). The cryptography intentionally uses well-known, publicly reviewed libraries; security by obscurity is not part of the model.
+- **Platform** — official builds target **Windows 10/11 x64** only; macOS and Linux builds are not provided or supported.
+- **Security review status:** no independent security audit of QPass has been performed. The code has been reviewed internally with the help of AI tools; that internal review is not an independent audit and does not constitute a security guarantee.
+- **Release integrity:** every GitHub Release includes `SHA256SUMS.txt` with SHA-256 checksums of the artifacts (format compatible with `sha256sum -c`; PowerShell verification is described in `README.md` Section 4). The checksum protects against a corrupted or incomplete download, but does **not** prove authenticity: the checksum file is not signed and the QPass binaries are currently **not code-signed** (Windows SmartScreen may warn). Until the binaries are code-signed, download only from the official repository.
 
 ### 2. Cryptography and file format
 
 | Layer | Mechanism | Details |
 |---|---|---|
-| Master password → key | **Argon2id** (`hash-wasm`) | 128 MiB / 3 iterations / parallelism 1 by default; parameters validated against safe bounds on every unlock. |
-| Post-quantum protection | **ML-KEM-768** (`@noble/post-quantum`) | The KEM secret key is wrapped with an HKDF key derived from the Master Password; the DEK is wrapped with a hybrid KEK (password + KEM shared secret). |
+| Master password → key | **Argon2id** (`hash-wasm`) | 128 MiB / 3 iterations / parallelism 1 by default; the Master password is NFKC-normalized before Argon2id (see below); parameters validated against safe bounds on every unlock. |
+| ML-KEM-768 key wrapping | **ML-KEM-768** (`@noble/post-quantum`) | Vault confidentiality depends on the Master Password and Argon2id. The KEM secret key is wrapped with a key derived from the Master Password and stored in the same file; the DEK is wrapped with a hybrid KEK (password-derived key + ML-KEM shared secret). An attacker who has the file and guesses the Master Password also obtains the KEM secret key. |
 | Data encryption | **XChaCha20-Poly1305** (`@noble/ciphers`) | 256-bit key, 192-bit nonce, AEAD tag; a fresh random nonce is used for every save. |
 | File binding | **`RECDAT` AAD** | Magic signature, version, length and the full JSON header are authenticated as additional authenticated data. Any header or key substitution invalidates authentication. |
 | Key separation | **HKDF-SHA256** | Domain-separated labels for `kek-password`, `mlkem-sk-wrap` and `kek-hybrid`. |
-| Disk writes | atomic `tmp → fsync → rename` | `0600` temporary files, a `.bak` copy, and zeroing of temporary secret bytes in `finally` blocks. |
+| Disk writes | atomic `tmp → fsync → rename` | Temporary files created with mode `0600` (POSIX-style mode; on Windows files rely on the ACLs of the user profile folder), a `.bak` copy, and zeroing of temporary secret bytes in `finally` blocks. |
 
 The DEK is **rotated** whenever the Master Password changes — an old password plus an old copy of the file cannot unlock the new vault.
+
+**Master password normalization:** before Argon2id, the Master password is normalized with **NFKC** (`passwordToBytes` in `src/main/crypto/memory.ts:34-35`, used for create, unlock and change-password in `src/main/index.ts:322,330,383`). This normalization **must not be changed or removed**: it changes the KDF input bytes and would lock existing vaults. Consequence for passwords with Unicode characters: canonically and compatibility-equivalent forms normalize to the same input (for example, a composed `č` and `c` + combining caron, or full-width characters and their ASCII equivalents), so the password is defined by its NFKC form rather than by the exact code points typed.
 
 ### 3. Trust boundaries in the application
 
 - **Electron isolation:** both windows (main and Quick-Picker) use `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`; navigation and new windows are denied.
 - **CSP:** both HTML documents enforce a strict `Content-Security-Policy` — no `eval`, inline scripts, plugins, frames or external sources. The only exception is `'unsafe-inline'` in `style-src`, required for React inline `style` props; styles do not execute code. In the production build `connect-src` is strictly `'self'`; the Vite HMR `ws:` exception is injected only in development mode (`vite.config.ts`, `apply: 'serve'`).
 - **IPC:** every main-process channel validates a strict `zod` schema; the renderer only communicates through a typed `contextBridge` and has no direct Node API access. Secrets are not returned to the renderer except for the explicitly requested entry (clipboard copy / editor view).
-- **Memory and logs:** Master Passwords, derived keys, the ML-KEM secret key and the DEK are held in `Uint8Array` buffers and zeroed with `.fill(0)` in `finally` blocks; `VaultSession.lock()` wipes the DEK and removes entries from memory. No password, key or decrypted entry is printed to the console or included in error messages.
-- **Clipboard:** automatic clearing after 10–120 s (20 s by default).
-- **Extension bridge:** the HTTP server listens **only on `127.0.0.1`** on a random port and requires `Authorization: Bearer <token>` (32-byte CSPRNG token, `timingSafeEqual`, CORS restricted to `chrome-extension://` / `moz-extension://` origins). Only `POST /match` exists; there is no write, enumeration, Master Password or DEK exposure. The extension stores the token in `chrome.storage.local`; QPass stores it in `userData/bridge-token` with mode `0600`.
-- **Biometrics:** Windows Hello / TouchID store only the DEK in the OS secure store (`safeStorage`); biometrics are disabled in Portable mode.
-- **Backup:** manual transfer of an already encrypted file only; GitHub PAT and WebDAV password are protected with `safeStorage`, or kept in session memory only in Portable mode.
+- **Memory and logs:** the Master Password is entered in the renderer and passed to the main process as a JavaScript string through IPC; JavaScript strings cannot be reliably wiped from memory. QPass converts it immediately into a `Uint8Array` (NFKC-normalized UTF-8), which is zeroed with `.fill(0)` in `finally` blocks. Derived keys, the ML-KEM secret key and the DEK are held in `Uint8Array` buffers and zeroed the same way; `VaultSession.lock()` wipes the DEK and removes entries from memory. No password, key or decrypted entry is printed to the console or included in error messages.
+- **Clipboard:** automatic clearing after 10–120 s (20 s by default) wipes the clipboard only if it still holds the value QPass copied (only a SHA-256 hash is kept, never the value, and it is zeroed after clearing/cancelling); manual clear and vault lock cancel the timer and wipe the copied value, and the timer never touches the vault or resets the idle auto-lock. On Windows the copied value is marked with formats excluding it from Win+V history and cloud clipboard upload; if writing those formats fails, QPass falls back to a plain-text clipboard write so the copy is never lost — in that case the Win+V/cloud exclusion is not applied. The exclusion does not cover entries already saved in Win+V and does not affect third-party clipboard managers.
+- **Auto-lock:** the vault locks after 5 minutes of inactivity (configurable in Settings); locking on system sleep or screen lock is enabled by default and can be disabled only in Settings.
+- **Tray hiding and lock-screen application settings:** minimizing, Escape (when no dialog, entry editor or text input is active) and, optionally, closing (`X`, off by default) hide the window to the tray. "Lock vault when hiding to tray" is enabled by default and uses the same `VaultSession.lock('manual')` path as the manual lock; hiding an already hidden window does not lock twice, and the automatic hiding during Auto-Type resume never locks the vault. The lock-screen *Application settings* section (language, Auto-Type shortcut, tray options) reads and writes only non-secret settings stored outside the vault in `userData` (`app-settings.json`, `auto-type.json`); it does not read vault security settings (auto-lock, clipboard clearing, lock on system sleep/screen lock), which remain inside the encrypted vault. Shortcut changes are validated (at least one modifier, `Ctrl+Alt+Delete` rejected) and verified through `globalShortcut.register`; if the new shortcut is taken, the previous shortcut stays registered and a status/message is shown (at startup a notification is shown).
+- **Extension bridge:** the HTTP server listens **only on `127.0.0.1`** (random port or user-selected fixed port), accepts only the exact `Host: 127.0.0.1:<port>` header (DNS rebinding protection) and requires `Authorization: Bearer <token>` (32-byte CSPRNG token, `timingSafeEqual`, CORS restricted to `chrome-extension://`; Firefox is not supported). Only `POST /match` exists; there is no write, enumeration, Master Password or DEK exposure. The bridge starts with the app; while the vault is locked, valid requests return HTTP 423 and the bridge does not read vault data, pending confirmations are cancelled on vault lock, and the token file exists even while the vault is locked. The first request for a domain with matching entries requires user confirmation in the QPass window (allow once / always for this domain / deny, 30 s timeout); persistent approvals are stored in `userData/qpass-bridge-approvals.json` and can be revoked in Settings. The token can be rotated in Settings (the old one stops working immediately), is stored in the extension in `chrome.storage.local`, and in QPass in `userData/bridge-token` with mode `0600` requested (on Windows the file relies on the ACLs of the user profile folder, not on POSIX mode bits). CORS/Origin is not authentication: any local process of the same user that can read the token can send requests to the bridge while the vault is unlocked (domains not previously approved still require confirmation in the QPass window).
+- **Quick unlock:** on Windows the DEK is protected only by DPAPI (Electron `safeStorage`, user scope) — there is no Windows Hello or biometric prompt, so any process of the same user can decrypt it. The feature is off by default and disabled in Portable mode.
+- **Backup:** manual transfer of an already encrypted file only; GitHub PAT and WebDAV password are protected with `safeStorage`, or kept in session memory only in Portable mode. WebDAV accepts **`https://` only** (`http://` is rejected at validation and before sending) because Basic authentication is sent in the request header. For GitHub use a **private repository** and a **fine-grained PAT scoped to that repository**; each send to the same path creates a new commit, so **older encrypted vault versions remain in the Git history** — after changing the Master password, old versions can still be opened with the old password (use a new repository or clean the history).
 
 ### 4. Known dependency audit findings
 
-`npm audit --omit=dev` (2026-12-14) reports **16 vulnerabilities: 1 critical, 5 high and 10 moderate**. All originate in *transitive install/build tooling*:
+`npm audit --omit=dev` (2026-12-18) reports **1 high severity vulnerability** (package `tar@7.5.24`, aggregating multiple advisories for `tar <= 8.0.1`):
 
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (critical `node-tar` advisories);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (moderate ASF parser advisory).
+- `get-windows@10.0.0` → `@mapbox/node-pre-gyp@2.0.3` → `tar@7.5.24` (high; fixed version is `tar@8.1.8`; all 7.x versions are affected, including the latest 7.5.24).
 
-These packages are used to build native modules and process images during installation/development; the running application does not use them to parse untrusted input or expose a network service that reaches them. Production-runtime crypto/network dependencies (`@noble/*`, `hash-wasm`, `zod`, `react`) have **no reported advisories**. No non-breaking automatic fix is currently available: `npm audit fix --force` proposes downgrading `active-win` to 7.7.2 (a breaking change), which was deliberately not applied before the final release. The finding is tracked and re-evaluated on every dependency update.
+This is an *install-time-only* dependency: `@mapbox/node-pre-gyp` runs only in `get-windows`'s `install` script during `npm install` to download and extract the prebuilt native module. The running application does not load it or extract untrusted archives with it; `tar` is not executed at runtime. `npm audit --omit=dev` still reports it because it sits in the production dependency tree. No automatic fix is applied: `overrides` to `tar@8.1.8` breaks `node-pre-gyp@2.0.3` (`dest.on is not a function` / `extract needs input or file`) and `get-windows` postinstall fails, and no 7.x fix exists. Production-runtime crypto/network dependencies (`@noble/*`, `hash-wasm`, `zod`, `react`) and Auto-Type dependencies (`get-windows` native module, `@nut-tree-fork/libnut-win32`, `koffi`) have **no reported advisories**. The finding is tracked and re-evaluated on every dependency update.
 
-### 5. Responsible disclosure
+### 5. Supported versions
+
+Only the latest release is supported:
+
+| Version | Supported |
+|---|---|
+| 1.2.2 (current release) | Yes |
+| Older versions | No |
+
+### 6. Responsible disclosure
 
 Please **do not open a public GitHub issue** for security flaws. Report privately:
 
-1. Use **Security → Report a vulnerability** (private report) on the project's official GitHub repository by Reconnect Dev. If unavailable, contact the author privately via their GitHub profile.
+1. Send an email to **teamreconnected@gmail.com** with the subject `[QPass security] short description`. Do not open a public GitHub issue.
 2. Include: QPass version, platform, reproduction steps, proof of concept, and estimated impact.
-3. **Do not include** real passwords, TOTP secrets, or data from your own vault in the report.
-4. Receipt is acknowledged as soon as possible; public disclosure is coordinated after a fix is available (90 days by default, extendable where needed).
+3. **Do not send** vault files, passwords or secrets — do not include real passwords, TOTP secrets, or data from your own vault in the report.
+4. We aim to acknowledge reports within **7 days**; public disclosure is coordinated after a fix is available (**90 days** by default, extendable where needed).
 5. Good-faith reports that respect other users' privacy will not be subject to legal action.
 
-### 6. Out of scope
+### 7. Out of scope
 
-QPass cannot protect against: a compromised operating system or antivirus with process-memory access, a weak or reused Master Password, physical access to an unlocked device, keyloggers, or malicious browser extensions to which you have given the bridge token yourself.
-
----
-
-## Teil 3 — Deutsch
-
-### 1. Sicherheitsmodell
-
-QPass ist ein **Zero-Knowledge-, Offline-First-Passwortmanager**:
-
-- **Zero-Knowledge** — es gibt keinen QPass-Server, kein Konto und keine vom Projekt kontrollierte Cloud, die jemals Ihr Master-Passwort, den DEK oder entschlüsselte Einträge sieht. Alles, was das Gerät verlässt (z. B. manuelles Backup auf GitHub oder WebDAV), ist bereits eine verschlüsselte `.qpass`-Datei.
-- **Offline-First** — Lesen, Schreiben, Suche, TOTP und Auto-Type funktionieren ohne Netzwerkverbindung. Das Netzwerk wird ausschließlich für ein manuelles, vom Benutzer ausdrücklich gestartetes Backup verwendet.
-- **Open Source** — der gesamte Quellcode ist im offiziellen GitHub-Repository unter der **MIT-Lizenz** (`LICENSE`) veröffentlicht. Die Kryptografie nutzt bewusst renommierte, öffentlich geprüfte Bibliotheken; Security by Obscurity ist kein Teil des Modells.
-
-### 2. Kryptografie und Dateiformat
-
-| Schicht | Mechanismus | Details |
-|---|---|---|
-| Master-Passwort → Schlüssel | **Argon2id** (`hash-wasm`) | Standard 128 MiB / 3 Iterationen / Parallelität 1; die Parameter werden bei jedem Entsperren gegen sichere Grenzen geprüft. |
-| Post-Quanten-Schutz | **ML-KEM-768** (`@noble/post-quantum`) | Der geheime KEM-Schlüssel wird mit einem aus dem Master-Passwort abgeleiteten HKDF-Schlüssel verpackt; der DEK wird mit einem hybriden KEK (Passwort + KEM-Shared-Secret) verpackt. |
-| Datenverschlüsselung | **XChaCha20-Poly1305** (`@noble/ciphers`) | 256-Bit-Schlüssel, 192-Bit-Nonce, AEAD-Tag; bei jedem Speichern wird eine neue zufällige Nonce verwendet. |
-| Dateibindung | **`RECDAT`-AAD** | Magic-Signatur, Version, Länge und der gesamte JSON-Header werden als zusätzliche authentifizierte Daten gebunden. Jede Änderung am Header oder Schlüsselaustausch invalidiert die Authentifizierung. |
-| Schlüsseltrennung | **HKDF-SHA256** | Getrennte Domänen-Labels für `kek-password`, `mlkem-sk-wrap` und `kek-hybrid`. |
-| Schreiben auf Datenträger | atomar `tmp → fsync → rename` | Temporäre Dateien mit Rechten `0600`, `.bak`-Kopie und Nullsetzen temporärer geheimer Bytes in `finally`-Blöcken. |
-
-Der DEK wird bei jeder Änderung des Master-Passworts **rotiert** — ein altes Passwort plus eine alte Dateikopie können den neuen Tresor nicht entsperren.
-
-### 3. Vertrauensgrenzen in der Anwendung
-
-- **Electron-Isolation:** beide Fenster (Hauptfenster und Quick-Picker) verwenden `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`; Navigation und neue Fenster sind gesperrt.
-- **CSP:** beide HTML-Dokumente erzwingen eine strenge `Content-Security-Policy` — kein `eval`, keine Inline-Skripte, Plugins, Frames oder externen Quellen. Einzige Ausnahme ist `'unsafe-inline'` in `style-src`, erforderlich für React-Inline-`style`-Eigenschaften; Styles führen keinen Code aus. Im Produktions-Build ist `connect-src` strikt `'self'`; die Vite-HMR-`ws:`-Ausnahme wird nur im Entwicklungsmodus injiziert (`vite.config.ts`, `apply: 'serve'`).
-- **IPC:** jeder Kanal des Main-Prozesses validiert ein strenges `zod`-Schema; der Renderer kommuniziert nur über eine typisierte `contextBridge` und hat keinen direkten Node-API-Zugriff. Geheimnisse werden nur für den ausdrücklich angeforderten Eintrag (Zwischenablage / Editor) an den Renderer zurückgegeben.
-- **Speicher und Logs:** Master-Passwörter, abgeleitete Schlüssel, der geheime ML-KEM-Schlüssel und der DEK liegen in `Uint8Array`-Puffern und werden in `finally`-Blöcken mit `.fill(0)` genullt; `VaultSession.lock()` nullt den DEK und leert die Einträge im Speicher. Keine Passwörter, Schlüssel oder entschlüsselten Einträge werden in die Konsole oder in Fehlermeldungen geschrieben.
-- **Zwischenablage:** automatische Leerung nach 10–120 s (Standard 20 s).
-- **Lokale Bridge für die Browser-Erweiterung:** der HTTP-Server lauscht **ausschließlich auf `127.0.0.1`** auf einem zufälligen Port und verlangt `Authorization: Bearer <token>` (32-Byte-CSPRNG-Token, `timingSafeEqual`, CORS nur für `chrome-extension://` / `moz-extension://`). Es existiert nur `POST /match`; kein Schreiben, keine Enumeration, keine Preisgabe von Master-Passwort oder DEK. Der Token liegt in der Erweiterung in `chrome.storage.local`, in QPass unter `userData/bridge-token` mit Rechten `0600`.
-- **Biometrie:** Windows Hello / TouchID speichern nur den DEK im OS-Sicherheitsspeicher (`safeStorage`); im Portable-Modus ist Biometrie deaktiviert.
-- **Backup:** nur manuelle Übertragung der bereits verschlüsselten Datei; GitHub-PAT und WebDAV-Passwort werden per `safeStorage` geschützt oder im Portable-Modus nur im Sitzungsspeicher gehalten.
-
-### 4. Bekannte Prüfungsergebnisse der Abhängigkeiten
-
-`npm audit --omit=dev` (2026-12-14) meldet **16 Schwachstellen: 1 kritische, 5 hohe und 10 mittlere**. Alle stammen aus *transitiven Installations-/Build-Werkzeugen*:
-
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (kritische `node-tar`-Schwachstelle);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (mittlere Schwachstelle im ASF-Parser).
-
-Diese Pakete dienen dem Bau nativer Module und der Bildverarbeitung während Installation/Entwicklung; die laufende Anwendung nutzt sie nicht zur Verarbeitung nicht vertrauenswürdiger Eingaben und stellt keine Netzwerkdienste bereit, die sie erreichen könnten. Die zur Laufzeit eingesetzten Krypto- und Netzwerkabhängigkeiten (`@noble/*`, `hash-wasm`, `zod`, `react`) haben **keine gemeldeten Schwachstellen**. Eine nicht-brechende automatische Korrektur ist derzeit nicht verfügbar: `npm audit fix --force` schlägt ein *Downgrade* von `active-win` auf 7.7.2 vor (Breaking Change), das vor dem endgültigen Release bewusst nicht angewendet wurde. Der Befund wird bei jeder Aktualisierung der Abhängigkeiten erneut bewertet.
-
-### 5. Verantwortungsvolle Meldung von Schwachstellen
-
-Bitte **öffnen Sie kein öffentliches GitHub-Issue** für Sicherheitsmängel. Melden Sie diese privat:
-
-1. Nutzen Sie **Security → Report a vulnerability** (private Meldung) im offiziellen GitHub-Repository des Autors Reconnect Dev. Ist diese Option nicht verfügbar, kontaktieren Sie den Autor privat über sein GitHub-Profil.
-2. Geben Sie an: QPass-Version, Plattform, Reproduktionsschritte, Proof of Concept und geschätzte Auswirkung.
-3. **Fügen Sie keine** echten Passwörter, TOTP-Geheimnisse oder Daten aus Ihrem eigenen Tresor bei.
-4. Der Eingang wird so schnell wie möglich bestätigt; die öffentliche Offenlegung erfolgt koordiniert nach Verfügbarkeit eines Fixes (standardmäßig 90 Tage, bei Bedarf verlängerbar).
-5. Gutgläubige Meldungen, die die Privatsphäre anderer Nutzer nicht verletzen, werden nicht rechtlich verfolgt.
-
-### 6. Außerhalb des Modells
-
-QPass kann nicht schützen vor: kompromittiertem Betriebssystem oder Antivirus mit Prozessspeicher-Zugriff, schwachem oder wiederverwendetem Master-Passwort, physischem Zugriff auf ein entsperrtes Gerät, Keyloggern oder bösartigen Browser-Erweiterungen, denen Sie selbst den Bridge-Token gegeben haben.
-
----
-
-## Partie 4 — Français
-
-### 1. Modèle de sécurité
-
-QPass est un gestionnaire de mots de passe **Zero-Knowledge et Offline-First** :
-
-- **Zero-Knowledge** — il n'existe aucun serveur QPass, aucun compte ni cloud contrôlé par le projet qui voie jamais votre mot de passe maître, votre DEK ou vos entrées déchiffrées. Tout ce qui quitte l'appareil (par ex. une sauvegarde manuelle vers GitHub ou WebDAV) est déjà un fichier `.qpass` chiffré.
-- **Offline-First** — la lecture, l'écriture, la recherche, le TOTP et l'Auto-Type fonctionnent sans connexion réseau. Le réseau n'est utilisé que pour une sauvegarde manuelle déclenchée explicitement par l'utilisateur.
-- **Open source** — tout le code source est publié sur le dépôt GitHub officiel sous **licence MIT** (`LICENSE`). La cryptographie utilise volontairement des bibliothèques reconnues et auditées publiquement ; la sécurité par l'obscurité ne fait pas partie du modèle.
-
-### 2. Cryptographie et format de fichier
-
-| Couche | Mécanisme | Détails |
-|---|---|---|
-| Mot de passe maître → clé | **Argon2id** (`hash-wasm`) | Par défaut 128 Mio / 3 itérations / parallélisme 1 ; les paramètres sont validés dans des bornes sûres à chaque déverrouillage. |
-| Protection post-quantique | **ML-KEM-768** (`@noble/post-quantum`) | La clé secrète KEM est enveloppée par une clé HKDF dérivée du mot de passe maître ; le DEK est enveloppé par un KEK hybride (mot de passe + secret partagé KEM). |
-| Chiffrement des données | **XChaCha20-Poly1305** (`@noble/ciphers`) | Clé de 256 bits, nonce de 192 bits, tag AEAD ; un nouveau nonce aléatoire est utilisé à chaque enregistrement. |
-| Liaison du fichier | **AAD `RECDAT`** | La signature magique, la version, la longueur et tout l'en-tête JSON entrent dans les données authentifiées additionnelles. Toute modification de l'en-tête ou substitution de clé invalide l'authentification. |
-| Séparation des clés | **HKDF-SHA256** | Étiquettes de domaine distinctes pour `kek-password`, `mlkem-sk-wrap` et `kek-hybrid`. |
-| Écriture disque | atomique `tmp → fsync → rename` | Fichiers temporaires en `0600`, copie `.bak` et effacement des octets secrets temporaires dans des blocs `finally`. |
-
-Le DEK est **rotaté** à chaque changement du mot de passe maître — un ancien mot de passe et une ancienne copie du fichier ne peuvent pas déverrouiller le nouveau coffre.
-
-### 3. Frontières de confiance dans l'application
-
-- **Isolation Electron :** les deux fenêtres (principale et Quick-Picker) utilisent `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true` ; la navigation et l'ouverture de nouvelles fenêtres sont interdites.
-- **CSP :** les deux documents HTML appliquent une `Content-Security-Policy` stricte — pas d'`eval`, de scripts inline, de plugins, de cadres ni de sources externes. Seule exception : `'unsafe-inline'` dans `style-src`, nécessaire aux propriétés `style` inline de React ; les styles n'exécutent pas de code. Dans le build de production, `connect-src` vaut strictement `'self'` ; l'exception `ws:` du HMR Vite n'est injectée qu'en mode développement (`vite.config.ts`, `apply: 'serve'`).
-- **IPC :** chaque canal du processus principal valide un schéma `zod` strict ; le renderer communique uniquement via un `contextBridge` typé et n'a aucun accès direct aux API Node. Les secrets ne sont renvoyés au renderer que pour l'entrée explicitement demandée (presse-papiers / éditeur).
-- **Mémoire et journaux :** les mots de passe maîtres, clés dérivées, la clé secrète ML-KEM et le DEK sont conservés dans des `Uint8Array` et effacés avec `.fill(0)` dans des blocs `finally` ; `VaultSession.lock()` efface le DEK et vide les entrées de la mémoire. Aucun mot de passe, clé ou entrée déchiffrée n'est écrit dans la console ni dans les messages d'erreur.
-- **Presse-papiers :** effacement automatique après 10–120 s (20 s par défaut).
-- **Pont local pour l'extension navigateur :** le serveur HTTP écoute **uniquement sur `127.0.0.1`**, sur un port aléatoire, et exige `Authorization: Bearer <token>` (jeton CSPRNG de 32 octets, `timingSafeEqual`, CORS limité à `chrome-extension://` / `moz-extension://`). Seule la route `POST /match` existe ; pas d'écriture, pas d'énumération, aucune exposition du mot de passe maître ni du DEK. Le jeton est stocké dans l'extension dans `chrome.storage.local`, et dans QPass dans `userData/bridge-token` avec les droits `0600`.
-- **Biométrie :** Windows Hello / TouchID ne stockent que le DEK dans le coffre sécurisé de l'OS (`safeStorage`) ; la biométrie est désactivée en mode Portable.
-- **Sauvegarde :** transfert manuel du fichier déjà chiffré uniquement ; le PAT GitHub et le mot de passe WebDAV sont protégés par `safeStorage`, ou conservés uniquement en mémoire de session en mode Portable.
-
-### 4. Constats d'audit des dépendances
-
-`npm audit --omit=dev` (2026-12-14) signale **16 vulnérabilités : 1 critique, 5 élevées et 10 modérées**. Toutes proviennent d'*outils transitifs d'installation/build* :
-
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (vulnérabilité critique `node-tar`) ;
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (vulnérabilité modérée du parseur ASF).
-
-Ces paquets servent à construire des modules natifs et à traiter des images lors de l'installation/développement ; l'application en cours d'exécution ne les utilise pas pour analyser des entrées non fiables et n'expose aucun service réseau permettant de les atteindre. Les dépendances cryptographiques et réseau utilisées en production (`@noble/*`, `hash-wasm`, `zod`, `react`) **ne présentent aucune vulnérabilité signalée**. Aucun correctif automatique non cassant n'est disponible actuellement : `npm audit fix --force` propose un *downgrade* d'`active-win` vers 7.7.2 (changement majeur), volontairement non appliqué avant la version finale. Le constat est suivi et réévalué à chaque mise à jour des dépendances.
-
-### 5. Divulgation responsable
-
-Merci de **ne pas ouvrir d'issue GitHub publique** pour des failles de sécurité. Signalez-les en privé :
-
-1. Utilisez **Security → Report a vulnerability** (signalement privé) sur le dépôt GitHub officiel de l'auteur Reconnect Dev. Si l'option n'est pas disponible, contactez l'auteur en privé via son profil GitHub.
-2. Indiquez : version de QPass, plateforme, étapes de reproduction, preuve de concept et impact estimé.
-3. **N'incluez pas** de vrais mots de passe, secrets TOTP ou données de votre propre coffre dans le signalement.
-4. L'accusé de réception est envoyé dès que possible ; la divulgation publique est coordonnée après disponibilité d'un correctif (90 jours par défaut, prolongeable si nécessaire).
-5. Les signalements de bonne foi qui ne portent pas atteinte à la vie privée d'autres utilisateurs ne feront l'objet d'aucune action en justice.
-
-### 6. Hors périmètre
-
-QPass ne peut pas protéger contre : un système d'exploitation ou un antivirus compromis ayant accès à la mémoire du processus, un mot de passe maître faible ou réutilisé, l'accès physique à un appareil déverrouillé, les keyloggers ou les extensions navigateur malveillantes auxquelles vous avez vous-même fourni le jeton du pont.
-
----
-
-## Parte 5 — Italiano
-
-### 1. Modello di sicurezza
-
-QPass è un gestore di password **Zero-Knowledge e Offline-First**:
-
-- **Zero-Knowledge** — non esiste alcun server QPass, account o cloud controllato dal progetto che veda mai la tua Master Password, il DEK o le voci decifrate. Tutto ciò che lascia il dispositivo (ad es. backup manuale su GitHub o WebDAV) è già un file `.qpass` cifrato.
-- **Offline-First** — lettura, scrittura, ricerca, TOTP e Auto-Type funzionano senza connessione di rete. La rete viene usata solo per un backup manuale avviato esplicitamente dall'utente.
-- **Open source** — l'intero codice sorgente è pubblicato sul repository GitHub ufficiale con **licenza MIT** (`LICENSE`). La crittografia utilizza intenzionalmente librerie note e revisionate pubblicamente; la sicurezza per oscurità non fa parte del modello.
-
-### 2. Crittografia e formato del file
-
-| Livello | Meccanismo | Dettagli |
-|---|---|---|
-| Master password → chiave | **Argon2id** (`hash-wasm`) | Predefinito 128 MiB / 3 iterazioni / parallelismo 1; i parametri vengono verificati entro limiti sicuri a ogni sblocco. |
-| Protezione post-quantistica | **ML-KEM-768** (`@noble/post-quantum`) | La chiave segreta KEM è avvolta con una chiave HKDF derivata dalla Master Password; il DEK è avvolto con un KEK ibrido (password + segreto condiviso KEM). |
-| Cifratura dei dati | **XChaCha20-Poly1305** (`@noble/ciphers`) | Chiave a 256 bit, nonce a 192 bit, tag AEAD; a ogni salvataggio viene usato un nuovo nonce casuale. |
-| Legame del file | **AAD `RECDAT`** | Firma magica, versione, lunghezza e l'intero header JSON sono autenticati come dati autenticati aggiuntivi. Qualsiasi modifica all'header o sostituzione di chiave invalida l'autenticazione. |
-| Separazione delle chiavi | **HKDF-SHA256** | Etichette di dominio distinte per `kek-password`, `mlkem-sk-wrap` e `kek-hybrid`. |
-| Scrittura su disco | atomica `tmp → fsync → rename` | File temporanei con permessi `0600`, copia `.bak` e azzeramento dei byte segreti temporanei nei blocchi `finally`. |
-
-Il DEK viene **ruotato** a ogni modifica della Master Password — una vecchia password e una vecchia copia del file non sbloccano la nuova cassaforte.
-
-### 3. Confini di fiducia nell'applicazione
-
-- **Isolamento Electron:** entrambe le finestre (principale e Quick-Picker) usano `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, `webSecurity: true`; navigazione e nuove finestre sono bloccate.
-- **CSP:** entrambi i documenti HTML applicano una `Content-Security-Policy` rigorosa — niente `eval`, script inline, plugin, frame o sorgenti esterne. Unica eccezione è `'unsafe-inline'` in `style-src`, necessario per le proprietà `style` inline di React; gli stili non eseguono codice. Nella build di produzione `connect-src` è rigorosamente `'self'`; l'eccezione `ws:` del HMR di Vite viene iniettata solo in modalità sviluppo (`vite.config.ts`, `apply: 'serve'`).
-- **IPC:** ogni canale del processo main convalida uno schema `zod` rigoroso; il renderer comunica solo tramite `contextBridge` tipizzato e non ha accesso diretto alle API Node. I segreti non vengono restituiti al renderer se non per la voce esplicitamente richiesta (appunti / editor).
-- **Memoria e log:** Master Password, chiavi derivate, chiave segreta ML-KEM e DEK sono mantenuti in `Uint8Array` e azzerati con `.fill(0)` nei blocchi `finally`; `VaultSession.lock()` azzera il DEK e svuota le voci dalla memoria. Nessuna password, chiave o voce decifrata viene scritta nella console o nei messaggi di errore.
-- **Appunti:** cancellazione automatica dopo 10–120 s (predefinito 20 s).
-- **Bridge locale per l'estensione del browser:** il server HTTP ascolta **esclusivamente su `127.0.0.1`**, su una porta casuale, e richiede `Authorization: Bearer <token>` (token CSPRNG di 32 byte, `timingSafeEqual`, CORS limitato a `chrome-extension://` / `moz-extension://`). Esiste solo la rotta `POST /match`; nessuna scrittura, nessuna enumerazione, nessuna esposizione di Master Password o DEK. Il token è salvato nell'estensione in `chrome.storage.local`, in QPass in `userData/bridge-token` con permessi `0600`.
-- **Biometria:** Windows Hello / TouchID salvano solo il DEK nell'archivio sicuro del sistema (`safeStorage`); la biometria è disabilitata in modalità Portable.
-- **Backup:** solo trasferimento manuale del file già cifrato; il PAT GitHub e la password WebDAV sono protetti con `safeStorage`, oppure mantenuti solo in memoria di sessione in modalità Portable.
-
-### 4. Risultati noti dell'audit delle dipendenze
-
-`npm audit --omit=dev` (2026-12-14) segnala **16 vulnerabilità: 1 critica, 5 alte e 10 moderate**. Tutte provengono da *strumenti transitivi di installazione/build*:
-
-- `active-win` → `node-gyp` / `node-pre-gyp` → `tar`, `cacache`, `glob`, `rimraf` (vulnerabilità critica di `node-tar`);
-- `@nut-tree-fork/nut-js` → `jimp` → `file-type` (vulnerabilità moderata del parser ASF).
-
-Questi pacchetti servono a compilare moduli nativi e a elaborare immagini durante installazione/sviluppo; l'applicazione in esecuzione non li usa per analizzare input non affidabili e non espone servizi di rete in grado di raggiungerli. Le dipendenze crittografiche e di rete usate in produzione (`@noble/*`, `hash-wasm`, `zod`, `react`) **non presentano vulnerabilità segnalate**. Al momento non è disponibile una correzione automatica non distruttiva: `npm audit fix --force` propone un *downgrade* di `active-win` alla 7.7.2 (breaking change), volutamente non applicato prima del rilascio finale. Il risultato viene monitorato e rivalutato a ogni aggiornamento delle dipendenze.
-
-### 5. Segnalazione responsabile
-
-Si prega di **non aprire issue GitHub pubbliche** per falle di sicurezza. Segnalale in privato:
-
-1. Usa **Security → Report a vulnerability** (segnalazione privata) sul repository GitHub ufficiale dell'autore Reconnect Dev. Se l'opzione non è disponibile, contatta l'autore in privato tramite il suo profilo GitHub.
-2. Indica: versione di QPass, piattaforma, passaggi di riproduzione, proof of concept e impatto stimato.
-3. **Non includere** password reali, segreti TOTP o dati della tua cassaforte nella segnalazione.
-4. La conferma di ricezione viene inviata il prima possibile; la divulgazione pubblica è coordinata dopo la disponibilità di una correzione (90 giorni per impostazione predefinita, prorogabili se necessario).
-5. Le segnalazioni in buona fede che non violano la privacy di altri utenti non saranno oggetto di azioni legali.
-
-### 6. Fuori ambito
-
-QPass non può proteggere da: sistema operativo o antivirus compromesso con accesso alla memoria del processo, Master Password debole o riutilizzata, accesso fisico a un dispositivo sbloccato, keylogger o estensioni del browser malevole a cui hai fornito tu stesso il token del bridge.
+QPass cannot protect against: a compromised operating system or antivirus with process-memory access, memory dumps, swap/hibernation files, screen capture or screen-reading software, a weak or reused Master Password, physical access to an unlocked device, keyloggers, or malicious browser extensions to which you have given the bridge token yourself.

@@ -8,38 +8,59 @@
  *  - lozinka se prima kao string samo jednom, pretvara u Uint8Array i nulira
  *  - DEK nikad ne napušta main proces
  */
-import { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, powerMonitor, safeStorage, session, shell, systemPreferences } from 'electron';
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, powerMonitor, safeStorage, session, shell, systemPreferences, Tray, type NativeImage } from 'electron';
 import { join } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { applyPortableMode, biometricsAllowed } from './portable.js';
 import { VaultSession, VaultLockedError } from './vault/session.js';
-import { addCategory, addEntry, deleteEntry, removeCategory, searchEntries, findByHostname, updateEntry } from './vault/entries.js';
+import { addCategory, addEntry, deleteEntry, getEntryForEditor, removeCategory, searchEntries, toEntryListItem, updateEntry } from './vault/entries.js';
 import { EntryInputSchema } from './vault/entries.js';
 import { vaultExists } from './vault/manager.js';
 import type { VaultData } from './vault/types.js';
-import { VaultSettingsSchema } from './vault/types.js';
 import { generatePassword, DEFAULT_PASSWORD_OPTIONS } from './generator/password.js';
 import { passwordToBytes, wipe } from './crypto/memory.js';
-import { enableBiometric, isBiometricAvailable, promptBiometric, readBiometricDek, disableBiometric } from './biometrics.js';
+import { enableBiometric, hasBiometricStore, isBiometricAvailable, promptBiometric, readBiometricDek, disableBiometric } from './biometrics.js';
+import { disableQuickUnlockIfPresent, resealQuickUnlockAfterRekey, type QuickUnlockStore } from './quick-unlock.js';
+import { ClipboardGuard, buildSensitiveClipboardItems } from './clipboard-guard.js';
+import { changePasswordErrorCode } from './change-password.js';
+import { getSecuritySettings, updateSecuritySettings } from './settings.js';
+import { registerSystemLock } from './system-lock.js';
 import { backupSend, configureBackup, getBackupStatus, initBackup, saveBackupSecret } from './sync.js';
 import {
   AppDocArgs,
+  AppSettingsGetArgs,
+  AppSettingsUpdateArgs,
   AutoTypeConfigureArgs,
   BackupConfigureArgs,
   BackupSaveSecretArgs,
   BackupSendArgs,
+  BridgeConfigureArgs,
+  BridgeConfirmResponseArgs,
+  ClipboardCopyArgs,
+  ClipboardCopyTextArgs,
+  EntryGetArgs,
   IPC,
+  SetLanguageArgs,
+  SettingsGetArgs,
   VaultChangePasswordArgs,
   VaultCreateArgs,
-  type AppDocKind,
-  type AppDocLang,
+  WindowHideToTrayArgs,
+  type AppSettings,
   type AutoTypeShortcutInfo,
   type AutoTypeShortcutStatus,
   type IpcResult,
 } from '../shared/ipc.js';
-import { captureActiveWindow, runAutoType } from './autotype.js';
-import type { ActiveWindowInfo } from './autotype-core.js';
+import { captureActiveWindow, notifyAutoTypeAborted, runAutoType, type AutoTypeContext } from './autotype.js';
+import { buildContextMenuTemplate, langFromLocale, type UiLang } from '../shared/context-menu.js';
+import { TRAY_LABELS, TRAY_TOOLTIP, buildTrayMenuTemplate } from '../shared/tray.js';
+import { resolveAppDocFile } from './app-doc.js';
+import { AUTO_TYPE_REFOCUS_DELAY_MS, sameWindowIdentity, type ActiveWindowInfo } from './autotype-core.js';
+import { AUTO_TYPE_PENDING_TIMEOUT_MS, createPendingAutoType } from './autotype-pending.js';
+import { APP_SETTINGS_LABELS, DEFAULT_APP_SETTINGS, formatAppSettingsLabel } from '../shared/app-settings.js';
+import { loadAppSettings, updateAppSettings } from './app-settings.js';
+import { decideWindowAction, type WindowActionDecision, type WindowActionTrigger } from './window-behavior.js';
+import { createAutoTypeShortcutRegistrar, type AutoTypeShortcutRegistrar, type ShortcutRegistrationResult } from './autotype-shortcut.js';
 import {
   AUTO_TYPE_PRESETS,
   AutoTypeConfigSchema,
@@ -48,42 +69,140 @@ import {
   saveAutoTypeConfig,
   type AutoTypeConfig,
 } from './autotype-config.js';
-import { getBridgeInfo, startBridge, stopBridge } from './bridge.js';
+import {
+  clearBridgeApprovals,
+  configureBridgePort,
+  getBridgeInfo,
+  resolveBridgeConfirmation,
+  rotateBridgeToken,
+  startBridge,
+  stopBridge,
+} from './bridge.js';
 
 let portable = { enabled: false, dir: null as string | null };
 const vault = new VaultSession();
+/** Sadržajno svjesno brisanje međuspremnika (N6); timer ne dira sef. */
+const clipboardGuard = new ClipboardGuard({
+  backend: {
+    writeText: (text) => clipboard.writeText(text),
+    writeSensitive: (text) => clipboard.write([new ClipboardItem(buildSensitiveClipboardItems(text))]),
+    readText: () => clipboard.readText(),
+    clear: () => clipboard.clear(),
+  },
+});
+// Zaključavanje (ručno, idle, sleep, quit): otkaži timer i briši kopirani sadržaj.
+vault.on('locked', () => {
+  void clipboardGuard.onVaultLock();
+  clearPendingAutoType();
+});
 
-/**
- * Whitelist datoteka dokumentacije — jedini način da renderer dobije HELP/EULA.
- * Engleski je zadani (EULA.md / HELP.md), ostali jezici imaju sufiks.
- */
-const APP_DOC_FILES: Record<AppDocKind, Record<AppDocLang, string>> = {
-  help: {
-    en: 'HELP.md',
-    hr: 'HELP_HR.md',
-    de: 'HELP_DE.md',
-    fr: 'HELP_FR.md',
-    it: 'HELP_IT.md',
-  },
-  eula: {
-    en: 'EULA.md',
-    hr: 'EULA_HR.md',
-    de: 'EULA_DE.md',
-    fr: 'EULA_FR.md',
-    it: 'EULA_IT.md',
-  },
-};
 let win: BrowserWindow | null = null;
-let clipboardTimer: NodeJS.Timeout | null = null;
+/** N17: tray referenca se čuva dok aplikacija radi (da ga GC ne ukloni). */
+let tray: Tray | null = null;
 let lastError: string | null = null;
+/** N16: aktivni jezik kontekstnog izbornika (renderer javlja promjenu kroz ui:set-language). */
+let uiLang: UiLang = 'hr';
 let autoTypeConfig: AutoTypeConfig = { ...DEFAULT_AUTO_TYPE_CONFIG };
-/** Prečac koji je registrirala ova aplikacija (null = nijedan). */
-let registeredShortcut: string | null = null;
-/** Ciljni prozor uhvaćen prije fokusiranja QPassa (za locked -> unlock -> resume). */
-let pendingAutoTypeWindow: ActiveWindowInfo | null = null;
+/** N21: postavke aplikacije izvan sefa (tray ponašanje) — dostupne i pri zaključanom sefu. */
+let appSettings: AppSettings = { ...DEFAULT_APP_SETTINGS };
+/** N21: prozor je skriven u tray (sprječava dvostruko zaključavanje pri ponovnom skrivanju). */
+let hiddenToTray = false;
+/** N21: tijekom izlaska (before-quit) close handler ne blokira zatvaranje prozora. */
+let isQuitting = false;
+/** N22: registracija globalnog prečaca kroz injektirani globalShortcut. */
+let shortcutRegistrar: AutoTypeShortcutRegistrar | null = null;
+/** N10: odgođeni Auto-Type — ciljni prozor uhvaćen prije fokusiranja QPassa. */
+const pendingAutoType = createPendingAutoType();
+let pendingAutoTypeTimer: NodeJS.Timeout | null = null;
 
 function rendererUrl(): string {
   return process.env['VITE_DEV_SERVER_URL'] ?? `file://${join(app.getAppPath(), 'dist', 'renderer', 'index.html')}`;
+}
+
+/** N17: ikone su u assets/ (u dev i u pakiranoj app.asar). */
+function assetPath(...parts: string[]): string {
+  return join(app.getAppPath(), 'assets', ...parts);
+}
+
+function windowIconPath(): string {
+  return process.platform === 'win32' ? assetPath('icon.ico') : assetPath('icons', '256.png');
+}
+
+function loadTrayIcon(): NativeImage {
+  return nativeImage.createFromPath(process.platform === 'win32' ? assetPath('icon.ico') : assetPath('icons', '32.png'));
+}
+
+/** Sigurno slanje glavnom prozoru: tijekom izlaska/zatvaranja prozor može već biti uništen. */
+function sendToRenderer(channel: string, ...args: unknown[]): void {
+  if (!win || win.isDestroyed()) return;
+  const contents = win.webContents;
+  if (contents.isDestroyed()) return;
+  contents.send(channel, ...args);
+}
+
+/** Prikazuje, vraća u prednji plan i fokusira glavni prozor (iz trayja ili prečacem). */
+function showMainWindow(): void {
+  if (!win || win.isDestroyed()) {
+    createWindow();
+    hiddenToTray = false;
+    return;
+  }
+  if (win.isMinimized()) win.restore();
+  win.setSkipTaskbar(false);
+  win.show();
+  win.focus();
+  hiddenToTray = false;
+}
+
+/**
+ * N21: skriva glavni prozor u tray (uklanja iz taskbara). Sef se zaključava
+ * samo kad čista odluka to traži; već skriven prozor odluka ignorira pa nema
+ * dvostrukog zaključavanja.
+ */
+function hideMainWindowToTray(decision: WindowActionDecision): void {
+  if (decision.action !== 'hide') return;
+  if (win && !win.isDestroyed()) {
+    win.hide();
+    win.setSkipTaskbar(true);
+  }
+  hiddenToTray = true;
+  if (decision.lock) vault.lock('manual');
+}
+
+/** N21: jedinstvena odluka za minimize/escape/close/autotype-resume. */
+function requestWindowAction(trigger: WindowActionTrigger): void {
+  const decision = decideWindowAction(trigger, appSettings, { hidden: hiddenToTray });
+  if (decision.action === 'ignore') return;
+  if (decision.action === 'close') {
+    win?.close();
+    return;
+  }
+  hideMainWindowToTray(decision);
+}
+
+/** Osvježava izbornik trayja za trenutni jezik (5 jezika). */
+function refreshTrayMenu(): void {
+  if (!tray) return;
+  const template = buildTrayMenuTemplate(TRAY_LABELS[uiLang], {
+    open: () => showMainWindow(),
+    lock: () => { vault.lock('manual'); },
+    quit: () => { app.quit(); },
+  });
+  tray.setContextMenu(Menu.buildFromTemplate(template));
+}
+
+/**
+ * N17: tray ikona s izbornikom (Otvori QPass, Zaključaj sef, Izlaz).
+ * N21: minimize, Escape i (opcionalno) X skrivaju prozor u tray; sam X
+ * (bez uključene opcije) i dalje zatvara aplikaciju, a tray se uništava u before-quit.
+ */
+function createTray(): void {
+  if (tray) return;
+  tray = new Tray(loadTrayIcon());
+  tray.setToolTip(TRAY_TOOLTIP);
+  tray.on('click', () => showMainWindow());
+  tray.on('double-click', () => showMainWindow());
+  refreshTrayMenu();
 }
 
 function ok<T>(data: T): IpcResult<T> {
@@ -129,6 +248,7 @@ function createWindow(): void {
     backgroundColor: DARK_BG,
     darkTheme: true,
     title: 'QPass',
+    icon: windowIconPath(),
     autoHideMenuBar: true,
     titleBarStyle: darkTitleBar ? 'hidden' : 'default',
     ...(darkTitleBar
@@ -144,33 +264,35 @@ function createWindow(): void {
     },
   });
   win.once('ready-to-show', () => win?.show());
-  vault.on('locked', (reason) => win?.webContents.send('vault:locked', reason));
-  vault.on('unlocked', () => win?.webContents.send('vault:unlocked'));
+  hiddenToTray = false;
+  // N21: minimize uvijek skriva u tray (uklanja iz taskbara). X zatvara aplikaciju,
+  // osim kad je uključena opcija "Zatvaranje (X) skriva u tray". Skrivanje
+  // zaključava sef samo ako je uključeno "Zaključaj sef pri skrivanju u tray"
+  // i prozor nije već skriven (bez dvostrukog zaključavanja).
+  win.on('minimize', () => {
+    if (isQuitting) return;
+    requestWindowAction('minimize');
+  });
+  win.on('close', (e) => {
+    if (isQuitting) return;
+    const decision = decideWindowAction('close', appSettings, { hidden: hiddenToTray });
+    if (decision.action === 'close') return;
+    e.preventDefault();
+    hideMainWindowToTray(decision);
+  });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
+  // N16: Electron nema ugrađeni kontekstni izbornik. Prikazuje se samo za
+  // tekstualna polja za unos (input, textarea); za sve ostalo ništa.
+  // Maskirano polje lozinke nema cut/copy (Chromium ih blokira); prikazana
+  // lozinka kopira se kroz clipboardGuard u rendereru (onCopy/onCut).
+  win.webContents.on('context-menu', (_event, params) => {
+    if (!win) return;
+    const template = buildContextMenuTemplate(params, uiLang);
+    if (template.length === 0) return;
+    Menu.buildFromTemplate(template).popup({ window: win });
+  });
   void win.loadURL(rendererUrl());
-}
-
-// ---------- Clipboard auto-clear (15–30 s, po postavkama) ----------
-function scheduleClipboardClear(): void {
-  if (clipboardTimer) clearTimeout(clipboardTimer);
-  const seconds = vault.isUnlocked ? vault.read((d) => d.settings.clipboardClearSeconds) : 20;
-  clipboardTimer = setTimeout(() => {
-    clipboardTimer = null;
-    void Promise.resolve(clipboard.readText()).then((text) => {
-      if (typeof text === 'string' && text.length > 0) clipboard.clear();
-    });
-  }, seconds * 1000);
-  clipboardTimer.unref();
-}
-
-// ---------- Zaključavanje na sleep/lock ----------
-function armSystemLock(): void {
-  const enabled = vault.isUnlocked ? vault.read((d) => d.settings.lockOnSystemSleep) : true;
-  if (!enabled) return;
-  powerMonitor.on('lock-screen', () => vault.lock('system'));
-  powerMonitor.on('suspend', () => vault.lock('system'));
-  powerMonitor.on('unlock-screen', () => win?.focus());
 }
 
 // ---------- Biometrija ----------
@@ -236,7 +358,7 @@ function registerIpc(): void {
     wrap(async () => {
       const res = await dialog.showOpenDialog(win!, {
         title: 'Odaberite QPass datoteku',
-        filters: [{ name: 'QPass', extensions: ['qpass', 'qvault', 'recdat'] }],
+        filters: [{ name: 'QPass', extensions: ['qpass'] }],
         properties: ['openFile'],
       });
       return { filePath: res.canceled || res.filePaths.length === 0 ? null : res.filePaths[0] };
@@ -256,24 +378,49 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.vaultChangePassword, (_e, args) =>
     wrap(async () => {
-      const a = parse(VaultChangePasswordArgs, args);
-      await vault.changeMasterPassword(passwordToBytes(a.current), passwordToBytes(a.next));
-      return {};
+      let a: z.output<typeof VaultChangePasswordArgs>;
+      try {
+        a = VaultChangePasswordArgs.parse(args);
+      } catch (err) {
+        throw new Error(changePasswordErrorCode(err));
+      }
+      try {
+        await vault.changeMasterPassword(passwordToBytes(a.current), passwordToBytes(a.next));
+      } catch (err) {
+        throw new Error(changePasswordErrorCode(err));
+      }
+      // Sef je ponovno šifriran novim DEK-om: stari spremnik brzog otključavanja
+      // više nije valjan. Ponovno zapečati novi DEK ili spremnik ukloni.
+      const store: QuickUnlockStore = {
+        hasContainer: () => hasBiometricStore(app.getPath('userData')),
+        enable: (dek) => enableBiometric(app.getPath('userData'), dek),
+        read: () => readBiometricDek(app.getPath('userData')),
+        disable: () => disableBiometric(app.getPath('userData')),
+      };
+      const newDek = vault.peekDek();
+      const quickUnlock = newDek
+        ? resealQuickUnlockAfterRekey(store, newDek)
+        : disableQuickUnlockIfPresent(store);
+      return { quickUnlock };
     }),
   );
 
   ipcMain.handle(IPC.entryList, (_e, args) =>
     wrap(() => {
       const a = parse(z.object({ query: z.string().max(512).default(''), category: z.string().max(64).optional() }).strict(), args);
-      const entries = vault.read((d) => searchEntries(d, a.query, a.category));
+      const entries = vault.read((d) => searchEntries(d, a.query, a.category).map(toEntryListItem));
       return {
-        entries: entries.map((e) => ({
-          id: e.id, title: e.title, url: e.url, username: e.username,
-          notes: e.notes, totpSecret: e.totpSecret, category: e.category, favorite: e.favorite,
-          createdAt: e.createdAt, updatedAt: e.updatedAt,
-        })),
+        entries,
         categories: [...vault.read((d) => d.categories)],
       };
+    }),
+  );
+
+  // TOTP tajna se čita samo na izričitu akciju (otvaranje editora), nikad kroz entry:list.
+  ipcMain.handle(IPC.entryGet, (_e, args) =>
+    wrap(() => {
+      const a = parse(EntryGetArgs, args);
+      return { entry: vault.read((d) => getEntryForEditor(d, a.id)) };
     }),
   );
 
@@ -317,31 +464,42 @@ function registerIpc(): void {
     }),
   );
 
+  ipcMain.handle(IPC.settingsGet, (_e, args) =>
+    wrap(() => {
+      parse(SettingsGetArgs, args ?? {});
+      return { settings: getSecuritySettings(vault) };
+    }),
+  );
+
   ipcMain.handle(IPC.settingsUpdate, (_e, args) =>
     wrap(async () => {
-      const a = parse(VaultSettingsSchema.partial().strict(), args);
-      await vault.mutate((d) => Object.assign(d.settings, a));
-      return { settings: vault.read((d) => d.settings) };
+      const settings = await updateSecuritySettings(vault, args);
+      return { settings };
     }),
   );
 
   ipcMain.handle(IPC.clipboardCopy, (_e, args) =>
-    wrap(() => {
-      const a = parse(z.object({ id: z.string().uuid(), field: z.enum(['password', 'username', 'totp']) }).strict(), args);
-      const value = vault.read((d) => {
+    wrap(async () => {
+      const a = parse(ClipboardCopyArgs, args);
+      const { value, seconds } = vault.read((d) => {
         const e = d.entries.find((x) => x.id === a.id);
         if (!e) throw new VaultLockedError();
-        if (a.field === 'password') return e.password;
-        if (a.field === 'username') return e.username;
-        return e.totpSecret ?? '';
+        const v = a.field === 'password' ? e.password : e.username;
+        return { value: v, seconds: d.settings.clipboardClearSeconds };
       });
-      clipboard.writeText(value);
-      scheduleClipboardClear();
-      return { clearedIn: vault.read((d) => d.settings.clipboardClearSeconds) };
+      return clipboardGuard.copy(value, seconds);
     }),
   );
 
-  ipcMain.handle(IPC.clipboardClear, () => wrap(() => { clipboard.clear(); return {}; }));
+  ipcMain.handle(IPC.clipboardCopyText, (_e, args) =>
+    wrap(async () => {
+      const a = parse(ClipboardCopyTextArgs, args);
+      const seconds = vault.read((d) => d.settings.clipboardClearSeconds);
+      return clipboardGuard.copy(a.text, seconds);
+    }),
+  );
+
+  ipcMain.handle(IPC.clipboardClear, () => wrap(() => { clipboardGuard.clearManual(); return {}; }));
 
   ipcMain.handle(IPC.generatePassword, (_e, args) =>
     wrap(() => {
@@ -433,16 +591,48 @@ function registerIpc(): void {
       }
       const next: AutoTypeConfig = { ...autoTypeConfig, ...patch };
       saveAutoTypeConfig(app.getPath('userData'), next);
-      const shortcutChanged = next.shortcut !== autoTypeConfig.shortcut;
       autoTypeConfig = next;
-      if (shortcutChanged) registerAutoTypeShortcut();
+      // Registracija je idempotentna za isti prečac i provjerava zauzetost novog.
+      if (patch.shortcut !== undefined) registerAutoTypeShortcut();
       else notifyAutoTypeStatus();
       return autoTypeShortcutInfo();
     }),
   );
 
-  ipcMain.handle(IPC.windowMinimize, () => wrap(() => { win?.minimize(); return {}; }));
+  // N22: postavke aplikacije izvan sefa (tray ponašanje) — dostupne i pri zaključanom sefu.
+  ipcMain.handle(IPC.appSettingsGet, (_e, args) =>
+    wrap(() => {
+      parse(AppSettingsGetArgs, args ?? {});
+      return { settings: appSettings };
+    }),
+  );
+
+  ipcMain.handle(IPC.appSettingsUpdate, (_e, args) =>
+    wrap(() => {
+      const a = parse(AppSettingsUpdateArgs, args);
+      appSettings = updateAppSettings(app.getPath('userData'), a);
+      return { settings: appSettings };
+    }),
+  );
+
+  ipcMain.handle(IPC.windowMinimize, () => wrap(() => { requestWindowAction('minimize'); return {}; }));
+  ipcMain.handle(IPC.windowHideToTray, (_e, args) =>
+    wrap(() => {
+      parse(WindowHideToTrayArgs, args ?? {});
+      requestWindowAction('escape');
+      return {};
+    }),
+  );
   ipcMain.handle(IPC.windowClose, () => wrap(() => { win?.close(); return {}; }));
+
+  ipcMain.handle(IPC.uiSetLanguage, (_e, args) =>
+    wrap(() => {
+      const a = parse(SetLanguageArgs, args);
+      uiLang = a.lang;
+      refreshTrayMenu();
+      return {};
+    }),
+  );
 
   ipcMain.handle(IPC.appInfo, () =>
     wrap(() => ({
@@ -459,7 +649,8 @@ function registerIpc(): void {
   ipcMain.handle(IPC.appDoc, (_e, args) =>
     wrap(async () => {
       const a = AppDocArgs.parse(args);
-      const fileName = APP_DOC_FILES[a.kind][a.lang];
+      // N18: whitelist i fallback (HELP/EULA postoje samo HR + EN; ostali jezici → engleski).
+      const fileName = resolveAppDocFile(a.kind, a.lang);
       const content = await readFile(join(app.getAppPath(), fileName), 'utf8');
       return { kind: a.kind, lang: a.lang, fileName, content };
     }),
@@ -467,6 +658,29 @@ function registerIpc(): void {
 
   // Token mosta je lokalni korisnički podatak (renderer je context-isolated).
   ipcMain.handle(IPC.bridgeInfo, () => wrap(() => getBridgeInfo()));
+
+  ipcMain.handle(IPC.bridgeRotateToken, () =>
+    wrap(async () => rotateBridgeToken(app.getPath('userData'))),
+  );
+
+  ipcMain.handle(IPC.bridgeConfigure, (_e, args) =>
+    wrap(async () => {
+      const a = parse(BridgeConfigureArgs, args);
+      return configureBridgePort(vault, app.getPath('userData'), a.port);
+    }),
+  );
+
+  ipcMain.handle(IPC.bridgeClearApprovals, () =>
+    wrap(async () => clearBridgeApprovals(app.getPath('userData'))),
+  );
+
+  ipcMain.handle(IPC.bridgeConfirmResponse, (_e, args) =>
+    wrap(() => {
+      const a = parse(BridgeConfirmResponseArgs, args);
+      resolveBridgeConfirmation(a.id, a.decision);
+      return {};
+    }),
+  );
 }
 
 function updateEntrySafe(d: VaultData, id: string, patch: z.input<typeof EntryInputSchema>) {
@@ -474,16 +688,9 @@ function updateEntrySafe(d: VaultData, id: string, patch: z.input<typeof EntryIn
 }
 
 // ---------- Auto-Type (Faza 4, konfigurabilni prečac) ----------
-function autoTypeContext() {
+function autoTypeContext(): AutoTypeContext {
   return {
-    isUnlocked: vault.isUnlocked,
-    focusWindow: () => win?.show(),
-    unlock: async (password: Uint8Array) => {
-      await vault.unlock(vault.filePath ?? '', password);
-    },
-    findByHostname,
     readEntries: <T>(fn: (data: Readonly<VaultData>) => T) => vault.read(fn),
-    getVaultFilePath: () => vault.filePath,
     autoEnter: () => autoTypeConfig.autoEnter,
   };
 }
@@ -492,11 +699,11 @@ function autoTypeContext() {
 function autoTypeShortcutInfo(): AutoTypeShortcutInfo {
   const accelerator = autoTypeConfig.shortcut;
   let status: AutoTypeShortcutStatus = 'taken';
-  let message = `Prečac ${accelerator} je zauzet — odaberite drugu kombinaciju.`;
+  let message = formatAppSettingsLabel(uiLang, 'appSettings.shortcutTakenStatus', { shortcut: accelerator });
   try {
-    if (registeredShortcut === accelerator && globalShortcut.isRegistered(accelerator)) {
+    if (getShortcutRegistrar().isRegistered(accelerator)) {
       status = 'registered';
-      message = `Prečac ${accelerator} je aktivan.`;
+      message = formatAppSettingsLabel(uiLang, 'appSettings.shortcutActive', { shortcut: accelerator });
     }
   } catch (err) {
     status = 'error';
@@ -511,65 +718,130 @@ function autoTypeShortcutInfo(): AutoTypeShortcutInfo {
 }
 
 function notifyAutoTypeStatus(): void {
-  win?.webContents.send(IPC.autoTypeStatus, autoTypeShortcutInfo());
+  sendToRenderer(IPC.autoTypeStatus, autoTypeShortcutInfo());
+}
+
+/** N22: pri pokretanju, ako je prečac zauzet, korisnik dobiva obavijest (uz status u Postavkama). */
+function notifyShortcutTaken(): void {
+  try {
+    if (!Notification.isSupported()) return;
+    new Notification({
+      title: APP_SETTINGS_LABELS[uiLang]['appSettings.notifyTitle'],
+      body: APP_SETTINGS_LABELS[uiLang]['appSettings.shortcutTaken'],
+    }).show();
+  } catch {
+    // Notifikacija ne smije srušiti main proces.
+  }
+}
+
+function getShortcutRegistrar(): AutoTypeShortcutRegistrar {
+  if (!shortcutRegistrar) shortcutRegistrar = createAutoTypeShortcutRegistrar(globalShortcut);
+  return shortcutRegistrar;
+}
+
+/** Okidač globalnog Auto-Type prečaca. */
+function onAutoTypeShortcut(): void {
+  void (async () => {
+    // active-win mora očitati ciljani prozor PRIJE nego što fokusiramo QPass.
+    const target = await captureActiveWindow();
+    if (!vault.isUnlocked) {
+      // Zaključan sef: zapamti ciljni prozor (vrijedi 60 s) i fokusiraj QPass;
+      // Auto-Type se nastavlja nakon otključavanja (vault.on('unlocked')).
+      if (target) armPendingAutoType(target);
+      showMainWindow();
+      sendToRenderer('autotype:request');
+      return;
+    }
+    await runAutoType(autoTypeContext(), target);
+  })();
 }
 
 /** Registrira (ili ponovno registrira) globalni prečac iz postavki. */
-function registerAutoTypeShortcut(): void {
+function registerAutoTypeShortcut(options: { notifyOnTaken?: boolean } = {}): ShortcutRegistrationResult {
   const accelerator = autoTypeConfig.shortcut;
-
-  if (registeredShortcut && registeredShortcut !== accelerator) {
-    if (globalShortcut.isRegistered(registeredShortcut)) globalShortcut.unregister(registeredShortcut);
-    registeredShortcut = null;
-  }
-  if (registeredShortcut === accelerator && globalShortcut.isRegistered(accelerator)) {
-    notifyAutoTypeStatus();
-    return;
-  }
-
-  try {
-    const registered = globalShortcut.register(accelerator, () => {
-      void (async () => {
-        // active-win mora očitati ciljani prozor PRIJE nego što fokusiramo QPass.
-        const target = await captureActiveWindow();
-        pendingAutoTypeWindow = target;
-        if (!vault.isUnlocked) {
-          // Zaključan sef: fokusiraj prozor i prikaži ekran za otključavanje;
-          // nakon otključavanja renderer pokreće Auto-Type (autotype:resume).
-          win?.show();
-          win?.webContents.send('autotype:request');
-          return;
-        }
-        await runAutoType(autoTypeContext(), target);
-      })();
-    });
-    registeredShortcut = registered ? accelerator : null;
-    if (!registered) {
-      console.warn(`QPass: globalni prečac ${accelerator} nije registriran (već zauzet?).`);
-    }
-  } catch (err) {
-    registeredShortcut = null;
-    console.warn('QPass: registracija globalnog prečaca nije uspjela —', err);
+  const result = getShortcutRegistrar().register(accelerator, onAutoTypeShortcut);
+  if (result.status === 'taken') {
+    console.warn(`QPass: globalni prečac ${accelerator} nije registriran (već zauzet?).`);
+    if (options.notifyOnTaken) notifyShortcutTaken();
+  } else if (result.status === 'error') {
+    console.warn('QPass: registracija globalnog prečaca nije uspjela —', result.error);
   }
   notifyAutoTypeStatus();
+  return result;
 }
 
-function armAutoTypeResume(): void {
-  ipcMain.on('autotype:resume', () => {
-    if (!vault.isUnlocked) return;
-    const target = pendingAutoTypeWindow;
-    pendingAutoTypeWindow = null;
-    void runAutoType(autoTypeContext(), target);
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Spremi ciljni prozor; timer briše referencu nakon isteka (take() ipak provjerava rok). */
+function armPendingAutoType(target: ActiveWindowInfo): void {
+  pendingAutoType.arm(target, Date.now());
+  if (pendingAutoTypeTimer) clearTimeout(pendingAutoTypeTimer);
+  pendingAutoTypeTimer = setTimeout(() => {
+    pendingAutoTypeTimer = null;
+    pendingAutoType.cancel();
+  }, AUTO_TYPE_PENDING_TIMEOUT_MS);
+  pendingAutoTypeTimer.unref?.();
+}
+
+/** Lock, quit ili zatvaranje prozora otkazuju odgođeni Auto-Type. */
+function clearPendingAutoType(): void {
+  if (pendingAutoTypeTimer) {
+    clearTimeout(pendingAutoTypeTimer);
+    pendingAutoTypeTimer = null;
+  }
+  pendingAutoType.cancel();
+}
+
+/**
+ * N10: nakon otključavanja nastavi Auto-Type u isti ciljni prozor ako je zahtjev
+ * još valjan (60 s, single-use). N21: QPass se skriva u tray (hide, ne minimize)
+ * da fokus vrati ciljnom prozoru, ali resume NIKAD ne zaključava sef. Identitet
+ * (id + PID) provjerava se prije tipkanja i prije svakog znaka. Ako aktivni
+ * prozor nije ciljni (npr. još je aktivan QPass), unos se prekida, QPass se
+ * vraća u prednji plan i korisnik dobiva notifikaciju.
+ */
+async function resumePendingAutoType(): Promise<void> {
+  const target = pendingAutoType.take(Date.now());
+  if (pendingAutoTypeTimer) {
+    clearTimeout(pendingAutoTypeTimer);
+    pendingAutoTypeTimer = null;
+  }
+  if (!target || !vault.isUnlocked) {
+    return;
+  }
+  // N21: hide u tray bez zaključavanja sefa (odluka autotype-resume uvijek lock: false).
+  hideMainWindowToTray(decideWindowAction('autotype-resume', appSettings));
+  await sleep(AUTO_TYPE_REFOCUS_DELAY_MS);
+  const current = await captureActiveWindow();
+  if (!sameWindowIdentity(target, current)) {
+    showMainWindow();
+    await notifyAutoTypeAborted(current?.processId === process.pid ? 'qpass-active' : 'focus-changed');
+    return;
+  }
+  await runAutoType(autoTypeContext(), target);
+}
+
+function registerAutoTypeResume(): void {
+  vault.on('unlocked', () => {
+    void resumePendingAutoType();
   });
 }
 
 // Portable preusmjeravanje MORA prije app.whenReady(): nakon ready Electron
 // već kreira zadanu %APPDATA%/QPass mapu i ondje ostavlja tragove.
 portable = applyPortableMode();
+// N17: AUMID mora odgovarati electron-builder `appId` (com.reconnectdev.qpass).
+// U dev-u bez njega Windows taskbar grupira prozor pod electron.exe i prikazuje
+// Electronovu ikonu umjesto naše; s AUMID-om taskbar koristi ikonu prozora.
+app.setAppUserModelId('com.reconnectdev.qpass');
 
 app.whenReady().then(() => {
   initBackup(app.getPath('userData'));
   autoTypeConfig = loadAutoTypeConfig(app.getPath('userData'));
+  appSettings = loadAppSettings(app.getPath('userData'));
+  uiLang = langFromLocale(app.getLocale());
   // Dopusti čitanje slike iz međuspremnika (Ctrl+V / Clipboard API) isključivo
   // glavnom prozoru QPassa; sve ostale dozvole su odbijene.
   session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => {
@@ -579,12 +851,26 @@ app.whenReady().then(() => {
     (wc, permission) => permission === 'clipboard-read' && wc === win?.webContents,
   );
   registerIpc();
-  armAutoTypeResume();
+  registerAutoTypeResume();
+  // Slušatelji se registriraju jednom (bez dupliciranja pri ponovnom stvaranju prozora).
+  vault.on('locked', (reason) => sendToRenderer('vault:locked', reason));
+  vault.on('unlocked', () => sendToRenderer('vault:unlocked'));
   createWindow();
-  armSystemLock();
-  registerAutoTypeShortcut();
-  // Lokalni most za browser ekstenziju (127.0.0.1, token-auth). Ne blokira UI.
-  void startBridge(vault, app.getPath('userData')).catch((err: unknown) => {
+  createTray();
+  // Slušatelji se registriraju jednom; svaki događaj čita trenutnu postavku.
+  registerSystemLock({ powerMonitor, vault, focusWindow: () => win?.focus() });
+  // N22: ako je prečac pri pokretanju zauzet, korisnik dobiva obavijest + status u Postavkama.
+  registerAutoTypeShortcut({ notifyOnTaken: true });
+  // Lokalni most za browser ekstenziju (127.0.0.1, token-auth, potvrda po domeni). Ne blokira UI.
+  void startBridge(vault, app.getPath('userData'), {
+    onConfirmRequest: (req) => {
+      showMainWindow();
+      sendToRenderer(IPC.bridgeConfirmRequest, req);
+    },
+    onConfirmCancel: (id) => {
+      sendToRenderer(IPC.bridgeConfirmCancel, id);
+    },
+  }).catch((err: unknown) => {
     console.warn('QPass: lokalni most nije pokrenut —', err instanceof Error ? err.message : err);
   });
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
@@ -595,9 +881,14 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  isQuitting = true;
+  clearPendingAutoType();
   vault.lock('quit');
+  shortcutRegistrar?.dispose();
   globalShortcut.unregisterAll();
   void stopBridge();
+  tray?.destroy();
+  tray = null;
 });
 
 void safeStorage;

@@ -1,16 +1,24 @@
 import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
 import { evaluateMasterPassword, MASTER_PASSWORD_RULES, masterPasswordPolicyMessage } from '../../shared/password-policy.js';
+import { UNSUPPORTED_VAULT_FORMAT_MESSAGE } from '../../shared/vault-file.js';
+import { useI18n } from '../useI18n.js';
+import { quickUnlockButtonKey, shouldShowQuickUnlock } from '../lib/quick-unlock.js';
 import { StatusBadges } from './StatusBadges.js';
+import { AppSettingsSection } from './AppSettingsSection.js';
+import type { AboutTab } from './AboutView.js';
 
 type Mode = 'welcome' | 'unlock' | 'create';
 
-const VAULT_EXTENSIONS = /\.(qpass|qvault|recdat)$/i;
+const VAULT_EXTENSIONS = /\.qpass$/i;
 
 interface Props {
   onUnlocked: () => void;
+  /** Otvara About (O aplikaciji / Pomoć / EULA) s lock screena. */
+  onOpenAbout?: (tab: AboutTab) => void;
 }
 
-export function LockScreen({ onUnlocked }: Props) {
+export function LockScreen({ onUnlocked, onOpenAbout }: Props) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>('welcome');
   const [filePath, setFilePath] = useState<string | null>(null);
   const [password, setPassword] = useState('');
@@ -23,6 +31,7 @@ export function LockScreen({ onUnlocked }: Props) {
   const [dragging, setDragging] = useState(false);
   const [biometric, setBiometric] = useState<{ available: boolean; enabled: boolean; portable: boolean } | null>(null);
   const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [platform, setPlatform] = useState('');
 
   const passwordChecks = evaluateMasterPassword(newPassword);
   const rulesMet = MASTER_PASSWORD_RULES.every((rule) => passwordChecks[rule.key]);
@@ -35,7 +44,10 @@ export function LockScreen({ onUnlocked }: Props) {
       if (alive && r.ok) setBiometric(r.data);
     });
     void window.qvault.appInfo().then((r) => {
-      if (alive && r.ok) setAppVersion(r.data.version);
+      if (alive && r.ok) {
+        setAppVersion(r.data.version);
+        setPlatform(r.data.platform);
+      }
     });
     void window.qvault.vaultState().then((r) => {
       if (!alive || !r.ok || !r.data.filePath) return;
@@ -145,13 +157,13 @@ export function LockScreen({ onUnlocked }: Props) {
   }
 
   async function biometricUnlock() {
-    startBusy('biometric', 'Provjeravam biometriju…');
+    startBusy('biometric', t('quickUnlock.unlocking'));
     const r = await window.qvault.biometricUnlock();
     stopBusy();
     if (r.ok && r.data) {
       onUnlocked();
     } else {
-      setError('Biometrijsko otključavanje nije uspjelo. Unesite Master lozinku.');
+      setError(t('quickUnlock.unlockFailed'));
     }
   }
 
@@ -161,7 +173,7 @@ export function LockScreen({ onUnlocked }: Props) {
     const file = Array.from(e.dataTransfer.files)[0];
     if (!file) return;
     if (!VAULT_EXTENSIONS.test(file.name)) {
-      setError('Podržane su samo .qpass, .qvault i .recdat datoteke.');
+      setError(UNSUPPORTED_VAULT_FORMAT_MESSAGE);
       return;
     }
     const droppedPath = window.qvault.pathForFile(file);
@@ -240,9 +252,9 @@ export function LockScreen({ onUnlocked }: Props) {
               <button className="btn primary" onClick={unlock} disabled={busy || !password}>
                 {buttonContent('Otključaj sef', 'unlock')}
               </button>
-              {biometric?.available && biometric.enabled && (
+              {shouldShowQuickUnlock(biometric) && (
                 <button className="btn" onClick={biometricUnlock} disabled={busy}>
-                  {buttonContent('Biometrija', 'biometric')}
+                  {buttonContent(t(quickUnlockButtonKey(platform)), 'biometric')}
                 </button>
               )}
             </div>
@@ -308,6 +320,24 @@ export function LockScreen({ onUnlocked }: Props) {
           </div>
         )}
       </div>
+
+      <AppSettingsSection />
+
+      {onOpenAbout && (
+        <nav className="lock-about-links" aria-label={t('about.lockLinksLabel')}>
+          <button type="button" className="link-btn" onClick={() => onOpenAbout('about')}>
+            {t('about.tabAbout')}
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="link-btn" onClick={() => onOpenAbout('help')}>
+            {t('about.tabHelp')}
+          </button>
+          <span aria-hidden="true">·</span>
+          <button type="button" className="link-btn" onClick={() => onOpenAbout('eula')}>
+            {t('about.tabEula')}
+          </button>
+        </nav>
+      )}
 
       <div className="drop-hint">Drag &amp; Drop .qpass datoteke — povucite datoteku u prozor</div>
       <div className="author-line">

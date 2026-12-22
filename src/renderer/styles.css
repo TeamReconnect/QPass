@@ -161,14 +161,29 @@ button { cursor: pointer; }
 .form .row { display: flex; gap: 12px; }
 .form .row > * { flex: 1; }
 
+/* N16: forma zapisa na punu širinu modala; polje lozinke punom širinom,
+   gumbi ispod polja, prikazana lozinka u monospace fontu bez ligatura. */
+.form.entry-editor { width: min(560px, 100%); }
+.form .password-input {
+  width: 100%;
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+  font-variant-numeric: slashed-zero tabular-nums;
+  letter-spacing: 0.02em;
+}
+.password-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+
 .lock-screen {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   height: 100%;
+  padding: 16px 0;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   flex-direction: column;
   gap: 16px;
 }
@@ -201,6 +216,80 @@ button { cursor: pointer; }
 .lock-screen .logo span { color: var(--accent); }
 .lock-screen .sub { color: var(--muted); font-size: 13px; }
 .lock-screen .drop-hint { color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
+.lock-about-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lock-about-links .link-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+}
+.lock-about-links .link-btn:hover { color: var(--accent); }
+
+/* N22: "Postavke aplikacije" na lock screenu (postavke izvan sefa). */
+.lock-app-settings {
+  width: 400px;
+  max-width: calc(100% - 32px);
+  flex: none;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 12px;
+  background: rgba(12, 18, 29, 0.55);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text);
+  text-align: left;
+}
+.lock-app-settings > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  user-select: none;
+}
+.lock-app-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.lock-app-settings .meta { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.lock-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text);
+  font-size: 12px;
+}
+.lock-setting-row select,
+.lock-shortcut-row input {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+}
+.lock-setting-row select:focus,
+.lock-shortcut-row input:focus { border-color: var(--accent); }
+.lock-setting-block { display: flex; flex-direction: column; gap: 6px; }
+.lock-shortcut-row { display: flex; gap: 8px; align-items: center; }
+.lock-shortcut-row input { flex: 1; min-width: 0; }
+.lock-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+.lock-check-row input { width: 16px; }
 .lock-screen .author-line {
   color: var(--muted);
   font-size: 13px;
@@ -254,13 +343,15 @@ button { cursor: pointer; }
 .unlock-box input:focus { border-color: var(--accent); }
 
 /* Kontrolna lista obaveznih pravila jake Master lozinke. */
-.unlock-box .password-rules {
+.unlock-box .password-rules,
+.form .password-rules {
   display: grid;
   grid-template-columns: 1fr;
   gap: 2px;
   margin-top: -4px;
 }
-.unlock-box .password-rule {
+.unlock-box .password-rule,
+.form .password-rule {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -268,16 +359,20 @@ button { cursor: pointer; }
   line-height: 1.5;
   color: var(--muted);
 }
-.unlock-box .password-rule .rule-icon {
+.unlock-box .password-rule .rule-icon,
+.form .password-rule .rule-icon {
   flex: none;
   width: 14px;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--muted);
 }
-.unlock-box .password-rule.met { color: var(--text); }
-.unlock-box .password-rule.met .rule-icon { color: var(--accent-2); }
-.unlock-box .password-rule.unmet.typed .rule-icon { color: var(--danger); }
+.unlock-box .password-rule.met,
+.form .password-rule.met { color: var(--text); }
+.unlock-box .password-rule.met .rule-icon,
+.form .password-rule.met .rule-icon { color: var(--accent-2); }
+.unlock-box .password-rule.unmet.typed .rule-icon,
+.form .password-rule.unmet.typed .rule-icon { color: var(--danger); }
 
 .unlock-box .error { color: var(--danger); font-size: 12px; min-height: 16px; }
 .unlock-box .actions { display: flex; gap: 8px; }
@@ -390,6 +485,9 @@ button { cursor: pointer; }
 .sidebar .badge { font-size: 10px; }
 
 .about { max-width: 860px; display: flex; flex-direction: column; gap: 14px; }
+.about-standalone { height: 100%; flex: none; padding: 20px 24px; }
+.about-back { display: flex; }
+.about-back .btn { font-size: 12px; }
 .about-intro { max-width: 560px; display: flex; flex-direction: column; gap: 14px; }
 .about h2 { font-size: 26px; }
 .about .author-big { font-size: 15px; color: var(--accent); font-weight: 600; }

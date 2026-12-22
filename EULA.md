@@ -1,14 +1,14 @@
-# QPass — EULA and Licensing Terms
+# QPass — License Notice and Disclaimer
 
 **Version:** 1.2.2  
 **Author and copyright holder:** Reconnect Dev  
 **Year:** 2026
 
-## 1. Subject of this document
+## 1. Purpose of this notice
 
 QPass is distributed as open-source software. The complete source code is publicly available on GitHub under the MIT License — see [`LICENSE`](./LICENSE).
 
-This document does not modify or limit the MIT License for the source code.
+This notice summarises the licensing position and disclaimer for convenience only; it does not modify, replace or limit the MIT License for the source code.
 
 ## 2. Source code (MIT)
 
@@ -22,8 +22,8 @@ The software is provided "as is", without warranty of any kind, express or impli
 
 ## 4. Third-party components
 
-QPass uses open-source cryptographic and software components from third parties (among others `@noble/post-quantum`, `@noble/ciphers`, `hash-wasm`, `otpauth`, Electron and React). Each of these components retains its own license, which is distributed with the corresponding package.
+QPass uses open-source cryptographic and software components from third parties (among others `@noble/post-quantum`, `@noble/ciphers`, `hash-wasm`, `jsqr`, `zod`, `react`, `get-windows`, `@nut-tree-fork/libnut-win32`, `koffi` and Electron). Each of these components retains its own license, which is distributed with the corresponding package; the complete list with license texts is in [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).
 
 ## 5. Contact
 
-Questions about licensing and distribution may be sent via the official GitHub repository of the Author: Reconnect Dev.
+Questions about licensing and distribution may be sent via the official GitHub repository of the Author: Reconnect Dev or by email to **teamreconnected@gmail.com**.

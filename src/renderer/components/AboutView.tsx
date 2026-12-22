@@ -3,12 +3,19 @@ import { LANGS, LANG_LABELS, setLang, type Lang } from '../i18n.js';
 import { useI18n } from '../useI18n.js';
 import { Markdown } from './Markdown.js';
 
-type AboutTab = 'about' | 'help' | 'eula';
+export type AboutTab = 'about' | 'help' | 'eula';
 
-export function AboutView() {
+interface Props {
+  /** Početna kartica (npr. kad se About otvori linkom s lock screena). */
+  initialTab?: AboutTab;
+  /** Ako je zadan, prikazuje se gumb "Natrag" (povratak na lock screen). */
+  onBack?: () => void;
+}
+
+export function AboutView({ initialTab = 'about', onBack }: Props) {
   const { t, lang } = useI18n();
   const [info, setInfo] = useState<{ name: string; version: string; author: string; portable: boolean } | null>(null);
-  const [tab, setTab] = useState<AboutTab>('about');
+  const [tab, setTab] = useState<AboutTab>(initialTab);
   const [doc, setDoc] = useState<{ tab: 'help' | 'eula'; lang: Lang; content: string } | null>(null);
   const [docLoading, setDocLoading] = useState(false);
   const [docError, setDocError] = useState<string | null>(null);
@@ -45,8 +52,15 @@ export function AboutView() {
   }, [tab, lang, t]);
 
   return (
-    <div className="content">
+    <div className={onBack ? 'content about-standalone' : 'content'}>
       <div className="about">
+        {onBack && (
+          <div className="about-back">
+            <button type="button" className="btn small" onClick={onBack}>
+              ← {t('about.back')}
+            </button>
+          </div>
+        )}
         <div className="about-toolbar">
           <div className="about-tabs">
             <button className={tab === 'about' ? 'active' : ''} onClick={() => setTab('about')}>
@@ -82,8 +96,7 @@ export function AboutView() {
               <br />
               {t('about.crypto')}
               <br />
-              {t('about.formatPrefix')} <code>.qpass</code> {t('about.formatCompat')} <code>.qvault</code>{' '}
-              {t('about.and')} <code>.recdat</code>).
+              {t('about.formatPrefix')} <code>.qpass</code>.
               <br />
               {t('about.versionPrefix')} v{info?.version ?? '…'}
               {info?.portable ? ` | ${t('about.portableOn')}` : ''}

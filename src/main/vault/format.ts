@@ -1,5 +1,5 @@
 /**
- * Binarni format datoteke vault.recdat
+ * Binarni format datoteke sefa (.qpass)
  *
  *   [0..5]   "RECDAT"           magični potpis
  *   [6]      u8                 verzija formata

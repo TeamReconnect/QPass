@@ -1,15 +1,22 @@
 /**
- * Biometrijsko otključavanje (Windows Hello / macOS TouchID).
+ * Brzo otključavanje (Windows račun) / macOS Touch ID.
  *
- * Princip: biometrija NE čuva lozinku. Nakon prve prijave Master lozinkom
- * DEK sefa (32B) kopira se u lokalni sigurnosni spremnik zaštićen
+ * Princip: brzo otključavanje NE čuva lozinku. Nakon prve prijave Master
+ * lozinkom DEK sefa (32B) kopira se u lokalni sigurnosni spremnik zaštićen
  * Electron safeStorage-om (DPAPI na Windowsu / Keychain na macOS-u).
- * Biometrijska potvrda (promptTouchID / WebAuthn platform) samo dopušta
- * čitanje tog spremnika — fallback na Master lozinku uvijek ostaje.
  *
- * U portable modu biometrija je UVIJEK onemogućena (bez traga na host računalu).
+ * Windows: NEMA Windows Hello ni biometrijske potvrde. DEK je zaštićen samo
+ * DPAPI-jem u opsegu korisnika, pa ga svaki proces koji radi kao isti korisnik
+ * može dešifrirati. Značajka je pogodnost (štiti od slučajnog pristupa, npr.
+ * pogleda preko ramena), ne zaštita od zlonamjernog softvera koji radi kao
+ * korisnik.
+ * macOS: promptTouchID je stvarna OS potvrda prisutnosti korisnika.
+ *
+ * Značajka je ISKLJUČENA po defaultu — spremnik nastaje isključivo izričitim
+ * klikom korisnika u Postavkama. U portable modu je UVIJEK onemogućena
+ * (bez traga na host računalu).
  */
-import { readFileSync, existsSync, unlinkSync, writeFileSync, chmodSync } from 'node:fs';
+import { readFileSync, existsSync, unlinkSync, writeFileSync, chmodSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { safeStorage, systemPreferences } from 'electron';
 import { randomBytes } from './crypto/random.js';
@@ -35,9 +42,11 @@ export function isBiometricAvailable(): boolean {
 }
 
 /**
- * OS-level potvrda prisutnosti korisnika.
- * macOS: promptTouchID. Windows: WebAuthn platformAuthenticator u rendereru
- * (Windows Hello) — ovdje provjeravamo samo dostupnost safeStorage/DPAPI-a.
+ * Provjera prije otključavanja spremnika.
+ * macOS: stvarna Touch ID potvrda (promptTouchID).
+ * Windows i ostale platforme: NEMA korisničke ni biometrijske potvrde —
+ * provjerava se samo dostupnost safeStorage/DPAPI-a, pa je otključavanje
+ * zaštićeno isključivo računom operativnog sustava.
  */
 export async function promptBiometric(): Promise<boolean> {
   if (!isBiometricAvailable()) return false;
@@ -58,22 +67,35 @@ export async function promptBiometric(): Promise<boolean> {
 
 /**
  * Sprema DEK zaštićen safeStorage-om. Poziva se samo kad je korisnik
- * otključan Master lozinkom i izričito omogućio biometriju.
+ * otključan Master lozinkom i izričito omogućio brzo otključavanje u Postavkama.
  */
 export function enableBiometric(userDataDir: string, dek: Uint8Array): boolean {
   if (!biometricsAllowed() || dek.byteLength !== KEY_LEN) return false;
+  const target = storePath(userDataDir);
+  const tmp = `${target}.${Buffer.from(randomBytes(6)).toString('hex')}.tmp`;
   try {
     const enc = safeStorage.encryptString(JSON.stringify({ v: STORE_VERSION, ct: Buffer.from(dek).toString('base64') }));
-    writeFileSync(storePath(userDataDir), enc, { mode: 0o600 });
+    writeFileSync(tmp, enc, { mode: 0o600 });
     try {
-      chmodSync(storePath(userDataDir), 0o600);
+      chmodSync(tmp, 0o600);
     } catch {
       /* Windows ne podržava chmod */
     }
+    renameSync(tmp, target);
     return true;
   } catch {
+    try {
+      if (existsSync(tmp)) unlinkSync(tmp);
+    } catch {
+      /* ignore */
+    }
     return false;
   }
+}
+
+/** Postoji li spremnik za brzo otključavanje na disku (bez čitanja sadržaja). */
+export function hasBiometricStore(userDataDir: string): boolean {
+  return existsSync(storePath(userDataDir));
 }
 
 /** Čita i dešifrira spremljeni DEK; vraća null ako nema spremljenog ključa. */

@@ -4,12 +4,29 @@ appId: com.reconnectdev.qpass
 productName: QPass
 copyright: Copyright © 2026 Reconnect Dev
 
+# Generira SHA256SUMS.txt (sha256sum -c format) nakon što su svi artefakti izgrađeni.
+afterAllArtifactBuild: ./scripts/sha256sums.js
+
 directories:
   output: release
   buildResources: build
 
+# Svi nativni moduli dolaze s prebuilt N-API/ABI-stabilnim binarnim datotekama
+# (get-windows N-API 9, @nut-tree-fork/libnut-win32, koffi preko
+# @koromix/koffi-win32-x64). @electron/rebuild bi inače pokušao node-gyp rebuild
+# get-windowsa (traži Visual Studio/MSVC), što nije potrebno.
+npmRebuild: false
+
+# Nativni moduli moraju biti izvan app.asar da ih Electron može učitati.
+asarUnpack:
+  - node_modules/get-windows/**
+  - node_modules/@nut-tree-fork/libnut-win32/**
+  - node_modules/koffi/**
+  - node_modules/@koromix/koffi-win32-x64/**
+
 files:
   - dist/**/*
+  - assets/**/*
   - package.json
   - LICENSE
   - EULA.md
@@ -18,6 +35,7 @@ files:
   - HELP.md
   - HELP_*.md
   - SECURITY.md
+  - SECURITY_*.md
   - PRIVACY.md
   - THIRD-PARTY-NOTICES.md
 
@@ -30,6 +48,7 @@ win:
     - portable   # samostalni .exe za USB (bez instalacije)
     - nsis       # klasični setup.exe s izborom mape
     - appx       # MSIX paket (vidi `appx:` u nastavku)
+  icon: assets/icon.ico
   artifactName: ${productName}-${version}-${arch}.${ext}
   # Potpisivanje: za MSIX/AppX je OBAVEZNO, za NSIS/portable preporučljivo.
   # Postavite CSC_LINK (putanja do .pfx) i CSC_KEY_PASSWORD prije builda,
@@ -49,6 +68,9 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: QPass
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
+  installerHeaderIcon: assets/icon.ico
 
 portable:
   artifactName: ${productName}-${version}-portable.${ext}
@@ -70,13 +92,3 @@ appx:
     - runFullTrust
     - internetClient
     - privateNetworkClientServer
-
-mac:
-  target:
-    - dmg
-  category: public.app-category.productivity
-
-linux:
-  target:
-    - AppImage
-  category: Utility

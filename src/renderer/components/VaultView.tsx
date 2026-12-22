@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { EntryCard } from './EntryCard.js';
 import { EntryEditor } from './EntryEditor.js';
 import { SettingsView } from './SettingsView.js';
-import { AboutView } from './AboutView.js';
 import { StatusBadges } from './StatusBadges.js';
 import type { VaultEntryLite, View } from '../types.js';
 
@@ -54,7 +53,7 @@ export function VaultView({ view, setView, onLocked }: Props) {
     await window.qvault.vaultLock();
   }
 
-  async function copy(id: string, field: 'password' | 'username' | 'totp') {
+  async function copy(id: string, field: 'password' | 'username') {
     await window.qvault.clipboardCopy(id, field);
   }
 
@@ -90,9 +89,6 @@ export function VaultView({ view, setView, onLocked }: Props) {
             </button>
             <button className={view === 'settings' ? 'active' : ''} onClick={() => setView('settings')}>
               Postavke
-            </button>
-            <button className={view === 'about' ? 'active' : ''} onClick={() => setView('about')}>
-              O aplikaciji
             </button>
           </nav>
           <div className="footer">
@@ -135,15 +131,23 @@ export function VaultView({ view, setView, onLocked }: Props) {
             </>
           )}
           {view === 'settings' && <SettingsView categories={categories} onChanged={refresh} />}
-          {view === 'about' && <AboutView />}
         </main>
       </div>
       {editing && (
         <EntryEditor
           entry={editing === 'new' ? null : editing}
           categories={categories}
+          defaultCategory={category}
           onClose={() => setEditing(null)}
-          onSaved={refresh}
+          onSaved={(savedCategory) => {
+            // Ako je zapis spremljen u drugu kategoriju od aktivnog filtra, očisti filtar
+            // da korisnik odmah vidi spremljeni zapis.
+            if (category && savedCategory && savedCategory !== category) {
+              setCategory(undefined);
+            } else {
+              void refresh();
+            }
+          }}
         />
       )}
     </>

@@ -19,6 +19,8 @@ import { join } from 'node:path';
 import { safeStorage } from 'electron';
 import {
   BackupConfigureArgs,
+  isHttpsWebdavUrl,
+  WEBDAV_URL_ERROR,
   type BackupDestination,
   type BackupSendRecord,
   type BackupStatus,
@@ -78,7 +80,15 @@ function loadConfig(): BackupConfig {
       const value = raw[key];
       if (typeof value === 'string' && value.length > 0) candidate[key] = value;
     }
-    const parsed = BackupConfigureArgs.parse(candidate);
+    let parsed: ReturnType<typeof BackupConfigureArgs.parse>;
+    try {
+      parsed = BackupConfigureArgs.parse(candidate);
+    } catch {
+      // Stari http:// WebDAV URL (ili korisnik bez URL-a) se odbacuje, ali ostale valjane postavke ostaju.
+      delete candidate.webdavUrl;
+      delete candidate.webdavUser;
+      parsed = BackupConfigureArgs.parse(candidate);
+    }
     return {
       localFolder: parsed.localFolder ?? '',
       githubOwner: parsed.githubOwner ?? '',
@@ -272,6 +282,8 @@ async function sendToGithub(vaultFilePath: string): Promise<string> {
 
 async function sendToWebdav(vaultFilePath: string): Promise<string> {
   if (!config.webdavUrl) throw new BackupError('WebDAV URL nije postavljen.');
+  // Obrambena provjera prije čitanja lozinke i mrežnog zahtjeva (npr. stari http:// u konfiguraciji).
+  if (!isHttpsWebdavUrl(config.webdavUrl)) throw new BackupError(WEBDAV_URL_ERROR);
   const headers: Record<string, string> = { 'Content-Type': 'application/octet-stream' };
   if (config.webdavUser) {
     const password = getSecret('webdav');

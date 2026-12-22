@@ -1,14 +1,16 @@
-# QPass — EULA i uvjeti licenciranja
+# QPass — Obavijest o licenci i odricanje odgovornosti
 
 **Verzija:** 1.2.2  
 **Autor i nositelj autorskih prava:** Reconnect Dev  
 **Godina:** 2026
 
-## 1. Predmet dokumenta
+Last synced with QPass v1.2.2
+
+## 1. Svrha ove obavijesti
 
 QPass se distribuira kao otvoreni kod. Cijeli izvorni kod javno je dostupan na GitHubu pod MIT licencom — vidi [`LICENSE`](./LICENSE).
 
-Ovaj dokument ne mijenja niti ne umanjuje MIT licencu izvornog koda.
+Ova obavijest sažeto navodi licencni položaj i odricanje odgovornosti radi preglednosti; ne mijenja, ne zamjenjuje niti ne umanjuje MIT licencu izvornog koda.
 
 ## 2. Izvorni kod (MIT)
 
@@ -22,8 +24,8 @@ Softver se pruža „kao što jest”, bez jamstva bilo koje vrste, izričitog i
 
 ## 4. Komponente trećih strana
 
-QPass koristi otvorene kriptografske i programske komponente trećih strana (među ostalima `@noble/post-quantum`, `@noble/ciphers`, `hash-wasm`, `otpauth`, Electron i React). Svaka od tih komponenti zadržava vlastitu licencu, koja se distribuira uz odgovarajući paket.
+QPass koristi otvorene kriptografske i programske komponente trećih strana (među ostalima `@noble/post-quantum`, `@noble/ciphers`, `hash-wasm`, `jsqr`, `zod`, `react`, `get-windows`, `@nut-tree-fork/libnut-win32`, `koffi` i Electron). Svaka od tih komponenti zadržava vlastitu licencu, koja se distribuira uz odgovarajući paket; cjelovit popis s tekstovima licenci nalazi se u [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).
 
 ## 5. Kontakt
 
-Pitanja o licenciranju i distribuciji mogu se uputiti putem službenog GitHub repozitorija projekta Autora: Reconnect Dev.
+Pitanja o licenciranju i distribuciji mogu se uputiti putem službenog GitHub repozitorija projekta Autora: Reconnect Dev ili e-mailom na **teamreconnected@gmail.com**.
