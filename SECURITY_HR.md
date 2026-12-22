@@ -70,7 +70,7 @@ Podržano je samo najnovije izdanje:
 
 Molimo **ne otvarajte javni GitHub issue** za sigurnosne nedostatke. Prijavite ih privatno:
 
-1. **Preferirano:** podnesite privatnu prijavu putem GitHub Security Advisories na <https://github.com/TeamReconnect/QPass/security/advisories/new> (repozitorij: [TeamReconnect/QPass](https://github.com/TeamReconnect/QPass), **Security → Report a vulnerability**). Ako GitHub prijava nije dostupna, pošaljite e-mail na **teamreconnected@gmail.com** s naslovom `[QPass security] kratki opis`.
+1. Pošaljite e-mail na **teamreconnected@gmail.com** s naslovom `[QPass security] kratki opis`. Ne otvarajte javni GitHub issue.
 2. U prijavi navedite: verziju QPassa, platformu, korake za reprodukciju, dokaz koncepta i procijenjeni utjecaj.
 3. **Ne šaljite** sefove, lozinke ni tajne — ne uključujte stvarne lozinke, TOTP tajne ni podatke iz vlastitog sefa u prijavu.
 4. Nastojimo potvrditi prijavu u roku od **7 dana**; koordinirano otkrivanje detalja javnosti provodi se nakon dostupnosti ispravka (standardno **90 dana**, uz mogućnost produženja).
