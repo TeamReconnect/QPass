@@ -68,11 +68,12 @@ Only the latest release is supported:
 
 Please **do not open a public GitHub issue** for security flaws. Report privately:
 
-1. Send an email to **teamreconnected@gmail.com** with the subject `[QPass security] short description`. Do not open a public GitHub issue.
-2. Include: QPass version, platform, reproduction steps, proof of concept, and estimated impact.
-3. **Do not send** vault files, passwords or secrets — do not include real passwords, TOTP secrets, or data from your own vault in the report.
-4. We aim to acknowledge reports within **7 days**; public disclosure is coordinated after a fix is available (**90 days** by default, extendable where needed).
-5. Good-faith reports that respect other users' privacy will not be subject to legal action.
+1. **Preferred:** open a private report through GitHub Security Advisories at <https://github.com/TeamReconnect/QPass/security/advisories/new>. Do not open a public GitHub issue.
+2. **Fallback:** if you cannot use GitHub, send an email to **teamreconnected@gmail.com** with the subject `[QPass security] short description`.
+3. Include: QPass version, platform, reproduction steps, proof of concept, and estimated impact.
+4. **Do not send** vault files, passwords or secrets — do not include real passwords, TOTP secrets, or data from your own vault in the report.
+5. We aim to acknowledge reports within **7 days**; public disclosure is coordinated after a fix is available (**90 days** by default, extendable where needed).
+6. Good-faith reports that respect other users' privacy will not be subject to legal action.
 
 ### 7. Out of scope
 

@@ -74,7 +74,7 @@ Ova politika opisuje stanje u verziji QPass v1.2.2. Buduće izmjene bit će obja
 
 ### 10. Kontakt
 
-Pitanja o privatnosti mogu se uputiti putem službenog GitHub repozitorija projekta (Autor: Reconnect Dev) ili e-mailom na **teamreconnected@gmail.com**.
+Pitanja o privatnosti mogu se uputiti putem službenog GitHub repozitorija projekta (Autor: Reconnect Dev) ili e-mailom na **teamreconnected@gmail.com**. Sigurnosne ranjivosti prijavljuju se privatno kroz GitHub Security Advisories (<https://github.com/TeamReconnect/QPass/security/advisories/new>); e-mail s naslovom `[QPass security] ...` služi kao rezerva (vidi [`SECURITY_HR.md`](./SECURITY_HR.md)).
 
 ---
 
@@ -131,7 +131,7 @@ This policy describes QPass v1.2.2. Future changes will be published in the offi
 
 ### 10. Contact
 
-Privacy questions can be submitted through the project's official GitHub repository (Author: Reconnect Dev) or by email to **teamreconnected@gmail.com**.
+Privacy questions can be submitted through the project's official GitHub repository (Author: Reconnect Dev) or by email to **teamreconnected@gmail.com**. Security vulnerabilities are reported privately through GitHub Security Advisories (<https://github.com/TeamReconnect/QPass/security/advisories/new>); email with the subject `[QPass security] ...` is a fallback (see [`SECURITY.md`](./SECURITY.md)).
 
 ---
 
