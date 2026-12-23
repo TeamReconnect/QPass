@@ -28,4 +28,4 @@ QPass koristi otvorene kriptografske i programske komponente trećih strana (me�
 
 ## 5. Kontakt
 
-Pitanja o licenciranju i distribuciji mogu se uputiti putem službenog GitHub repozitorija projekta Autora: Reconnect Dev ili e-mailom na **teamreconnected@gmail.com**.
+Pitanja o licenciranju i distribuciji mogu se uputiti putem službenog GitHub repozitorija projekta Autora: Reconnect Dev ili e-mailom na **teamreconnected@gmail.com**. Sigurnosne ranjivosti prijavljuju se privatno kroz GitHub Security Advisories (<https://github.com/TeamReconnect/QPass/security/advisories/new>); e-mail s naslovom `[QPass security] ...` služi kao rezerva (vidi [`SECURITY_HR.md`](./SECURITY_HR.md)).
